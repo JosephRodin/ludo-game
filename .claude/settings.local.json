@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"PATH\",\"User\"\\) -split \";\")",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\ABC\\\\.local\\\\share\" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -match \"^node\" } | Select-Object FullName | Select-Object -First 10)",
+      "PowerShell(winget list *)",
+      "PowerShell(npm *)",
+      "PowerShell($env:PATH -split ';' | Where-Object { $_ -match 'node' -or $_ -match 'npm' })",
+      "PowerShell(Test-Path *)",
+      "PowerShell(npm install *)",
+      "PowerShell(npm run *)",
+      "PowerShell(ngrok version *)",
+      "PowerShell(Start-Process powershell -ArgumentList \"-NoExit\", \"-Command\", \"cd 'C:\\\\Users\\\\ABC\\\\josephrodin-website'; npm run dev\")",
+      "PowerShell(Get-Command *)",
+      "PowerShell(winget install *)",
+      "PowerShell(git *)"
+    ]
+  }
+}
