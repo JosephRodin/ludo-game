@@ -13,25 +13,25 @@
     "setup": "npm install && npx prisma generate && npx prisma db push && npm run db:seed"
   },
   "dependencies": {
-    "next": "15.3.3",
-    "react": "^18",
-    "react-dom": "^18",
     "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
     "iron-session": "^8.0.4",
-    "bcryptjs": "^2.4.3"
+    "next": "^15.3.9",
+    "react": "^18",
+    "react-dom": "^18"
   },
   "devDependencies": {
-    "typescript": "^5",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
-    "@types/node": "^20",
-    "@types/bcryptjs": "^2.4.6",
-    "tailwindcss": "^3.4.1",
-    "postcss": "^8",
     "autoprefixer": "^10.0.1",
-    "prisma": "^5.22.0",
-    "tsx": "^4.19.2",
     "eslint": "^8",
-    "eslint-config-next": "15.3.3"
+    "eslint-config-next": "^15.3.9",
+    "postcss": "^8",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^3.4.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5"
   }
 }
