@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/session'
-import DashboardSidebar, { SIDEBAR_WIDTH } from '@/components/dashboard/DashboardSidebar'
+import DashboardSidebar from '@/components/dashboard/DashboardSidebar'
+import { SIDEBAR_WIDTH } from '@/lib/dashboardLayout'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

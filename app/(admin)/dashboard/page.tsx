@@ -154,7 +154,8 @@ export default async function DashboardPage() {
               </div>
               <div
                 style={{
-                  fontFamily: '"Cormorant Garamond", serif',
+                  fontFamily: 'Inter, system-ui, sans-serif',
+                  fontVariantNumeric: 'tabular-nums',
                   fontSize: '52px',
                   fontWeight: 400,
                   color: '#1E5F5F',

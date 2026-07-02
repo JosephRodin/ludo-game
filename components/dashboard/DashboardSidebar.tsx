@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { SIDEBAR_WIDTH } from '@/lib/dashboardLayout'
 
 const links = [
   { href: '/dashboard', label: 'Dashboard', exact: true },
@@ -14,8 +15,6 @@ const links = [
   { href: '/dashboard/testimonials', label: 'Testimonials' },
   { href: '/dashboard/settings', label: 'Settings' },
 ]
-
-export const SIDEBAR_WIDTH = 236
 
 export default function DashboardSidebar() {
   const pathname = usePathname()
