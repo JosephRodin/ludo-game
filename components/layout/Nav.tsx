@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const navLinks = [
   { href: '/', label: 'Home', match: (p: string) => p === '/' },
@@ -27,6 +27,23 @@ const navLinks = [
 export default function Nav() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  const isHome = pathname === '/'
+  // On the homepage, start transparent-over-the-hero-photo and only go solid on scroll.
+  // Every other page keeps the existing solid nav, since their hero sections are flat-colored.
+  const transparent = isHome && !scrolled
+
+  useEffect(() => {
+    if (!isHome) return
+    const onScroll = () => setScrolled(window.scrollY > 40)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [isHome])
+
+  const textColor = transparent ? '#FDFAF6' : '#3D4852'
+  const mutedTextColor = transparent ? 'rgba(253,250,246,0.75)' : '#53616B'
 
   return (
     <>
@@ -37,14 +54,15 @@ export default function Nav() {
           left: 0,
           right: 0,
           zIndex: 100,
-          background: 'rgba(253,250,246,0.92)',
-          backdropFilter: 'blur(8px)',
-          borderBottom: '1px solid #C8BDA5',
+          background: transparent ? 'transparent' : 'rgba(253,250,246,0.92)',
+          backdropFilter: transparent ? 'none' : 'blur(8px)',
+          borderBottom: transparent ? 'none' : '1px solid #C8BDA5',
           padding: '0 48px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           height: '68px',
+          transition: 'background 0.3s, border-color 0.3s',
         }}
       >
         {/* Logo */}
@@ -55,7 +73,12 @@ export default function Nav() {
           <img
             src="/images/site/logo-mark-nav.png"
             alt="Joseph Rodin Therapy"
-            style={{ height: '42px', width: '42px', objectFit: 'contain' }}
+            style={{
+              height: '42px',
+              width: '42px',
+              objectFit: 'contain',
+              filter: transparent ? 'brightness(0) invert(1)' : 'none',
+            }}
           />
           <span style={{ display: 'flex', flexDirection: 'column' }}>
             <span
@@ -64,7 +87,8 @@ export default function Nav() {
                 fontSize: '19px',
                 fontWeight: 600,
                 letterSpacing: '0.04em',
-                color: '#1E1E1E',
+                color: transparent ? '#FDFAF6' : '#1E1E1E',
+                transition: 'color 0.3s',
               }}
             >
               Joseph Rodin
@@ -72,10 +96,11 @@ export default function Nav() {
             <span
               style={{
                 fontSize: '10px',
-                color: '#53616B',
+                color: mutedTextColor,
                 letterSpacing: '0.12em',
                 textTransform: 'uppercase',
                 marginTop: '-2px',
+                transition: 'color 0.3s',
               }}
             >
               LMHC · LMT
@@ -102,10 +127,10 @@ export default function Nav() {
                   fontSize: '12px',
                   letterSpacing: '0.1em',
                   textTransform: 'uppercase',
-                  color: link.match(pathname) ? '#1E5F5F' : '#3D4852',
+                  color: link.match(pathname) ? (transparent ? '#FDFAF6' : '#2C6E6A') : textColor,
                   textDecoration: 'none',
                   transition: 'color 0.2s',
-                  borderBottom: link.match(pathname) ? '1px solid #1E5F5F' : 'none',
+                  borderBottom: link.match(pathname) ? `1px solid ${transparent ? '#FDFAF6' : '#2C6E6A'}` : 'none',
                   paddingBottom: '2px',
                 }}
               >
@@ -120,9 +145,9 @@ export default function Nav() {
           href="/contact"
           className="nav-cta-desktop"
           style={{
-            background: '#1E5F5F',
+            background: transparent ? 'transparent' : '#2C6E6A',
             color: '#FDFAF6',
-            border: 'none',
+            border: transparent ? '1px solid rgba(253,250,246,0.7)' : 'none',
             padding: '9px 22px',
             fontFamily: 'Montserrat, sans-serif',
             fontSize: '12px',
@@ -130,7 +155,7 @@ export default function Nav() {
             textTransform: 'uppercase',
             cursor: 'pointer',
             textDecoration: 'none',
-            transition: 'background 0.2s',
+            transition: 'background 0.2s, border-color 0.2s',
           }}
         >
           Get in Touch
@@ -156,7 +181,8 @@ export default function Nav() {
               display: 'block',
               width: '22px',
               height: '2px',
-              background: '#3D4852',
+              background: textColor,
+              transition: 'background 0.3s',
             }}
           />
           <span
@@ -164,7 +190,8 @@ export default function Nav() {
               display: 'block',
               width: '22px',
               height: '2px',
-              background: '#3D4852',
+              background: textColor,
+              transition: 'background 0.3s',
             }}
           />
           <span
@@ -172,7 +199,8 @@ export default function Nav() {
               display: 'block',
               width: '22px',
               height: '2px',
-              background: '#3D4852',
+              background: textColor,
+              transition: 'background 0.3s',
             }}
           />
         </button>
@@ -219,7 +247,7 @@ export default function Nav() {
               marginTop: '16px',
               display: 'block',
               textAlign: 'center',
-              background: '#1E5F5F',
+              background: '#2C6E6A',
               color: '#FDFAF6',
               padding: '14px',
               fontFamily: 'Montserrat, sans-serif',

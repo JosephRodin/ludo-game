@@ -24,6 +24,29 @@ export const metadata: Metadata = {
   },
 }
 
+const serviceCards = [
+  {
+    title: 'Individual Therapy',
+    description: 'One-on-one sessions grounded in somatic awareness and trauma-informed care.',
+    image: '/images/site/therapy-individual.jpg',
+  },
+  {
+    title: 'Couples Therapy',
+    description: 'Working through relational patterns and communication together.',
+    image: '/images/site/therapy-couples.jpg',
+  },
+  {
+    title: 'Family Therapy',
+    description: 'Supporting families in building understanding and connection.',
+    image: '/images/site/therapy-family.jpg',
+  },
+  {
+    title: 'Group Therapy',
+    description: 'Shared, supportive space for growth alongside others.',
+    image: '/images/site/therapy-group.jpg',
+  },
+]
+
 export default function PsychotherapyPage() {
   return (
     <>
@@ -175,6 +198,54 @@ export default function PsychotherapyPage() {
             clients throughout Washington State.
           </p>
         </div>
+
+        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+          <p className="section-label">Formats</p>
+          <h2
+            style={{
+              fontFamily: '"Cormorant Garamond", serif',
+              fontSize: '38px',
+              fontWeight: 400,
+              color: '#1E1E1E',
+              marginBottom: '32px',
+              lineHeight: 1.2,
+            }}
+          >
+            Therapy in the format that fits you.
+          </h2>
+          <div
+            style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}
+            className="service-cards-grid"
+          >
+            {serviceCards.map((card) => (
+              <div key={card.title} style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', overflow: 'hidden' }}>
+                <div style={{ height: '160px', overflow: 'hidden' }}>
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                  />
+                </div>
+                <div style={{ padding: '18px 16px' }}>
+                  <h3
+                    style={{
+                      fontFamily: '"Cormorant Garamond", serif',
+                      fontSize: '18px',
+                      fontWeight: 500,
+                      color: '#1E1E1E',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    {card.title}
+                  </h3>
+                  <p style={{ fontSize: '12px', color: '#53616B', lineHeight: 1.55, margin: 0 }}>
+                    {card.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Booking form */}
@@ -224,8 +295,12 @@ export default function PsychotherapyPage() {
       </section>
 
       <style>{`
+        @media (max-width: 1024px) {
+          .service-cards-grid { grid-template-columns: 1fr 1fr !important; }
+        }
         @media (max-width: 768px) {
           .booking-form-wrapper { padding: 28px 20px !important; }
+          .service-cards-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </>

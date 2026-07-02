@@ -26,6 +26,21 @@ export const metadata: Metadata = {
   },
 }
 
+const heroLinkStyle: React.CSSProperties = {
+  color: '#FFFFFF',
+  fontSize: '13px',
+  letterSpacing: '0.15em',
+  textTransform: 'uppercase',
+  textDecoration: 'none',
+  fontFamily: 'Montserrat, sans-serif',
+}
+
+const heroDividerStyle: React.CSSProperties = {
+  width: '1px',
+  height: '14px',
+  background: 'rgba(255,255,255,0.5)',
+}
+
 async function getUpcomingSeminars() {
   return prisma.seminar.findMany({
     where: { status: 'published' },
@@ -36,9 +51,8 @@ async function getUpcomingSeminars() {
 }
 
 export default async function HomePage() {
-  const [seminars, siteSettings, testimonials] = await Promise.all([
+  const [seminars, testimonials] = await Promise.all([
     getUpcomingSeminars(),
-    prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
     prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
   ])
 
@@ -49,160 +63,97 @@ export default async function HomePage() {
         style={{
           height: '100vh',
           minHeight: '640px',
-          background: '#F1E7D6',
-          display: 'flex',
-          alignItems: 'center',
-          padding: '0 10vw',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        {/* Background video (falls back to a photo if no hero video is configured) */}
-        <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-          {siteSettings.heroVideoUrl ? (
-            <PhotoSlot
-              label="Hero background video — Joseph teaching"
-              src={siteSettings.heroVideoUrl}
-              isVideo
-            />
-          ) : (
-            <PhotoSlot
-              label="Hero lifestyle image — Joseph teaching or a bodywork setting"
-              src="/images/site/trager-bodywork.jpg"
-            />
-          )}
-        </div>
-        {/* Overlay */}
+        {/* Background photo */}
+        <img
+          src="/images/site/hero-ocean.jpg"
+          alt="Calm ocean horizon"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            zIndex: 0,
+          }}
+        />
+        {/* Subtle bottom vignette for text legibility */}
         <div
           style={{
             position: 'absolute',
             inset: 0,
             zIndex: 1,
-            background:
-              'linear-gradient(100deg, rgba(241,231,214,0.95) 38%, rgba(241,231,214,0.6) 70%, rgba(241,231,214,0.2) 100%)',
-          }}
-        />
-        {/* Radial accent */}
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 1,
-            background:
-              'radial-gradient(ellipse at 72% 50%, rgba(41,122,120,0.18) 0%, transparent 65%)',
+            background: 'linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.32) 100%)',
           }}
         />
 
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: '640px' }}>
-          <p
-            style={{
-              fontSize: '11px',
-              letterSpacing: '0.2em',
-              textTransform: 'uppercase',
-              color: '#435744',
-              marginBottom: '24px',
-            }}
-          >
-            Seattle, Washington · Psychotherapy · Seminars · Manual Therapy
-          </p>
-          <h1
-            style={{
-              fontFamily: '"Cormorant Garamond", serif',
-              fontSize: 'clamp(52px, 6vw, 88px)',
-              fontWeight: 300,
-              lineHeight: 1.05,
-              color: '#1E1E1E',
-              marginBottom: '28px',
-            }}
-          >
-            Living in
-            <br />
-            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Mindfulness.</em>
-          </h1>
-          <p
-            style={{
-              fontSize: '16px',
-              color: '#53616B',
-              lineHeight: 1.75,
-              maxWidth: '440px',
-              marginBottom: '44px',
-            }}
-          >
-            Joseph Rodin offers integrative psychotherapy, somatic manual therapy, and
-            professional training seminars — grounded in the belief that healing happens when
-            mind and body work in harmony.
-          </p>
-          <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
-            <Link
-              href="/seminars"
-              style={{
-                background: '#1E5F5F',
-                color: '#FDFAF6',
-                border: 'none',
-                padding: '14px 32px',
-                fontFamily: 'Montserrat, sans-serif',
-                fontSize: '12px',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-                textDecoration: 'none',
-                display: 'inline-block',
-              }}
-            >
-              Explore Seminars
-            </Link>
-            <Link
-              href="/about"
-              style={{
-                background: 'transparent',
-                color: '#1E5F5F',
-                border: '1px solid rgba(61,72,82,0.35)',
-                padding: '14px 32px',
-                fontFamily: 'Montserrat, sans-serif',
-                fontSize: '12px',
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                cursor: 'pointer',
-                textDecoration: 'none',
-                display: 'inline-block',
-              }}
-            >
-              Work With Joseph
-            </Link>
-          </div>
-        </div>
-
-        {/* Scroll indicator */}
+        {/* Centered content */}
         <div
           style={{
-            position: 'absolute',
-            bottom: '40px',
-            left: '50%',
-            transform: 'translateX(-50%)',
+            position: 'relative',
+            zIndex: 2,
+            height: '100%',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: '8px',
-            color: 'rgba(61,72,82,0.45)',
-            fontSize: '10px',
-            letterSpacing: '0.15em',
-            textTransform: 'uppercase',
-            zIndex: 2,
+            justifyContent: 'center',
+            textAlign: 'center',
+            padding: '0 24px',
           }}
         >
-          <div
+          <h1
             style={{
-              width: '1px',
-              height: '40px',
-              background: 'linear-gradient(to bottom, rgba(61,72,82,0.4), transparent)',
+              fontFamily: '"Poppins", "Montserrat", sans-serif',
+              fontSize: 'clamp(48px, 8vw, 96px)',
+              fontWeight: 700,
+              textTransform: 'uppercase',
+              letterSpacing: '-0.01em',
+              lineHeight: 0.95,
+              color: '#FFFFFF',
+              margin: 0,
+              textShadow: '0 2px 24px rgba(0,0,0,0.18)',
             }}
-          />
-          <span>Scroll</span>
+          >
+            Joseph Rodin
+          </h1>
+          <p
+            style={{
+              fontFamily: 'Montserrat, sans-serif',
+              fontSize: 'clamp(13px, 1.6vw, 18px)',
+              fontWeight: 300,
+              letterSpacing: '0.35em',
+              color: 'rgba(255,255,255,0.88)',
+              textTransform: 'uppercase',
+              marginTop: '18px',
+              marginBottom: '40px',
+            }}
+          >
+            LMHC · LMT
+          </p>
+          <nav
+            aria-label="Primary services"
+            style={{ display: 'flex', alignItems: 'center', gap: '20px', flexWrap: 'wrap', justifyContent: 'center' }}
+          >
+            <Link href="/psychotherapy" style={heroLinkStyle}>
+              Psychotherapy
+            </Link>
+            <span style={heroDividerStyle} aria-hidden="true" />
+            <Link href="/seminars" style={heroLinkStyle}>
+              Seminars
+            </Link>
+            <span style={heroDividerStyle} aria-hidden="true" />
+            <Link href="/manual-therapy" style={heroLinkStyle}>
+              Manual Therapy
+            </Link>
+          </nav>
         </div>
       </section>
 
       {/* Three Paths */}
-      <section style={{ padding: '100px 10vw', background: '#F5EDE0' }}>
+      <section style={{ padding: '100px 10vw', background: '#F5F0E8' }}>
         <p className="section-label">Three Paths to Practice</p>
         <h2
           style={{
@@ -210,13 +161,13 @@ export default async function HomePage() {
             fontSize: 'clamp(36px, 4vw, 52px)',
             fontWeight: 400,
             lineHeight: 1.15,
-            color: '#1E1E1E',
+            color: '#2C6E6A',
             marginBottom: '12px',
           }}
         >
           Where would you like
           <br />
-          to <em style={{ fontStyle: 'italic', color: '#5a755c' }}>begin</em>?
+          to <em style={{ fontStyle: 'italic', color: '#2C6E6A' }}>begin</em>?
         </h2>
 
         <div
@@ -258,7 +209,7 @@ export default async function HomePage() {
       {/* Upcoming Seminars Preview */}
       <section
         style={{
-          background: '#F1E7D6',
+          background: '#F5F0E8',
           padding: '100px 10vw',
         }}
       >
@@ -290,15 +241,15 @@ export default async function HomePage() {
                 fontSize: 'clamp(36px, 4vw, 52px)',
                 fontWeight: 400,
                 lineHeight: 1.15,
-                color: '#1E1E1E',
+                color: '#2C6E6A',
                 marginBottom: '12px',
               }}
             >
               Bodywork in
               <br />
-              <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Motion.</em>
+              <em style={{ fontStyle: 'italic', color: '#2C6E6A' }}>Motion.</em>
             </h2>
-            <p style={{ fontSize: '15px', color: '#53616B', maxWidth: '520px', lineHeight: 1.75 }}>
+            <p style={{ fontSize: '15px', color: '#333333', maxWidth: '520px', lineHeight: 1.75 }}>
               Professional development for hands-on and movement practitioners. CE credits
               available.
             </p>
@@ -340,7 +291,7 @@ export default async function HomePage() {
                       fontSize: '11px',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: '#5a755c',
+                      color: '#2C6E6A',
                       marginBottom: '14px',
                     }}
                   >
@@ -351,19 +302,19 @@ export default async function HomePage() {
                       fontFamily: '"Cormorant Garamond", serif',
                       fontSize: '22px',
                       fontWeight: 400,
-                      color: '#1E1E1E',
+                      color: '#2C6E6A',
                       marginBottom: '10px',
                       lineHeight: 1.3,
                     }}
                   >
                     {seminar.title}
                   </h3>
-                  <p style={{ fontSize: '12px', color: '#53616B', marginBottom: '16px' }}>
+                  <p style={{ fontSize: '12px', color: '#333333', marginBottom: '16px' }}>
                     📍 {seminar.location}
                   </p>
-                  <p style={{ fontSize: '13px', color: '#53616B', marginBottom: '20px' }}>
+                  <p style={{ fontSize: '13px', color: '#333333', marginBottom: '20px' }}>
                     From{' '}
-                    <strong style={{ color: '#1E5F5F' }}>
+                    <strong style={{ color: '#2C6E6A' }}>
                       {formatCurrency(seminar.priceFrom ?? 0)}
                     </strong>{' '}
                     · Up to {formatCurrency(seminar.priceTo ?? 0)}
@@ -374,7 +325,7 @@ export default async function HomePage() {
                       fontSize: '11px',
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      color: '#1E5F5F',
+                      color: '#2C6E6A',
                       background: 'none',
                       border: '1px solid #C8BDA5',
                       padding: '9px 18px',
@@ -396,8 +347,8 @@ export default async function HomePage() {
           <Link
             href="/seminars"
             style={{
-              background: '#FDFAF6',
-              color: '#1E5F5F',
+              background: '#2C6E6A',
+              color: '#FFFFFF',
               border: 'none',
               padding: '14px 32px',
               fontFamily: 'Montserrat, sans-serif',
@@ -421,7 +372,7 @@ export default async function HomePage() {
       >
         <div
           style={{
-            background: '#F5EDE0',
+            background: '#F5F0E8',
             minHeight: '420px',
             display: 'flex',
             alignItems: 'center',
@@ -455,7 +406,7 @@ export default async function HomePage() {
             >
               Joseph Rodin
             </div>
-            <div style={{ fontSize: '11px', color: '#53616B' }}>
+            <div style={{ fontSize: '11px', color: '#333333' }}>
               LMHC · LMT · Trager® Instructor
             </div>
           </div>
@@ -477,7 +428,7 @@ export default async function HomePage() {
               fontSize: '38px',
               fontWeight: 400,
               lineHeight: 1.2,
-              color: '#1E1E1E',
+              color: '#2C6E6A',
               marginBottom: '24px',
             }}
           >
@@ -486,7 +437,7 @@ export default async function HomePage() {
           <p
             style={{
               fontSize: '15px',
-              color: '#53616B',
+              color: '#333333',
               lineHeight: 1.8,
               marginBottom: '16px',
             }}
@@ -495,7 +446,7 @@ export default async function HomePage() {
             harmony, Joseph's practice draws on decades of somatic experience, psychotherapy,
             and bodywork education.
           </p>
-          <p style={{ fontSize: '15px', color: '#53616B', lineHeight: 1.8, marginBottom: '28px' }}>
+          <p style={{ fontSize: '15px', color: '#333333', lineHeight: 1.8, marginBottom: '28px' }}>
             He has trained hundreds of practitioners through his seminars and continues to work
             one-on-one with clients in both his therapy and manual therapy practices.
           </p>
@@ -513,7 +464,7 @@ export default async function HomePage() {
           fontFamily: '"Cormorant Garamond", serif',
           fontSize: '19px',
           fontStyle: 'italic',
-          color: '#53616B',
+          color: '#333333',
           borderTop: '1px solid #C8BDA5',
           borderBottom: '1px solid #C8BDA5',
           background: '#FDFAF6',
@@ -523,7 +474,7 @@ export default async function HomePage() {
       </div>
 
       {/* Testimonials */}
-      <section style={{ background: '#EAE0C8', padding: '100px 10vw' }}>
+      <section style={{ background: '#F5F0E8', padding: '100px 10vw' }}>
         <p className="section-label">Student Voices</p>
         <h2
           style={{
@@ -531,13 +482,13 @@ export default async function HomePage() {
             fontSize: 'clamp(36px, 4vw, 52px)',
             fontWeight: 400,
             lineHeight: 1.15,
-            color: '#1E1E1E',
+            color: '#2C6E6A',
             marginBottom: '12px',
           }}
         >
           What practitioners
           <br />
-          <em style={{ fontStyle: 'italic', color: '#5a755c' }}>say</em>.
+          <em style={{ fontStyle: 'italic', color: '#2C6E6A' }}>say</em>.
         </h2>
         {testimonials.length > 0 && (
           <div
@@ -637,13 +588,13 @@ function PathCard({
           fontFamily: '"Cormorant Garamond", serif',
           fontSize: '26px',
           fontWeight: 500,
-          color: '#1E1E1E',
+          color: '#2C6E6A',
           marginBottom: '14px',
         }}
       >
         {title}
       </h3>
-      <p style={{ fontSize: '14px', color: '#53616B', lineHeight: 1.7, marginBottom: '28px' }}>
+      <p style={{ fontSize: '14px', color: '#333333', lineHeight: 1.7, marginBottom: '28px' }}>
         {description}
       </p>
       <span
@@ -651,8 +602,8 @@ function PathCard({
           fontSize: '11px',
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
-          color: '#1E5F5F',
-          borderBottom: '1px solid #1E5F5F',
+          color: '#2C6E6A',
+          borderBottom: '1px solid #2C6E6A',
           paddingBottom: '2px',
         }}
       >
@@ -692,7 +643,7 @@ function TestiCard({
       >
         "{quote}"
       </p>
-      <div style={{ fontSize: '12px', color: '#53616B', letterSpacing: '0.05em' }}>
+      <div style={{ fontSize: '12px', color: '#333333', letterSpacing: '0.05em' }}>
         <strong
           style={{ color: '#3D4852', display: 'block', fontSize: '13px', marginBottom: '2px' }}
         >
