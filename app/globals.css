@@ -8,7 +8,7 @@
   }
 
   body {
-    background-color: #D4C4A8;
+    background-color: #F5EDE0;
     color: #3D4852;
     font-family: 'Montserrat', system-ui, sans-serif;
     font-size: 15px;
@@ -29,7 +29,7 @@
   .photo-slot {
     width: 100%;
     height: 100%;
-    background: linear-gradient(135deg, #1E5F5F 0%, #0D2E2E 100%);
+    background: linear-gradient(135deg, #E8DEC6 0%, #D8C9A8 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -37,7 +37,7 @@
     gap: 10px;
     padding: 20px;
     text-align: center;
-    color: rgba(255, 255, 255, 0.38);
+    color: rgba(61, 72, 82, 0.45);
     font-size: 10px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -97,7 +97,7 @@
   .form-field select,
   .form-field textarea {
     border: 1px solid #C8BDA5;
-    background: #D4C4A8;
+    background: #F5EDE0;
     padding: 11px 14px;
     font-family: 'Montserrat', sans-serif;
     font-size: 14px;

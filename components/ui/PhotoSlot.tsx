@@ -3,11 +3,23 @@ interface PhotoSlotProps {
   style?: React.CSSProperties
   className?: string
   isVideo?: boolean
+  src?: string
 }
 
-export default function PhotoSlot({ label, style, className, isVideo = false }: PhotoSlotProps) {
+export default function PhotoSlot({ label, style, className, isVideo = false, src }: PhotoSlotProps) {
   const icon = isVideo ? '▶' : '⬚'
   const prefix = isVideo ? 'Video' : 'Photo'
+
+  if (src) {
+    return (
+      <img
+        src={src}
+        alt={label}
+        className={className}
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...style }}
+      />
+    )
+  }
 
   return (
     <div

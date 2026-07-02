@@ -37,7 +37,7 @@ export default function Nav() {
           left: 0,
           right: 0,
           zIndex: 100,
-          background: 'rgba(212,196,168,0.95)',
+          background: 'rgba(253,250,246,0.92)',
           backdropFilter: 'blur(8px)',
           borderBottom: '1px solid #C8BDA5',
           padding: '0 48px',
@@ -50,29 +50,36 @@ export default function Nav() {
         {/* Logo */}
         <Link
           href="/"
-          style={{ display: 'flex', flexDirection: 'column', textDecoration: 'none' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '10px', textDecoration: 'none' }}
         >
-          <span
-            style={{
-              fontFamily: '"Cormorant Garamond", serif',
-              fontSize: '19px',
-              fontWeight: 600,
-              letterSpacing: '0.04em',
-              color: '#1E1E1E',
-            }}
-          >
-            Joseph Rodin
-          </span>
-          <span
-            style={{
-              fontSize: '10px',
-              color: '#53616B',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              marginTop: '-2px',
-            }}
-          >
-            LMHC · LMT
+          <img
+            src="/images/site/logo-mark-nav.png"
+            alt="Joseph Rodin Therapy"
+            style={{ height: '42px', width: '42px', objectFit: 'contain' }}
+          />
+          <span style={{ display: 'flex', flexDirection: 'column' }}>
+            <span
+              style={{
+                fontFamily: '"Cormorant Garamond", serif',
+                fontSize: '19px',
+                fontWeight: 600,
+                letterSpacing: '0.04em',
+                color: '#1E1E1E',
+              }}
+            >
+              Joseph Rodin
+            </span>
+            <span
+              style={{
+                fontSize: '10px',
+                color: '#53616B',
+                letterSpacing: '0.12em',
+                textTransform: 'uppercase',
+                marginTop: '-2px',
+              }}
+            >
+              LMHC · LMT
+            </span>
           </span>
         </Link>
 
@@ -180,7 +187,7 @@ export default function Nav() {
             left: 0,
             right: 0,
             zIndex: 99,
-            background: 'rgba(212,196,168,0.98)',
+            background: 'rgba(253,250,246,0.98)',
             backdropFilter: 'blur(8px)',
             borderBottom: '1px solid #C8BDA5',
             padding: '20px 24px 28px',

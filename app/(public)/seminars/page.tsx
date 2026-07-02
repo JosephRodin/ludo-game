@@ -49,18 +49,21 @@ const instructors = [
     name: 'Joseph Rodin',
     title: 'LMHC · LMT · Trager® Instructor',
     bio: 'Seattle-based psychotherapist and bodywork educator with decades of integrative practice experience, combining manual therapy and somatic movement education.',
+    photo: '/images/site/joseph-headshot.jpeg',
   },
   {
     initials: 'ML',
     name: 'Michael Lear',
     title: 'Senior Trager® Practitioner & Instructor',
     bio: 'Internationally-recognized Trager® Practitioner, Tutor and Instructor, and Ashtanga Yoga Instructor with a client base spanning five continents.',
+    photo: '/images/site/michael-lear.jpeg',
   },
   {
     initials: 'RT',
     name: 'Roger Tolle',
     title: 'Trager® Practitioner since 1985',
     bio: 'Teaches Trager® extensively throughout the US and Europe. Background in theater and movement, fifteen years as a professional dancer, extensive study with Dr. Milton Trager.',
+    photo: null,
   },
 ]
 
@@ -85,20 +88,23 @@ export default async function SeminarsPage({
       {/* Page Hero */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '160px 10vw 80px',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <PhotoSlot label="Seminar/workshop hero — group training in progress" />
+          <PhotoSlot
+            label="Seminar/workshop hero — group training in progress"
+            src="/images/site/trager-bodywork.jpg"
+          />
         </div>
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(13,46,46,0.85) 50%, rgba(13,46,46,0.97) 100%)',
+            background: 'linear-gradient(180deg, rgba(241,231,214,0.8) 50%, rgba(241,231,214,0.94) 100%)',
           }}
         />
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -107,7 +113,7 @@ export default async function SeminarsPage({
               fontSize: '10px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#7A9E7E',
+              color: '#435744',
               marginBottom: '20px',
             }}
           >
@@ -118,15 +124,15 @@ export default async function SeminarsPage({
               fontFamily: '"Cormorant Garamond", serif',
               fontSize: 'clamp(44px, 5vw, 68px)',
               fontWeight: 300,
-              color: '#FDFAF6',
+              color: '#1E1E1E',
               lineHeight: 1.1,
               marginBottom: '20px',
             }}
           >
             Seminars &<br />
-            <em style={{ fontStyle: 'italic', color: '#8ABFBF' }}>Courses</em>
+            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Courses</em>
           </h1>
-          <p style={{ fontSize: '16px', color: '#6A9090', maxWidth: '500px', lineHeight: 1.7 }}>
+          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7 }}>
             Hands-on training in Trager® work, somatic movement, and neuromuscular bodywork for
             licensed practitioners across the Pacific Northwest and beyond.
           </p>
@@ -170,7 +176,7 @@ export default async function SeminarsPage({
 
       {/* Content */}
       <div
-        style={{ padding: '60px 10vw 80px', background: '#D4C4A8' }}
+        style={{ padding: '60px 10vw 80px', background: '#F5EDE0' }}
       >
         {/* Visual banner strip */}
         <div
@@ -185,8 +191,8 @@ export default async function SeminarsPage({
           className="banner-strip"
         >
           <PhotoSlot label="Workshop room / seminar setting" />
-          <PhotoSlot label="Bodywork session in progress" />
-          <PhotoSlot label="Movement practice / participants" />
+          <PhotoSlot label="Bodywork session in progress" src="/images/site/trager-bodywork.jpg" />
+          <PhotoSlot label="Movement practice / participants" src="/images/site/2057.jpeg" />
         </div>
 
         {/* Seminar grid */}
@@ -364,11 +370,12 @@ export default async function SeminarsPage({
                   width: '72px',
                   height: '72px',
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, #1E5F5F 0%, #0D2E2E 100%)',
+                  background: inst.photo ? 'transparent' : 'linear-gradient(135deg, #1E5F5F 0%, #143a3a 100%)',
                   marginBottom: '20px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
+                  overflow: 'hidden',
                   fontFamily: '"Cormorant Garamond", serif',
                   fontSize: '24px',
                   fontWeight: 600,
@@ -376,7 +383,15 @@ export default async function SeminarsPage({
                   letterSpacing: '0.04em',
                 }}
               >
-                {inst.initials}
+                {inst.photo ? (
+                  <img
+                    src={inst.photo}
+                    alt={inst.name}
+                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  />
+                ) : (
+                  inst.initials
+                )}
               </div>
               <div
                 style={{

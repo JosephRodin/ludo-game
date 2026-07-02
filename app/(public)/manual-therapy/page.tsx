@@ -63,20 +63,23 @@ export default function ManualTherapyPage() {
       {/* Page Hero */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '120px 10vw 80px',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <PhotoSlot label="Manual therapy hero — hands-on treatment setting" />
+          <PhotoSlot
+            label="Manual therapy hero — hands-on treatment setting"
+            src="/images/site/trager-bodywork.jpg"
+          />
         </div>
         <div
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(13,46,46,0.85) 50%, rgba(13,46,46,0.97) 100%)',
+            background: 'linear-gradient(180deg, rgba(241,231,214,0.8) 50%, rgba(241,231,214,0.94) 100%)',
           }}
         />
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -85,7 +88,7 @@ export default function ManualTherapyPage() {
               fontSize: '10px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#7A9E7E',
+              color: '#435744',
               marginBottom: '20px',
             }}
           >
@@ -96,16 +99,16 @@ export default function ManualTherapyPage() {
               fontFamily: '"Cormorant Garamond", serif',
               fontSize: 'clamp(44px, 5vw, 68px)',
               fontWeight: 300,
-              color: '#FDFAF6',
+              color: '#1E1E1E',
               lineHeight: 1.1,
               marginBottom: '20px',
             }}
           >
             Manual
             <br />
-            <em style={{ fontStyle: 'italic', color: '#8ABFBF' }}>Therapy</em>
+            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Therapy</em>
           </h1>
-          <p style={{ fontSize: '16px', color: '#6A9090', maxWidth: '500px', lineHeight: 1.7 }}>
+          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7 }}>
             Hands-on therapeutic work addressing the body as a whole system — for lasting
             relief and vitality.
           </p>
@@ -113,7 +116,7 @@ export default function ManualTherapyPage() {
       </section>
 
       {/* Content */}
-      <div style={{ padding: '80px 10vw', background: '#D4C4A8' }}>
+      <div style={{ padding: '80px 10vw', background: '#F5EDE0' }}>
         <div style={{ maxWidth: '820px', margin: '0 auto 64px' }}>
           <p className="section-label">The Approach</p>
           <h2
@@ -190,7 +193,7 @@ export default function ManualTherapyPage() {
       </div>
 
       {/* Booking form */}
-      <section style={{ background: '#C4B698', padding: '80px 10vw' }}>
+      <section style={{ background: '#EAE0C8', padding: '80px 10vw' }}>
         <div style={{ maxWidth: '820px', margin: '0 auto' }}>
           <p className="section-label">Request an Appointment</p>
           <h2

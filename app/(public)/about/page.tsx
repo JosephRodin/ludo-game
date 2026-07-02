@@ -30,21 +30,24 @@ export default function AboutPage() {
       {/* Page Hero */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '160px 10vw 80px',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <PhotoSlot label="Joseph Rodin portrait or environmental shot for About hero" />
+          <PhotoSlot
+            label="Joseph Rodin portrait or environmental shot for About hero"
+            src="/images/site/joseph-headshot.jpeg"
+          />
         </div>
         <div
           style={{
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(ellipse at 55% 35%, rgba(41,122,120,0.4) 0%, transparent 68%)',
+              'radial-gradient(ellipse at 55% 35%, rgba(41,122,120,0.18) 0%, transparent 68%)',
           }}
         />
         <div
@@ -52,7 +55,7 @@ export default function AboutPage() {
             position: 'absolute',
             inset: 0,
             background:
-              'linear-gradient(180deg, rgba(13,46,46,0.8) 60%, rgba(13,46,46,0.95) 100%)',
+              'linear-gradient(180deg, rgba(241,231,214,0.72) 60%, rgba(241,231,214,0.92) 100%)',
           }}
         />
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -61,7 +64,7 @@ export default function AboutPage() {
               fontSize: '10px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#7A9E7E',
+              color: '#435744',
               marginBottom: '20px',
             }}
           >
@@ -72,23 +75,23 @@ export default function AboutPage() {
               fontFamily: '"Cormorant Garamond", serif',
               fontSize: 'clamp(44px, 5vw, 68px)',
               fontWeight: 300,
-              color: '#FDFAF6',
+              color: '#1E1E1E',
               lineHeight: 1.1,
               marginBottom: '20px',
             }}
           >
             About
             <br />
-            <em style={{ fontStyle: 'italic', color: '#8ABFBF' }}>Joseph Rodin</em>
+            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Joseph Rodin</em>
           </h1>
-          <p style={{ fontSize: '16px', color: '#6A9090', maxWidth: '500px', lineHeight: 1.7 }}>
+          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7 }}>
             LMHC · LMT · Certified Trager® Practitioner & Instructor · Seattle, WA
           </p>
         </div>
       </section>
 
       {/* Story Section */}
-      <div style={{ padding: '80px 10vw', background: '#D4C4A8' }}>
+      <div style={{ padding: '80px 10vw', background: '#F5EDE0' }}>
         <div
           style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '80px', alignItems: 'center', marginBottom: '80px' }}
           className="about-story-grid"
@@ -126,7 +129,7 @@ export default function AboutPage() {
           </div>
           <div
             style={{
-              background: '#0D2E2E',
+              background: '#F5EDE0',
               height: '480px',
               position: 'relative',
               overflow: 'hidden',
@@ -135,6 +138,7 @@ export default function AboutPage() {
             <PhotoSlot
               label="Joseph Rodin — practitioner at work"
               style={{ position: 'absolute', inset: 0, height: '100%' }}
+              src="/images/site/trager-bodywork.jpg"
             />
           </div>
         </div>
@@ -177,7 +181,7 @@ export default function AboutPage() {
       </div>
 
       {/* Mission */}
-      <section style={{ background: '#C4B698', padding: '80px 10vw' }}>
+      <section style={{ background: '#EAE0C8', padding: '80px 10vw' }}>
         <p className="section-label">Our Mission</p>
         <h2
           style={{
@@ -206,7 +210,7 @@ export default function AboutPage() {
       </section>
 
       {/* Values */}
-      <div style={{ padding: '80px 10vw', background: '#D4C4A8' }}>
+      <div style={{ padding: '80px 10vw', background: '#F5EDE0' }}>
         <p className="section-label">Our Values</p>
         <h2
           style={{

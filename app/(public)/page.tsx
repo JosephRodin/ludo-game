@@ -45,7 +45,7 @@ export default async function HomePage() {
         style={{
           height: '100vh',
           minHeight: '640px',
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           display: 'flex',
           alignItems: 'center',
           padding: '0 10vw',
@@ -53,9 +53,12 @@ export default async function HomePage() {
           overflow: 'hidden',
         }}
       >
-        {/* Background photo placeholder */}
+        {/* Background photo */}
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-          <PhotoSlot label="Hero lifestyle image — Joseph teaching or a bodywork setting" />
+          <PhotoSlot
+            label="Hero lifestyle image — Joseph teaching or a bodywork setting"
+            src="/images/site/trager-bodywork.jpg"
+          />
         </div>
         {/* Overlay */}
         <div
@@ -64,7 +67,7 @@ export default async function HomePage() {
             inset: 0,
             zIndex: 1,
             background:
-              'linear-gradient(100deg, rgba(8,28,28,0.97) 38%, rgba(8,28,28,0.55) 70%, rgba(8,28,28,0.15) 100%)',
+              'linear-gradient(100deg, rgba(241,231,214,0.95) 38%, rgba(241,231,214,0.6) 70%, rgba(241,231,214,0.2) 100%)',
           }}
         />
         {/* Radial accent */}
@@ -74,7 +77,7 @@ export default async function HomePage() {
             inset: 0,
             zIndex: 1,
             background:
-              'radial-gradient(ellipse at 72% 50%, rgba(41,122,120,0.45) 0%, transparent 65%)',
+              'radial-gradient(ellipse at 72% 50%, rgba(41,122,120,0.18) 0%, transparent 65%)',
           }}
         />
 
@@ -84,7 +87,7 @@ export default async function HomePage() {
               fontSize: '11px',
               letterSpacing: '0.2em',
               textTransform: 'uppercase',
-              color: '#8ABFBF',
+              color: '#435744',
               marginBottom: '24px',
             }}
           >
@@ -96,18 +99,18 @@ export default async function HomePage() {
               fontSize: 'clamp(52px, 6vw, 88px)',
               fontWeight: 300,
               lineHeight: 1.05,
-              color: '#F5EFE5',
+              color: '#1E1E1E',
               marginBottom: '28px',
             }}
           >
             Living in
             <br />
-            <em style={{ fontStyle: 'italic', color: '#8ABFBF' }}>Mindfulness.</em>
+            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Mindfulness.</em>
           </h1>
           <p
             style={{
               fontSize: '16px',
-              color: '#A8BFBF',
+              color: '#53616B',
               lineHeight: 1.75,
               maxWidth: '440px',
               marginBottom: '44px',
@@ -121,8 +124,8 @@ export default async function HomePage() {
             <Link
               href="/seminars"
               style={{
-                background: '#F5EFE5',
-                color: '#1E5F5F',
+                background: '#1E5F5F',
+                color: '#FDFAF6',
                 border: 'none',
                 padding: '14px 32px',
                 fontFamily: 'Montserrat, sans-serif',
@@ -140,8 +143,8 @@ export default async function HomePage() {
               href="/about"
               style={{
                 background: 'transparent',
-                color: '#C0D4D4',
-                border: '1px solid rgba(255,255,255,0.3)',
+                color: '#1E5F5F',
+                border: '1px solid rgba(61,72,82,0.35)',
                 padding: '14px 32px',
                 fontFamily: 'Montserrat, sans-serif',
                 fontSize: '12px',
@@ -168,7 +171,7 @@ export default async function HomePage() {
             flexDirection: 'column',
             alignItems: 'center',
             gap: '8px',
-            color: 'rgba(255,255,255,0.35)',
+            color: 'rgba(61,72,82,0.45)',
             fontSize: '10px',
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
@@ -179,7 +182,7 @@ export default async function HomePage() {
             style={{
               width: '1px',
               height: '40px',
-              background: 'linear-gradient(to bottom, rgba(255,255,255,0.3), transparent)',
+              background: 'linear-gradient(to bottom, rgba(61,72,82,0.4), transparent)',
             }}
           />
           <span>Scroll</span>
@@ -187,7 +190,7 @@ export default async function HomePage() {
       </section>
 
       {/* Three Paths */}
-      <section style={{ padding: '100px 10vw', background: '#D4C4A8' }}>
+      <section style={{ padding: '100px 10vw', background: '#F5EDE0' }}>
         <p className="section-label">Three Paths to Practice</p>
         <h2
           style={{
@@ -243,7 +246,7 @@ export default async function HomePage() {
       {/* Upcoming Seminars Preview */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '100px 10vw',
         }}
       >
@@ -263,7 +266,7 @@ export default async function HomePage() {
                 fontSize: '10px',
                 letterSpacing: '0.2em',
                 textTransform: 'uppercase',
-                color: '#7AB0B0',
+                color: '#435744',
                 marginBottom: '16px',
               }}
             >
@@ -275,15 +278,15 @@ export default async function HomePage() {
                 fontSize: 'clamp(36px, 4vw, 52px)',
                 fontWeight: 400,
                 lineHeight: 1.15,
-                color: '#FDFAF6',
+                color: '#1E1E1E',
                 marginBottom: '12px',
               }}
             >
               Bodywork in
               <br />
-              <em style={{ fontStyle: 'italic', color: '#7A9E7E' }}>Motion.</em>
+              <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Motion.</em>
             </h2>
-            <p style={{ fontSize: '15px', color: '#4A6060', maxWidth: '520px', lineHeight: 1.75 }}>
+            <p style={{ fontSize: '15px', color: '#53616B', maxWidth: '520px', lineHeight: 1.75 }}>
               Professional development for hands-on and movement practitioners. CE credits
               available.
             </p>
@@ -307,8 +310,8 @@ export default async function HomePage() {
               <div
                 key={seminar.id}
                 style={{
-                  background: '#142828',
-                  border: '1px solid #254040',
+                  background: '#FDFAF6',
+                  border: '1px solid #C8BDA5',
                   overflow: 'hidden',
                 }}
               >
@@ -324,7 +327,7 @@ export default async function HomePage() {
                       fontSize: '11px',
                       letterSpacing: '0.12em',
                       textTransform: 'uppercase',
-                      color: '#7A9E7E',
+                      color: '#5a755c',
                       marginBottom: '14px',
                     }}
                   >
@@ -335,19 +338,19 @@ export default async function HomePage() {
                       fontFamily: '"Cormorant Garamond", serif',
                       fontSize: '22px',
                       fontWeight: 400,
-                      color: '#FDFAF6',
+                      color: '#1E1E1E',
                       marginBottom: '10px',
                       lineHeight: 1.3,
                     }}
                   >
                     {seminar.title}
                   </h3>
-                  <p style={{ fontSize: '12px', color: '#4A6060', marginBottom: '16px' }}>
+                  <p style={{ fontSize: '12px', color: '#53616B', marginBottom: '16px' }}>
                     📍 {seminar.location}
                   </p>
-                  <p style={{ fontSize: '13px', color: '#6A8080', marginBottom: '20px' }}>
+                  <p style={{ fontSize: '13px', color: '#53616B', marginBottom: '20px' }}>
                     From{' '}
-                    <strong style={{ color: '#D4C5B2' }}>
+                    <strong style={{ color: '#1E5F5F' }}>
                       {formatCurrency(seminar.priceFrom ?? 0)}
                     </strong>{' '}
                     · Up to {formatCurrency(seminar.priceTo ?? 0)}
@@ -358,9 +361,9 @@ export default async function HomePage() {
                       fontSize: '11px',
                       letterSpacing: '0.1em',
                       textTransform: 'uppercase',
-                      color: '#7A9E7E',
+                      color: '#1E5F5F',
                       background: 'none',
-                      border: '1px solid #254040',
+                      border: '1px solid #C8BDA5',
                       padding: '9px 18px',
                       cursor: 'pointer',
                       textDecoration: 'none',
@@ -405,7 +408,7 @@ export default async function HomePage() {
       >
         <div
           style={{
-            background: '#0D2E2E',
+            background: '#F5EDE0',
             minHeight: '420px',
             display: 'flex',
             alignItems: 'center',
@@ -417,6 +420,7 @@ export default async function HomePage() {
           <PhotoSlot
             label="Joseph Rodin, LMHC LMT — practitioner at work"
             style={{ position: 'absolute', inset: 0, height: '100%' }}
+            src="/images/site/joseph-headshot.jpeg"
           />
           <div
             style={{
@@ -506,7 +510,7 @@ export default async function HomePage() {
       </div>
 
       {/* Testimonials */}
-      <section style={{ background: '#C4B698', padding: '100px 10vw' }}>
+      <section style={{ background: '#EAE0C8', padding: '100px 10vw' }}>
         <p className="section-label">Student Voices</p>
         <h2
           style={{

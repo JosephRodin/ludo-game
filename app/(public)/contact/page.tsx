@@ -30,7 +30,7 @@ export default function ContactPage() {
       {/* Page Hero */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '160px 10vw 80px',
           position: 'relative',
           overflow: 'hidden',
@@ -41,7 +41,7 @@ export default function ContactPage() {
             position: 'absolute',
             inset: 0,
             background:
-              'radial-gradient(ellipse at 55% 35%, rgba(41,122,120,0.3) 0%, transparent 68%)',
+              'radial-gradient(ellipse at 55% 35%, rgba(41,122,120,0.14) 0%, transparent 68%)',
           }}
         />
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -50,7 +50,7 @@ export default function ContactPage() {
               fontSize: '10px',
               letterSpacing: '0.25em',
               textTransform: 'uppercase',
-              color: '#7A9E7E',
+              color: '#435744',
               marginBottom: '20px',
             }}
           >
@@ -61,16 +61,16 @@ export default function ContactPage() {
               fontFamily: '"Cormorant Garamond", serif',
               fontSize: 'clamp(44px, 5vw, 68px)',
               fontWeight: 300,
-              color: '#FDFAF6',
+              color: '#1E1E1E',
               lineHeight: 1.1,
               marginBottom: '20px',
             }}
           >
             Contact
             <br />
-            <em style={{ fontStyle: 'italic', color: '#8ABFBF' }}>Joseph</em>
+            <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>Joseph</em>
           </h1>
-          <p style={{ fontSize: '16px', color: '#6A9090', maxWidth: '500px', lineHeight: 1.7 }}>
+          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7 }}>
             For enquiries about psychotherapy, manual therapy, or upcoming seminars — Joseph
             responds within two business days.
           </p>
@@ -85,7 +85,7 @@ export default function ContactPage() {
           gap: '64px',
           padding: '80px 10vw',
           alignItems: 'start',
-          background: '#D4C4A8',
+          background: '#F5EDE0',
         }}
         className="contact-layout"
       >

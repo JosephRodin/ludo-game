@@ -53,16 +53,17 @@ export default async function SeminarDetailPage({ params }: Props) {
       {/* Detail Hero */}
       <section
         style={{
-          background: '#0D2E2E',
+          background: '#F1E7D6',
           padding: '140px 10vw 64px',
           position: 'relative',
           overflow: 'hidden',
         }}
       >
-        <div style={{ position: 'absolute', inset: 0, opacity: 0.22 }}>
+        <div style={{ position: 'absolute', inset: 0, opacity: 0.3 }}>
           <PhotoSlot
             label={`${seminar.title} hero — bodywork or movement session`}
             style={{ width: '100%', height: '100%' }}
+            src="/images/site/trager-bodywork.jpg"
           />
         </div>
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -70,7 +71,7 @@ export default async function SeminarDetailPage({ params }: Props) {
             href="/seminars"
             style={{
               fontSize: '11px',
-              color: '#4A8080',
+              color: '#5a755c',
               letterSpacing: '0.08em',
               display: 'block',
               marginBottom: '28px',
@@ -85,7 +86,7 @@ export default async function SeminarDetailPage({ params }: Props) {
                 fontSize: '10px',
                 letterSpacing: '0.2em',
                 textTransform: 'uppercase',
-                color: '#7A9E7E',
+                color: '#435744',
                 marginBottom: '16px',
               }}
             >
@@ -97,7 +98,7 @@ export default async function SeminarDetailPage({ params }: Props) {
               fontFamily: '"Cormorant Garamond", serif',
               fontSize: 'clamp(40px, 5vw, 66px)',
               fontWeight: 300,
-              color: '#FDFAF6',
+              color: '#1E1E1E',
               lineHeight: 1.1,
               marginBottom: '32px',
             }}
@@ -133,8 +134,8 @@ export default async function SeminarDetailPage({ params }: Props) {
         }}
         className="gallery-strip"
       >
-        <PhotoSlot label={`${seminar.title} — workshop session`} />
-        <PhotoSlot label="Hands-on manual therapy technique" />
+        <PhotoSlot label={`${seminar.title} — workshop session`} src="/images/site/trager-bodywork.jpg" />
+        <PhotoSlot label="Hands-on manual therapy technique" src="/images/site/2057.jpeg" />
         <PhotoSlot label="Movement workshop participants" />
       </div>
 
@@ -146,7 +147,7 @@ export default async function SeminarDetailPage({ params }: Props) {
           gap: '48px',
           padding: '72px 10vw',
           alignItems: 'start',
-          background: '#D4C4A8',
+          background: '#F5EDE0',
         }}
         className="detail-body-grid"
       >
@@ -398,10 +399,13 @@ export default async function SeminarDetailPage({ params }: Props) {
                     width: '44px',
                     height: '44px',
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #1E5F5F 0%, #0D2E2E 100%)',
+                    background: instructorPhoto(seminar.instructor)
+                      ? 'transparent'
+                      : 'linear-gradient(135deg, #1E5F5F 0%, #143a3a 100%)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    overflow: 'hidden',
                     fontFamily: '"Cormorant Garamond", serif',
                     fontSize: '16px',
                     fontWeight: 600,
@@ -409,12 +413,20 @@ export default async function SeminarDetailPage({ params }: Props) {
                     flexShrink: 0,
                   }}
                 >
-                  {seminar.instructor
-                    .split(' ')
-                    .map((w) => w[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()}
+                  {instructorPhoto(seminar.instructor) ? (
+                    <img
+                      src={instructorPhoto(seminar.instructor)!}
+                      alt={seminar.instructor}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                  ) : (
+                    seminar.instructor
+                      .split(' ')
+                      .map((w) => w[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()
+                  )}
                 </div>
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: 500, color: '#3D4852' }}>
@@ -443,6 +455,12 @@ export default async function SeminarDetailPage({ params }: Props) {
   )
 }
 
+function instructorPhoto(name: string): string | null {
+  if (name.includes('Joseph Rodin')) return '/images/site/joseph-headshot.jpeg'
+  if (name.includes('Michael Lear')) return '/images/site/michael-lear.jpeg'
+  return null
+}
+
 function MetaItem({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -451,13 +469,13 @@ function MetaItem({ label, value }: { label: string; value: string }) {
           fontSize: '10px',
           letterSpacing: '0.15em',
           textTransform: 'uppercase',
-          color: '#4A8080',
+          color: '#5a755c',
           marginBottom: '4px',
         }}
       >
         {label}
       </p>
-      <p style={{ fontSize: '15px', color: '#A8CFCF' }}>{value}</p>
+      <p style={{ fontSize: '15px', color: '#3D4852' }}>{value}</p>
     </div>
   )
 }
