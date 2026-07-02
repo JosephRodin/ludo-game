@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { getSession } from '@/lib/session'
-import DashboardNav from '@/components/dashboard/DashboardNav'
+import DashboardSidebar, { SIDEBAR_WIDTH } from '@/components/dashboard/DashboardSidebar'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -12,9 +12,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (!session.isLoggedIn) redirect('/login')
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f4f4f4' }}>
-      <DashboardNav />
-      <main id="main-content" style={{ paddingTop: '64px' }}>{children}</main>
+    <div style={{ minHeight: '100vh', background: '#F5EDE0' }}>
+      <DashboardSidebar />
+      <main
+        id="main-content"
+        className="dashboard-main"
+        style={{ marginLeft: `${SIDEBAR_WIDTH}px`, minHeight: '100vh' }}
+      >
+        {children}
+      </main>
+      <style>{`
+        @media (max-width: 900px) {
+          .dashboard-main { margin-left: 0 !important; padding-top: 56px; }
+        }
+      `}</style>
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseDates, formatCurrency, isSeminarUpcoming } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
 export const metadata: Metadata = {
@@ -27,45 +27,20 @@ export const metadata: Metadata = {
 }
 
 async function getSeminars(category?: string) {
-  const where: Record<string, unknown> = { status: { in: ['published', 'past'] } }
+  const where: Record<string, unknown> = { status: 'published' }
   if (category && category !== 'all') {
-    if (category === 'past') {
-      where.status = 'past'
-    } else {
-      where.status = 'published'
-      where.category = category
-    }
+    where.category = category
   }
   return prisma.seminar.findMany({
     where,
     orderBy: { createdAt: 'asc' },
-    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } }, _count: { select: { registrations: true } } },
+    include: {
+      ticketOptions: { orderBy: { sortOrder: 'asc' } },
+      _count: { select: { registrations: true } },
+      instructor: true,
+    },
   })
 }
-
-const instructors = [
-  {
-    initials: 'JR',
-    name: 'Joseph Rodin',
-    title: 'LMHC · LMT · Trager® Instructor',
-    bio: 'Seattle-based psychotherapist and bodywork educator with decades of integrative practice experience, combining manual therapy and somatic movement education.',
-    photo: '/images/site/joseph-headshot.jpeg',
-  },
-  {
-    initials: 'ML',
-    name: 'Michael Lear',
-    title: 'Senior Trager® Practitioner & Instructor',
-    bio: 'Internationally-recognized Trager® Practitioner, Tutor and Instructor, and Ashtanga Yoga Instructor with a client base spanning five continents.',
-    photo: '/images/site/michael-lear.jpeg',
-  },
-  {
-    initials: 'RT',
-    name: 'Roger Tolle',
-    title: 'Trager® Practitioner since 1985',
-    bio: 'Teaches Trager® extensively throughout the US and Europe. Background in theater and movement, fifteen years as a professional dancer, extensive study with Dr. Milton Trager.',
-    photo: null,
-  },
-]
 
 export default async function SeminarsPage({
   searchParams,
@@ -74,13 +49,19 @@ export default async function SeminarsPage({
 }) {
   const params = await searchParams
   const category = params.category ?? 'all'
-  const seminars = await getSeminars(category)
+  const [seminars, instructors, siteSettings] = await Promise.all([
+    getSeminars(category),
+    prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' } }),
+    prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
+  ])
+
+  const upcomingSeminars = seminars.filter((s) => isSeminarUpcoming(s.datesJson))
+  const pastSeminars = seminars.filter((s) => !isSeminarUpcoming(s.datesJson))
 
   const filters = [
-    { key: 'all', label: 'All Upcoming' },
+    { key: 'all', label: 'All Seminars' },
     { key: 'trager', label: 'Trager® Certification' },
     { key: 'somatic', label: 'Somatic / Movement' },
-    { key: 'past', label: 'Past Courses' },
   ]
 
   return (
@@ -95,10 +76,14 @@ export default async function SeminarsPage({
         }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <PhotoSlot
-            label="Seminar/workshop hero — group training in progress"
-            src="/images/site/trager-bodywork.jpg"
-          />
+          {siteSettings.heroVideoUrl ? (
+            <PhotoSlot label="Seminar/workshop hero background video" src={siteSettings.heroVideoUrl} isVideo />
+          ) : (
+            <PhotoSlot
+              label="Seminar/workshop hero — group training in progress"
+              src="/images/site/trager-bodywork.jpg"
+            />
+          )}
         </div>
         <div
           style={{
@@ -203,139 +188,51 @@ export default async function SeminarsPage({
             </p>
           </div>
         ) : (
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '24px',
-            }}
-            className="seminars-grid"
-          >
-            {seminars.map((seminar) => {
-              const dates = parseDates(seminar.datesJson)
-              const dateDisplay = dates.map((d) => `${d.start}${d.end !== d.start ? `–${d.end}` : ''}`).join(' & ')
-              return (
-                <Link
-                  key={seminar.id}
-                  href={`/seminars/${seminar.slug}`}
+          <>
+            <h2
+              style={{
+                fontFamily: '"Cormorant Garamond", serif',
+                fontSize: '26px',
+                fontWeight: 500,
+                color: '#1E1E1E',
+                marginBottom: '20px',
+              }}
+            >
+              Upcoming Seminars
+            </h2>
+            {upcomingSeminars.length === 0 ? (
+              <p style={{ fontSize: '14px', color: '#53616B', marginBottom: '48px' }}>
+                No upcoming seminars in this category right now — check back soon.
+              </p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '56px' }} className="seminars-grid">
+                {upcomingSeminars.map((seminar) => (
+                  <SeminarCard key={seminar.id} seminar={seminar} />
+                ))}
+              </div>
+            )}
+
+            {pastSeminars.length > 0 && (
+              <>
+                <h2
                   style={{
-                    background: '#FDFAF6',
-                    border: '1px solid #C8BDA5',
-                    display: 'grid',
-                    gridTemplateColumns: '200px 1fr',
-                    overflow: 'hidden',
-                    textDecoration: 'none',
-                    transition: 'border-color 0.2s, box-shadow 0.2s',
+                    fontFamily: '"Cormorant Garamond", serif',
+                    fontSize: '26px',
+                    fontWeight: 500,
+                    color: '#1E1E1E',
+                    marginBottom: '20px',
                   }}
-                  className="seminar-card"
                 >
-                  <div
-                    style={{
-                      position: 'relative',
-                      minHeight: '180px',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    <PhotoSlot
-                      label={`${seminar.title} seminar`}
-                      style={{ position: 'absolute', inset: 0, height: '100%' }}
-                    />
-                    {seminar.level && (
-                      <span
-                        style={{
-                          position: 'absolute',
-                          top: '12px',
-                          left: '12px',
-                          fontSize: '9px',
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          background: 'rgba(0,0,0,0.5)',
-                          color: '#8ABFBF',
-                          padding: '4px 8px',
-                          zIndex: 1,
-                        }}
-                      >
-                        {seminar.level}
-                      </span>
-                    )}
-                  </div>
-                  <div style={{ padding: '28px' }}>
-                    <p
-                      style={{
-                        fontSize: '11px',
-                        letterSpacing: '0.1em',
-                        color: '#5a755c',
-                        textTransform: 'uppercase',
-                        marginBottom: '10px',
-                      }}
-                    >
-                      {dateDisplay}
-                    </p>
-                    <h3
-                      style={{
-                        fontFamily: '"Cormorant Garamond", serif',
-                        fontSize: '22px',
-                        fontWeight: 500,
-                        color: '#1E1E1E',
-                        marginBottom: '8px',
-                        lineHeight: 1.3,
-                      }}
-                    >
-                      {seminar.title}
-                    </h3>
-                    <p style={{ fontSize: '12px', color: '#53616B', marginBottom: '14px' }}>
-                      📍 {seminar.location} &nbsp;·&nbsp; 👤 {seminar.instructor}
-                    </p>
-                    {seminar.aboutCourse && (
-                      <p
-                        style={{
-                          fontSize: '13px',
-                          color: '#53616B',
-                          lineHeight: 1.65,
-                          marginBottom: '18px',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 3,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {seminar.aboutCourse}
-                      </p>
-                    )}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}
-                    >
-                      <div style={{ fontSize: '13px', color: '#3D4852' }}>
-                        From{' '}
-                        <strong style={{ fontSize: '15px', color: '#1E5F5F' }}>
-                          {formatCurrency(seminar.priceFrom ?? 0)}
-                        </strong>{' '}
-                        – {formatCurrency(seminar.priceTo ?? 0)}
-                      </div>
-                      <span
-                        style={{
-                          background: '#1E5F5F',
-                          color: '#FDFAF6',
-                          border: 'none',
-                          padding: '8px 20px',
-                          fontFamily: 'Montserrat, sans-serif',
-                          fontSize: '11px',
-                          letterSpacing: '0.08em',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        View Details
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
+                  Past Seminars
+                </h2>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', opacity: 0.8 }} className="seminars-grid">
+                  {pastSeminars.map((seminar) => (
+                    <SeminarCard key={seminar.id} seminar={seminar} />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
         )}
       </div>
 
@@ -362,7 +259,7 @@ export default async function SeminarsPage({
         >
           {instructors.map((inst) => (
             <div
-              key={inst.name}
+              key={inst.id}
               style={{ border: '1px solid #C8BDA5', padding: '32px 24px' }}
             >
               <div
@@ -370,7 +267,7 @@ export default async function SeminarsPage({
                   width: '72px',
                   height: '72px',
                   borderRadius: '50%',
-                  background: inst.photo ? 'transparent' : 'linear-gradient(135deg, #1E5F5F 0%, #143a3a 100%)',
+                  background: inst.photoUrl ? 'transparent' : 'linear-gradient(135deg, #1E5F5F 0%, #143a3a 100%)',
                   marginBottom: '20px',
                   display: 'flex',
                   alignItems: 'center',
@@ -383,14 +280,14 @@ export default async function SeminarsPage({
                   letterSpacing: '0.04em',
                 }}
               >
-                {inst.photo ? (
+                {inst.photoUrl ? (
                   <img
-                    src={inst.photo}
+                    src={inst.photoUrl}
                     alt={inst.name}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                 ) : (
-                  inst.initials
+                  inst.name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
                 )}
               </div>
               <div
@@ -413,7 +310,7 @@ export default async function SeminarsPage({
                   marginBottom: '14px',
                 }}
               >
-                {inst.title}
+                {inst.credentials}
               </div>
               <p style={{ fontSize: '13px', color: '#53616B', lineHeight: 1.7 }}>{inst.bio}</p>
             </div>
@@ -435,5 +332,122 @@ export default async function SeminarsPage({
         }
       `}</style>
     </>
+  )
+}
+
+function SeminarCard({
+  seminar,
+}: {
+  seminar: {
+    id: string
+    slug: string
+    title: string
+    level: string | null
+    location: string
+    instructor: { name: string } | null
+    aboutCourse: string | null
+    priceFrom: number | null
+    priceTo: number | null
+    coverImageUrl: string | null
+    datesJson: string
+  }
+}) {
+  const dates = parseDates(seminar.datesJson)
+  const dateDisplay = dates.map((d) => `${d.start}${d.end !== d.start ? `–${d.end}` : ''}`).join(' & ')
+  return (
+    <Link
+      href={`/seminars/${seminar.slug}`}
+      style={{
+        background: '#FDFAF6',
+        border: '1px solid #C8BDA5',
+        display: 'grid',
+        gridTemplateColumns: '200px 1fr',
+        overflow: 'hidden',
+        textDecoration: 'none',
+        transition: 'border-color 0.2s, box-shadow 0.2s',
+      }}
+      className="seminar-card"
+    >
+      <div style={{ position: 'relative', minHeight: '180px', overflow: 'hidden' }}>
+        <PhotoSlot
+          label={`${seminar.title} seminar`}
+          style={{ position: 'absolute', inset: 0, height: '100%' }}
+          src={seminar.coverImageUrl ?? undefined}
+        />
+        {seminar.level && (
+          <span
+            style={{
+              position: 'absolute',
+              top: '12px',
+              left: '12px',
+              fontSize: '9px',
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              background: 'rgba(0,0,0,0.5)',
+              color: '#8ABFBF',
+              padding: '4px 8px',
+              zIndex: 1,
+            }}
+          >
+            {seminar.level}
+          </span>
+        )}
+      </div>
+      <div style={{ padding: '28px' }}>
+        <p style={{ fontSize: '11px', letterSpacing: '0.1em', color: '#5a755c', textTransform: 'uppercase', marginBottom: '10px' }}>
+          {dateDisplay}
+        </p>
+        <h3
+          style={{
+            fontFamily: '"Cormorant Garamond", serif',
+            fontSize: '22px',
+            fontWeight: 500,
+            color: '#1E1E1E',
+            marginBottom: '8px',
+            lineHeight: 1.3,
+          }}
+        >
+          {seminar.title}
+        </h3>
+        <p style={{ fontSize: '12px', color: '#53616B', marginBottom: '14px' }}>
+          📍 {seminar.location} &nbsp;·&nbsp; 👤 {seminar.instructor?.name ?? 'TBD'}
+        </p>
+        {seminar.aboutCourse && (
+          <p
+            style={{
+              fontSize: '13px',
+              color: '#53616B',
+              lineHeight: 1.65,
+              marginBottom: '18px',
+              display: '-webkit-box',
+              WebkitLineClamp: 3,
+              WebkitBoxOrient: 'vertical',
+              overflow: 'hidden',
+            }}
+          >
+            {seminar.aboutCourse}
+          </p>
+        )}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ fontSize: '13px', color: '#3D4852' }}>
+            From <strong style={{ fontSize: '15px', color: '#1E5F5F' }}>{formatCurrency(seminar.priceFrom ?? 0)}</strong> – {formatCurrency(seminar.priceTo ?? 0)}
+          </div>
+          <span
+            style={{
+              background: '#1E5F5F',
+              color: '#FDFAF6',
+              border: 'none',
+              padding: '8px 20px',
+              fontFamily: 'Montserrat, sans-serif',
+              fontSize: '11px',
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+            }}
+          >
+            View Details
+          </span>
+        </div>
+      </div>
+    </Link>
   )
 }

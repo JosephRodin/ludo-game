@@ -21,6 +21,7 @@ export default async function RegistrantsPage({ params }: Props) {
         orderBy: { createdAt: 'desc' },
         include: { ticketOption: true },
       },
+      instructor: true,
     },
   })
 
@@ -79,7 +80,7 @@ export default async function RegistrantsPage({ params }: Props) {
             {seminar.title}
           </h1>
           <p style={{ fontSize: '13px', color: '#53616B' }}>
-            {dateDisplay && `${dateDisplay} · `}{seminar.location} · {seminar.instructor}
+            {dateDisplay && `${dateDisplay} · `}{seminar.location} · {seminar.instructor?.name ?? 'Unassigned'}
           </p>
         </div>
 

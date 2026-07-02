@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
+import { isSeminarUpcoming } from '@/lib/utils'
 
 export const metadata: Metadata = { title: 'Dashboard — Admin' }
 
@@ -8,7 +9,7 @@ async function getStats() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
 
   const [
-    seminarCount,
+    seminars,
     registrationCount,
     revenueResult,
     contactCount,
@@ -16,7 +17,7 @@ async function getStats() {
     appointmentCount,
     appointmentNew,
   ] = await Promise.all([
-    prisma.seminar.count(),
+    prisma.seminar.findMany({ select: { datesJson: true } }),
     prisma.registration.count(),
     prisma.registration.aggregate({ _sum: { totalAmount: true } }),
     prisma.contactSubmission.count(),
@@ -25,8 +26,13 @@ async function getStats() {
     prisma.appointmentRequest.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
   ])
 
+  const upcomingSeminarCount = seminars.filter((s) => isSeminarUpcoming(s.datesJson)).length
+  const pastSeminarCount = seminars.length - upcomingSeminarCount
+
   return {
-    seminarCount,
+    seminarCount: seminars.length,
+    upcomingSeminarCount,
+    pastSeminarCount,
     registrationCount,
     revenue: revenueResult._sum.totalAmount ?? 0,
     contactCount,
@@ -60,7 +66,7 @@ export default async function DashboardPage() {
       href: '/dashboard/seminars',
       count: stats.seminarCount,
       unit: stats.seminarCount === 1 ? 'seminar' : 'seminars',
-      sub: null,
+      sub: `${stats.upcomingSeminarCount} upcoming · ${stats.pastSeminarCount} past`,
       subHighlight: false,
     },
     {

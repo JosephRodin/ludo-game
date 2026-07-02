@@ -19,16 +19,18 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, phone, serviceRequested, preferredTime, notes } = await req.json()
-    if (!name || !email || !phone || !serviceRequested) {
-      return NextResponse.json({ error: 'Name, email, phone and service are required' }, { status: 400 })
+    const { firstName, lastName, email, phone, serviceRequested, preferredDate, preferredTime, notes } = await req.json()
+    if (!firstName || !lastName || !email || !phone || !serviceRequested) {
+      return NextResponse.json({ error: 'First name, last name, email, phone, and service are required' }, { status: 400 })
     }
     await prisma.appointmentRequest.create({
       data: {
-        name,
+        firstName,
+        lastName,
         email,
         phone,
         serviceRequested,
+        preferredDate: preferredDate ?? null,
         preferredTime: preferredTime ?? null,
         notes: notes ?? null,
       },

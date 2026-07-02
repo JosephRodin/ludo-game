@@ -11,7 +11,7 @@ interface Props {
 async function getSeminar(slug: string) {
   return prisma.seminar.findUnique({
     where: { slug },
-    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
+    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } }, instructor: true },
   })
 }
 
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dateStr = dates[0]
     ? ` · ${dates[0].start}${dates.length > 1 ? `–${dates[dates.length - 1].end}` : ''}`
     : ''
-  const description = `Register for ${seminar.title}${dateStr} in ${seminar.location}. Professional seminar training with ${seminar.instructor}.`
+  const description = `Register for ${seminar.title}${dateStr} in ${seminar.location}. Professional seminar training with ${seminar.instructor?.name ?? 'Joseph Rodin'}.`
   return {
     title: `Register for ${seminar.title}`,
     description,
@@ -55,7 +55,7 @@ export default async function RegisterPage({ params }: Props) {
     title: seminar.title,
     slug: seminar.slug,
     location: seminar.location,
-    instructor: seminar.instructor,
+    instructor: seminar.instructor?.name ?? 'Joseph Rodin',
     datesJson: seminar.datesJson,
     ticketOptions: seminar.ticketOptions.map((t) => ({
       id: t.id,

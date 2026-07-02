@@ -12,12 +12,17 @@ model Seminar {
   id       String @id @default(cuid())
   title    String
   slug     String @unique
-  status   String @default("draft") // draft | published | past
+  status   String @default("draft") // draft | approved | published
   level    String? // e.g. "Level 1", "Level 3", "Open"
   category String? // trager | somatic | other
 
-  location   String
-  instructor String
+  location String
+
+  instructorId String?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  coverImageUrl String?
+  videoUrl      String?
 
   // JSON: [{"label":"Weekend 1","start":"April 17, 2026","end":"April 19, 2026"}, ...]
   datesJson String @default("[]")
@@ -42,6 +47,37 @@ model Seminar {
 
   ticketOptions TicketOption[]
   registrations Registration[]
+}
+
+model Instructor {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  photoUrl    String?
+  bio         String?
+  email       String?
+  credentials String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  seminars Seminar[]
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  name      String   @unique
+  title     String?
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id           String   @id @default("singleton")
+  heroVideoUrl String?
+  updatedAt    DateTime @updatedAt
 }
 
 model TicketOption {
@@ -92,11 +128,14 @@ model ContactSubmission {
 
 model AppointmentRequest {
   id               String   @id @default(cuid())
-  name             String
+  firstName        String
+  lastName         String
   email            String
   phone            String
   serviceRequested String
+  preferredDate    String?
   preferredTime    String?
+  status           String   @default("new") // new | contacted | confirmed | cancelled
   notes            String?
   createdAt        DateTime @default(now())
 }

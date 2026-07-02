@@ -16,7 +16,7 @@ export default async function LoginPage() {
     <div
       style={{
         minHeight: '100vh',
-        background: '#0D2E2E',
+        background: 'linear-gradient(160deg, #F1E7D6 0%, #EAE0C8 55%, #D8EBD9 100%)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -29,9 +29,16 @@ export default async function LoginPage() {
           padding: '48px 40px',
           width: '100%',
           maxWidth: '400px',
+          border: '1px solid #C8BDA5',
+          boxShadow: '0 20px 60px rgba(30,95,95,0.12)',
         }}
       >
         <div style={{ marginBottom: '32px', textAlign: 'center' }}>
+          <img
+            src="/images/site/logo-mark-nav.png"
+            alt="Joseph Rodin"
+            style={{ height: '56px', width: '56px', objectFit: 'contain', marginBottom: '16px' }}
+          />
           <div
             style={{
               fontFamily: '"Cormorant Garamond", serif',

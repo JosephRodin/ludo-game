@@ -105,10 +105,17 @@ export default function PsychotherapyPage() {
             <br />
             <em style={{ fontStyle: 'italic', color: '#1E5F5F' }}>therapy</em>
           </h1>
-          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7 }}>
+          <p style={{ fontSize: '16px', color: '#53616B', maxWidth: '500px', lineHeight: 1.7, marginBottom: '32px' }}>
             Mindfulness-based psychotherapy integrating body awareness with mental wellness —
             in-person in Seattle and via telehealth.
           </p>
+          <a
+            href="#book-appointment"
+            className="btn-teal"
+            style={{ display: 'inline-block', textDecoration: 'none' }}
+          >
+            Book an Appointment
+          </a>
         </div>
       </section>
 
@@ -171,7 +178,7 @@ export default function PsychotherapyPage() {
       </div>
 
       {/* Booking form */}
-      <section style={{ background: '#EAE0C8', padding: '80px 10vw' }}>
+      <section id="book-appointment" style={{ background: '#EAE0C8', padding: '80px 10vw' }}>
         <div style={{ maxWidth: '820px', margin: '0 auto' }}>
           <p className="section-label">Request an Appointment</p>
           <h2

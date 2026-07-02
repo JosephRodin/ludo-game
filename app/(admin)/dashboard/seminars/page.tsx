@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Seminars — Admin' }
 async function getSeminars() {
   return prisma.seminar.findMany({
     orderBy: { createdAt: 'desc' },
-    include: { _count: { select: { registrations: true } } },
+    include: { _count: { select: { registrations: true } }, instructor: true },
   })
 }
 

@@ -6,7 +6,7 @@ import { slugify } from '@/lib/utils'
 export async function GET() {
   const seminars = await prisma.seminar.findMany({
     orderBy: { createdAt: 'desc' },
-    include: { _count: { select: { registrations: true } }, ticketOptions: true },
+    include: { _count: { select: { registrations: true } }, ticketOptions: true, instructor: true },
   })
   return NextResponse.json(seminars)
 }
@@ -25,7 +25,9 @@ export async function POST(req: NextRequest) {
       level,
       category,
       location,
-      instructor,
+      instructorId,
+      coverImageUrl,
+      videoUrl,
       datesJson,
       aboutCourse,
       schedule,
@@ -37,8 +39,12 @@ export async function POST(req: NextRequest) {
       ticketOptions,
     } = body
 
-    if (!title || !location || !instructor) {
+    if (!title || !location || !instructorId) {
       return NextResponse.json({ error: 'Title, location, and instructor are required' }, { status: 400 })
+    }
+
+    if (status && !['draft', 'approved', 'published'].includes(status)) {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
     }
 
     // Generate unique slug
@@ -61,7 +67,9 @@ export async function POST(req: NextRequest) {
         level: level ?? null,
         category: category ?? null,
         location,
-        instructor,
+        instructorId,
+        coverImageUrl: coverImageUrl || null,
+        videoUrl: videoUrl || null,
         datesJson: datesJson ?? '[]',
         aboutCourse: aboutCourse ?? null,
         schedule: schedule ?? null,

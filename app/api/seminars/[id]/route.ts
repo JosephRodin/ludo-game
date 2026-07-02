@@ -6,7 +6,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   const { id } = await params
   const seminar = await prisma.seminar.findUnique({
     where: { id },
-    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
+    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } }, instructor: true },
   })
   if (!seminar) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   return NextResponse.json(seminar)
@@ -27,7 +27,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       level,
       category,
       location,
-      instructor,
+      instructorId,
+      coverImageUrl,
+      videoUrl,
       datesJson,
       aboutCourse,
       schedule,
@@ -38,6 +40,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       galleryImagesJson,
       ticketOptions,
     } = body
+
+    if (!['draft', 'approved', 'published'].includes(status)) {
+      return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
+    }
 
     const prices = (ticketOptions ?? []).map((t: { price: number }) => t.price).filter(Boolean)
     const priceFrom = prices.length > 0 ? Math.min(...prices) : null
@@ -54,7 +60,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
         level: level ?? null,
         category: category ?? null,
         location,
-        instructor,
+        instructorId: instructorId || null,
+        coverImageUrl: coverImageUrl || null,
+        videoUrl: videoUrl || null,
         datesJson: datesJson ?? '[]',
         aboutCourse: aboutCourse ?? null,
         schedule: schedule ?? null,

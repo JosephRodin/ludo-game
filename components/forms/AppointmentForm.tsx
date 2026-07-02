@@ -8,10 +8,12 @@ interface AppointmentFormProps {
 
 export default function AppointmentForm({ defaultService = 'Psychotherapy' }: AppointmentFormProps) {
   const [form, setForm] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
     phone: '',
     serviceRequested: defaultService,
+    preferredDate: '',
     preferredTime: '',
     notes: '',
   })
@@ -69,14 +71,26 @@ export default function AppointmentForm({ defaultService = 'Psychotherapy' }: Ap
     <form onSubmit={handleSubmit}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }} className="form-grid-2">
         <div className="form-field">
-          <label htmlFor="appt-name">Name <span style={{ color: '#1E5F5F' }}>*</span></label>
+          <label htmlFor="appt-first-name">First Name <span style={{ color: '#1E5F5F' }}>*</span></label>
           <input
-            id="appt-name"
-            name="name"
+            id="appt-first-name"
+            name="firstName"
             type="text"
-            placeholder="Your full name"
+            placeholder="First name"
             required
-            value={form.name}
+            value={form.firstName}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="appt-last-name">Last Name <span style={{ color: '#1E5F5F' }}>*</span></label>
+          <input
+            id="appt-last-name"
+            name="lastName"
+            type="text"
+            placeholder="Last name"
+            required
+            value={form.lastName}
             onChange={handleChange}
           />
         </div>
@@ -105,7 +119,7 @@ export default function AppointmentForm({ defaultService = 'Psychotherapy' }: Ap
           />
         </div>
         <div className="form-field">
-          <label htmlFor="appt-service">Service Requested <span style={{ color: '#1E5F5F' }}>*</span></label>
+          <label htmlFor="appt-service">Service Type <span style={{ color: '#1E5F5F' }}>*</span></label>
           <select
             id="appt-service"
             name="serviceRequested"
@@ -115,11 +129,22 @@ export default function AppointmentForm({ defaultService = 'Psychotherapy' }: Ap
           >
             <option value="Psychotherapy">Psychotherapy</option>
             <option value="Manual Therapy">Manual Therapy</option>
+            <option value="Trager Session">Trager Session</option>
           </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="appt-date">Preferred Date</label>
+          <input
+            id="appt-date"
+            name="preferredDate"
+            type="date"
+            value={form.preferredDate}
+            onChange={handleChange}
+          />
         </div>
       </div>
       <div className="form-field" style={{ marginBottom: '16px' }}>
-        <label htmlFor="appt-time">Preferred Day / Time</label>
+        <label htmlFor="appt-time">Preferred Time</label>
         <input
           id="appt-time"
           name="preferredTime"

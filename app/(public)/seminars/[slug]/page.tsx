@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseVideoEmbed } from '@/lib/video'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 async function getSeminar(slug: string) {
   return prisma.seminar.findUnique({
     where: { slug },
-    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
+    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } }, instructor: true },
   })
 }
 
@@ -47,6 +48,7 @@ export default async function SeminarDetailPage({ params }: Props) {
   if (!seminar) notFound()
 
   const dates = parseDates(seminar.datesJson)
+  const videoEmbed = seminar.videoUrl ? parseVideoEmbed(seminar.videoUrl) : null
 
   return (
     <>
@@ -63,7 +65,7 @@ export default async function SeminarDetailPage({ params }: Props) {
           <PhotoSlot
             label={`${seminar.title} hero — bodywork or movement session`}
             style={{ width: '100%', height: '100%' }}
-            src="/images/site/trager-bodywork.jpg"
+            src={seminar.coverImageUrl ?? '/images/site/trager-bodywork.jpg'}
           />
         </div>
         <div style={{ position: 'relative', zIndex: 1 }}>
@@ -113,7 +115,7 @@ export default async function SeminarDetailPage({ params }: Props) {
               />
             )}
             <MetaItem label="Location" value={seminar.location} />
-            <MetaItem label="Lead Instructor" value={seminar.instructor} />
+            <MetaItem label="Lead Instructor" value={seminar.instructor?.name ?? 'TBD'} />
             {seminar.priceFrom != null && (
               <MetaItem
                 label="Pricing From"
@@ -138,6 +140,40 @@ export default async function SeminarDetailPage({ params }: Props) {
         <PhotoSlot label="Hands-on manual therapy technique" src="/images/site/2057.jpeg" />
         <PhotoSlot label="Movement workshop participants" />
       </div>
+
+      {/* Course video */}
+      {videoEmbed && videoEmbed.type !== 'unknown' && (
+        <div style={{ padding: '56px 10vw 0', background: '#F5EDE0' }}>
+          <h2
+            style={{
+              fontFamily: '"Cormorant Garamond", serif',
+              fontSize: '28px',
+              fontWeight: 400,
+              color: '#1E1E1E',
+              marginBottom: '20px',
+            }}
+          >
+            Course Video
+          </h2>
+          <div style={{ position: 'relative', paddingTop: '56.25%', background: '#000' }}>
+            {videoEmbed.type === 'mp4' ? (
+              <video
+                src={videoEmbed.embedUrl}
+                controls
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+              />
+            ) : (
+              <iframe
+                src={videoEmbed.embedUrl}
+                title={`${seminar.title} video`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none' }}
+              />
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Body */}
       <div
@@ -399,7 +435,7 @@ export default async function SeminarDetailPage({ params }: Props) {
                     width: '44px',
                     height: '44px',
                     borderRadius: '50%',
-                    background: instructorPhoto(seminar.instructor)
+                    background: seminar.instructor?.photoUrl
                       ? 'transparent'
                       : 'linear-gradient(135deg, #1E5F5F 0%, #143a3a 100%)',
                     display: 'flex',
@@ -413,14 +449,14 @@ export default async function SeminarDetailPage({ params }: Props) {
                     flexShrink: 0,
                   }}
                 >
-                  {instructorPhoto(seminar.instructor) ? (
+                  {seminar.instructor?.photoUrl ? (
                     <img
-                      src={instructorPhoto(seminar.instructor)!}
-                      alt={seminar.instructor}
+                      src={seminar.instructor.photoUrl}
+                      alt={seminar.instructor.name}
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    seminar.instructor
+                    (seminar.instructor?.name ?? 'TBD')
                       .split(' ')
                       .map((w) => w[0])
                       .join('')
@@ -430,9 +466,11 @@ export default async function SeminarDetailPage({ params }: Props) {
                 </div>
                 <div>
                   <div style={{ fontSize: '14px', fontWeight: 500, color: '#3D4852' }}>
-                    {seminar.instructor}
+                    {seminar.instructor?.name ?? 'TBD'}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#53616B' }}>Trager® Instructor</div>
+                  <div style={{ fontSize: '12px', color: '#53616B' }}>
+                    {seminar.instructor?.credentials ?? 'Trager® Instructor'}
+                  </div>
                 </div>
               </div>
             </div>
@@ -453,12 +491,6 @@ export default async function SeminarDetailPage({ params }: Props) {
       `}</style>
     </>
   )
-}
-
-function instructorPhoto(name: string): string | null {
-  if (name.includes('Joseph Rodin')) return '/images/site/joseph-headshot.jpeg'
-  if (name.includes('Michael Lear')) return '/images/site/michael-lear.jpeg'
-  return null
 }
 
 function MetaItem({ label, value }: { label: string; value: string }) {

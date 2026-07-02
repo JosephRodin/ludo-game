@@ -13,10 +13,13 @@ interface Props {
 export default async function EditSeminarPage({ params }: Props) {
   const { id } = await params
 
-  const seminar = await prisma.seminar.findUnique({
-    where: { id },
-    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
-  })
+  const [seminar, instructors] = await Promise.all([
+    prisma.seminar.findUnique({
+      where: { id },
+      include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
+    }),
+    prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
+  ])
 
   if (!seminar) notFound()
 
@@ -47,6 +50,7 @@ export default async function EditSeminarPage({ params }: Props) {
 
       <SeminarForm
         seminarId={seminar.id}
+        instructors={instructors}
         initial={{
           title: seminar.title,
           slug: seminar.slug,
@@ -54,7 +58,9 @@ export default async function EditSeminarPage({ params }: Props) {
           level: seminar.level ?? '',
           category: seminar.category ?? '',
           location: seminar.location,
-          instructor: seminar.instructor,
+          instructorId: seminar.instructorId,
+          coverImageUrl: seminar.coverImageUrl,
+          videoUrl: seminar.videoUrl,
           datesJson: seminar.datesJson,
           aboutCourse: seminar.aboutCourse ?? '',
           schedule: seminar.schedule ?? '',

@@ -36,7 +36,11 @@ async function getUpcomingSeminars() {
 }
 
 export default async function HomePage() {
-  const seminars = await getUpcomingSeminars()
+  const [seminars, siteSettings, testimonials] = await Promise.all([
+    getUpcomingSeminars(),
+    prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
+    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
+  ])
 
   return (
     <>
@@ -53,12 +57,20 @@ export default async function HomePage() {
           overflow: 'hidden',
         }}
       >
-        {/* Background photo */}
+        {/* Background video (falls back to a photo if no hero video is configured) */}
         <div style={{ position: 'absolute', inset: 0, zIndex: 0 }}>
-          <PhotoSlot
-            label="Hero lifestyle image — Joseph teaching or a bodywork setting"
-            src="/images/site/trager-bodywork.jpg"
-          />
+          {siteSettings.heroVideoUrl ? (
+            <PhotoSlot
+              label="Hero background video — Joseph teaching"
+              src={siteSettings.heroVideoUrl}
+              isVideo
+            />
+          ) : (
+            <PhotoSlot
+              label="Hero lifestyle image — Joseph teaching or a bodywork setting"
+              src="/images/site/trager-bodywork.jpg"
+            />
+          )}
         </div>
         {/* Overlay */}
         <div
@@ -319,6 +331,7 @@ export default async function HomePage() {
                   <PhotoSlot
                     label={`${seminar.title} workshop`}
                     style={{ position: 'absolute', inset: 0 }}
+                    src={seminar.coverImageUrl ?? undefined}
                   />
                 </div>
                 <div style={{ padding: '24px 28px 28px' }}>
@@ -526,31 +539,21 @@ export default async function HomePage() {
           <br />
           <em style={{ fontStyle: 'italic', color: '#5a755c' }}>say</em>.
         </h2>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr 1fr',
-            gap: '24px',
-            marginTop: '56px',
-          }}
-          className="testi-grid"
-        >
-          <TestiCard
-            quote="Extremely knowledgeable, very intuitive. Great working knowledge, excellent! Loved the hands-on and patience when I wasn't sure what I was doing."
-            author="Debi Kinsler Cavin"
-            role="Seminar Participant"
-          />
-          <TestiCard
-            quote="Great flow and speed between information and practice of technique. Appreciated his vast experience in bodywork. Excellent!"
-            author="Joleen, LMP"
-            role="Licensed Massage Practitioner"
-          />
-          <TestiCard
-            quote="Unique, 10 out of 10 — rare to see such an integrative philosophy. I'll be checking into Joe's other classes."
-            author="Judy Hammer, LMP"
-            role="Licensed Massage Practitioner"
-          />
-        </div>
+        {testimonials.length > 0 && (
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr 1fr',
+              gap: '24px',
+              marginTop: '56px',
+            }}
+            className="testi-grid"
+          >
+            {testimonials.map((t) => (
+              <TestiCard key={t.id} quote={t.quote} author={t.name} role={t.title ?? ''} />
+            ))}
+          </div>
+        )}
       </section>
 
       <style>{`

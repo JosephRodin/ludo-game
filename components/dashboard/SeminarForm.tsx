@@ -3,6 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { slugify } from '@/lib/utils'
+import { parseVideoEmbed } from '@/lib/video'
+import DeleteConfirmModal from './DeleteConfirmModal'
+import ImageUpload from './ImageUpload'
 
 interface TicketOption {
   name: string
@@ -19,6 +22,7 @@ interface DateEntry {
 
 interface SeminarFormProps {
   seminarId?: string
+  instructors: Array<{ id: string; name: string }>
   initial?: {
     title?: string
     slug?: string
@@ -26,7 +30,9 @@ interface SeminarFormProps {
     level?: string
     category?: string
     location?: string
-    instructor?: string
+    instructorId?: string | null
+    coverImageUrl?: string | null
+    videoUrl?: string | null
     datesJson?: string
     aboutCourse?: string
     schedule?: string
@@ -38,7 +44,7 @@ interface SeminarFormProps {
   }
 }
 
-export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
+export default function SeminarForm({ seminarId, instructors, initial }: SeminarFormProps) {
   const router = useRouter()
   const isEdit = !!seminarId
 
@@ -56,7 +62,9 @@ export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
     level: initial?.level ?? '',
     category: initial?.category ?? '',
     location: initial?.location ?? '',
-    instructor: initial?.instructor ?? '',
+    instructorId: initial?.instructorId ?? '',
+    coverImageUrl: initial?.coverImageUrl ?? '',
+    videoUrl: initial?.videoUrl ?? '',
     aboutCourse: initial?.aboutCourse ?? '',
     schedule: initial?.schedule ?? '',
     whatToBring: initial?.whatToBring ?? '',
@@ -64,6 +72,8 @@ export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
     cancellationPolicy: initial?.cancellationPolicy ?? '',
     ceInfo: initial?.ceInfo ?? '',
   })
+
+  const videoDetected = form.videoUrl ? parseVideoEmbed(form.videoUrl) : null
 
   const [dates, setDates] = useState<DateEntry[]>(
     parsedDates.length > 0
@@ -176,9 +186,9 @@ export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
           <div className="form-field">
             <label>Status <span style={{ color: '#1E5F5F' }}>*</span></label>
             <select name="status" value={form.status} onChange={handleChange}>
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="past">Past</option>
+              <option value="draft">Draft — admin only</option>
+              <option value="approved">Approved — internal, not public</option>
+              <option value="published">Published — visible on public site</option>
             </select>
           </div>
           <div className="form-field" style={{ gridColumn: '1 / -1' }}>
@@ -220,7 +230,52 @@ export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
           </div>
           <div className="form-field">
             <label>Lead Instructor <span style={{ color: '#1E5F5F' }}>*</span></label>
-            <input name="instructor" type="text" placeholder="e.g. Joseph Rodin" required value={form.instructor} onChange={handleChange} />
+            <select name="instructorId" required value={form.instructorId} onChange={handleChange}>
+              <option value="">Select an instructor…</option>
+              {instructors.map((inst) => (
+                <option key={inst.id} value={inst.id}>
+                  {inst.name}
+                </option>
+              ))}
+            </select>
+            {instructors.length === 0 && (
+              <div style={{ fontSize: '12px', color: '#c0392b', marginTop: '5px' }}>
+                No instructors exist yet — add one under Instructors first.
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Media */}
+      <div style={styles.section}>
+        <h3 style={styles.sectionTitle}>Media</h3>
+        <div style={{ marginBottom: '20px' }}>
+          <ImageUpload
+            value={form.coverImageUrl}
+            onChange={(url) => setForm((prev) => ({ ...prev, coverImageUrl: url }))}
+            folder="seminars"
+            label="Cover Image"
+          />
+        </div>
+        <div className="form-field">
+          <label>Video URL</label>
+          <input
+            name="videoUrl"
+            type="text"
+            placeholder="https://... (YouTube, Vimeo, or a direct .mp4 link)"
+            value={form.videoUrl}
+            onChange={handleChange}
+          />
+          <div style={{ fontSize: '12px', color: '#53616B', marginTop: '5px' }}>
+            Embeds on the public seminar detail page.
+            {videoDetected && (
+              <span style={{ color: videoDetected.type === 'unknown' ? '#c0392b' : '#2e7d32', marginLeft: '6px' }}>
+                {videoDetected.type === 'unknown'
+                  ? 'Could not detect a video type from this URL.'
+                  : `${videoDetected.type === 'mp4' ? 'Direct video file' : videoDetected.type === 'youtube' ? 'YouTube' : 'Vimeo'} detected.`}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -357,53 +412,13 @@ export default function SeminarForm({ seminarId, initial }: SeminarFormProps) {
 
       {/* Delete confirmation */}
       {showDeleteConfirm && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 200,
-          }}
-        >
-          <div style={{ background: '#FDFAF6', padding: '40px', maxWidth: '400px', width: '90%' }}>
-            <h3 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '24px', color: '#1E1E1E', marginBottom: '12px' }}>
-              Delete this seminar?
-            </h3>
-            <p style={{ fontSize: '14px', color: '#53616B', marginBottom: '24px', lineHeight: 1.6 }}>
-              This will permanently delete the seminar and all its ticket options. Existing
-              registrations will also be deleted. This cannot be undone.
-            </p>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button
-                onClick={handleDelete}
-                disabled={submitting}
-                style={{
-                  background: '#c0392b',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '12px 24px',
-                  fontFamily: 'Montserrat, sans-serif',
-                  fontSize: '12px',
-                  letterSpacing: '0.08em',
-                  textTransform: 'uppercase',
-                  cursor: 'pointer',
-                }}
-              >
-                {submitting ? 'Deleting…' : 'Yes, Delete'}
-              </button>
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="btn-outline-teal"
-                style={{ padding: '12px 24px' }}
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
+        <DeleteConfirmModal
+          title="Delete this seminar?"
+          message="This will permanently delete the seminar and all its ticket options. Existing registrations will also be deleted. This cannot be undone."
+          onConfirm={handleDelete}
+          onCancel={() => setShowDeleteConfirm(false)}
+          confirming={submitting}
+        />
       )}
 
       <style>{`

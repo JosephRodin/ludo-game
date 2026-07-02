@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { parseDates } from '@/lib/utils'
+import { parseDates, getSeminarLastEndDate, isSeminarUpcoming } from '@/lib/utils'
+import { isWithinDateRange } from '@/lib/dateFilter'
 
 interface Seminar {
   id: string
@@ -10,7 +11,7 @@ interface Seminar {
   status: string
   level: string | null
   location: string
-  instructor: string
+  instructor: { name: string } | null
   datesJson: string
   createdAt: Date
   _count: { registrations: number }
@@ -18,22 +19,22 @@ interface Seminar {
 
 const statusColors: Record<string, { bg: string; text: string }> = {
   published: { bg: '#D8EBD9', text: '#2e7d32' },
+  approved:  { bg: '#D8EBD9', text: '#1E5F5F' },
   draft:     { bg: '#fff3cd', text: '#856404' },
-  past:      { bg: '#e9ecef', text: '#495057' },
-  cancelled: { bg: '#fde8e8', text: '#b91c1c' },
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  published: 'Active',
+  published: 'Published',
+  approved: 'Approved',
   draft: 'Draft',
-  past: 'Past',
-  cancelled: 'Cancelled',
 }
 
 export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
+  const [fromDate, setFromDate] = useState('')
+  const [toDate, setToDate] = useState('')
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -41,17 +42,19 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
       const matchesSearch =
         !q ||
         s.title.toLowerCase().includes(q) ||
-        s.instructor.toLowerCase().includes(q)
+        (s.instructor?.name.toLowerCase().includes(q) ?? false)
       const matchesStatus =
         statusFilter === 'all' || s.status === statusFilter
-      return matchesSearch && matchesStatus
+      const eventDate = getSeminarLastEndDate(s.datesJson)
+      const matchesDate = !eventDate || isWithinDateRange(eventDate, fromDate, toDate)
+      return matchesSearch && matchesStatus && matchesDate
     })
     result = [...result].sort((a, b) => {
       const diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       return sort === 'newest' ? -diff : diff
     })
     return result
-  }, [seminars, search, statusFilter, sort])
+  }, [seminars, search, statusFilter, sort, fromDate, toDate])
 
   return (
     <>
@@ -94,10 +97,9 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
           }}
         >
           <option value="all">All Statuses</option>
-          <option value="published">Active</option>
+          <option value="published">Published</option>
+          <option value="approved">Approved</option>
           <option value="draft">Draft</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="past">Past</option>
         </select>
         <select
           value={sort}
@@ -114,6 +116,24 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
         </select>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+          Event from
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
+          />
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+          to
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
+          />
+        </label>
         <span style={{ fontSize: '12px', color: '#8a9299', whiteSpace: 'nowrap' }}>
           {filtered.length} of {seminars.length}
         </span>
@@ -127,7 +147,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
               No seminars match your filters.
             </p>
             <button
-              onClick={() => { setSearch(''); setStatusFilter('all') }}
+              onClick={() => { setSearch(''); setStatusFilter('all'); setFromDate(''); setToDate('') }}
               style={{
                 fontSize: '12px',
                 color: '#1E5F5F',
@@ -146,7 +166,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: '#f8f7f5', borderBottom: '2px solid #C8BDA5' }}>
-                {['Title', 'Dates', 'Location', 'Instructor', 'Status', 'Registrations', 'Actions'].map((h) => (
+                {['Title', 'Dates', 'Location', 'Instructor', 'Status', 'Timing', 'Registrations', 'Actions'].map((h) => (
                   <th
                     key={h}
                     style={{
@@ -197,7 +217,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                       {seminar.location}
                     </td>
                     <td style={{ padding: '16px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                      {seminar.instructor}
+                      {seminar.instructor?.name ?? '—'}
                     </td>
                     <td style={{ padding: '16px 20px' }}>
                       <span
@@ -212,6 +232,21 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                         }}
                       >
                         {STATUS_LABELS[seminar.status] ?? seminar.status}
+                      </span>
+                    </td>
+                    <td style={{ padding: '16px 20px' }}>
+                      <span
+                        style={{
+                          background: isSeminarUpcoming(seminar.datesJson) ? '#D8EBD9' : '#e9ecef',
+                          color: isSeminarUpcoming(seminar.datesJson) ? '#2e7d32' : '#495057',
+                          padding: '3px 10px',
+                          fontSize: '11px',
+                          letterSpacing: '0.06em',
+                          textTransform: 'uppercase',
+                          borderRadius: '2px',
+                        }}
+                      >
+                        {isSeminarUpcoming(seminar.datesJson) ? 'Upcoming' : 'Past'}
                       </span>
                     </td>
                     <td

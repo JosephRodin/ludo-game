@@ -42,3 +42,26 @@ export function generateConfirmationNumber(): string {
   const month = String(new Date().getMonth() + 1).padStart(2, '0')
   return `JR-${year}-${month}-${rand}`
 }
+
+// Parses the latest "end" date across a seminar's dates JSON. Returns null if
+// no date could be parsed (admin-entered dates are free text and may not
+// always be parseable — callers should treat null as "assume upcoming").
+export function getSeminarLastEndDate(datesJson: string): Date | null {
+  const dates = parseDates(datesJson)
+  let latest: Date | null = null
+  for (const d of dates) {
+    const parsed = new Date(d.end || d.start)
+    if (!isNaN(parsed.getTime())) {
+      if (!latest || parsed > latest) latest = parsed
+    }
+  }
+  return latest
+}
+
+export function isSeminarUpcoming(datesJson: string): boolean {
+  const lastEnd = getSeminarLastEndDate(datesJson)
+  if (!lastEnd) return true
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return lastEnd >= today
+}

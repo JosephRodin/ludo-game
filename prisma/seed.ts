@@ -18,6 +18,112 @@ async function main() {
   })
   console.log('✓ Admin user created: admin@josephrodin.com / trainingroom2026')
 
+  // Instructors
+  const josephInstructor = await prisma.instructor.upsert({
+    where: { name: 'Joseph Rodin' },
+    update: {},
+    create: {
+      name: 'Joseph Rodin',
+      photoUrl: '/images/site/joseph-headshot.jpeg',
+      bio: 'Seattle-based psychotherapist and bodywork educator with decades of integrative practice experience, combining manual therapy and somatic movement education.',
+      email: 'Joseph@josephrodin.com',
+      credentials: 'LMHC · LMT · Trager® Instructor',
+      sortOrder: 0,
+    },
+  })
+  await prisma.instructor.upsert({
+    where: { name: 'Michael Lear' },
+    update: {},
+    create: {
+      name: 'Michael Lear',
+      photoUrl: '/images/site/michael-lear.jpeg',
+      bio: 'Internationally-recognized Trager® Practitioner, Tutor and Instructor, and Ashtanga Yoga Instructor with a client base spanning five continents.',
+      credentials: 'Senior Trager® Practitioner & Instructor',
+      sortOrder: 1,
+    },
+  })
+  const rogerInstructor = await prisma.instructor.upsert({
+    where: { name: 'Roger Tolle' },
+    update: {},
+    create: {
+      name: 'Roger Tolle',
+      photoUrl: null,
+      bio: 'Teaches Trager® extensively throughout the US and Europe. Background in theater and movement, fifteen years as a professional dancer, extensive study with Dr. Milton Trager.',
+      credentials: 'Trager® Practitioner since 1985',
+      sortOrder: 2,
+    },
+  })
+  console.log('✓ Instructors: Joseph Rodin, Michael Lear, Roger Tolle')
+
+  // Testimonials
+  const testimonials = [
+    {
+      name: 'Debi Kinsler Cavin',
+      title: 'Seminar Participant',
+      quote:
+        "Extremely knowledgeable, very intuitive. Great working knowledge, excellent! Loved the hands-on and patience when I wasn't sure what I was doing.",
+      sortOrder: 0,
+    },
+    {
+      name: 'Joleen, LMP',
+      title: 'Licensed Massage Practitioner',
+      quote:
+        'Great flow and speed between information and practice of technique. Appreciated his vast experience in bodywork. Excellent!',
+      sortOrder: 1,
+    },
+    {
+      name: 'Judy Hammer, LMP',
+      title: 'Licensed Massage Practitioner',
+      quote:
+        "Unique, 10 out of 10 — rare to see such an integrative philosophy. I'll be checking into Joe's other classes.",
+      sortOrder: 2,
+    },
+    {
+      name: 'Barbra Helyn Heard',
+      title: 'Lomi Lomi Instructor',
+      quote: "I appreciate Joe's humbleness and his skill and wisdom.",
+      sortOrder: 3,
+    },
+    {
+      name: 'Caterina Gepina',
+      title: 'Massage and Yoga Instructor',
+      quote:
+        'I thought the teacher had great strength in the field in which he was teaching and stuck well to the subject, answering questions without a biased view.',
+      sortOrder: 4,
+    },
+    {
+      name: 'Vincent Hood',
+      title: 'Owner, Muscle Release Medical Massage Clinic',
+      quote: "Casual and comfortable. Knows his material, understands what he's teaching.",
+      sortOrder: 5,
+    },
+    {
+      name: 'Carolyn Lenham',
+      title: null,
+      quote: 'Knowledgeable, funny, helpful. Loved his outlook and vibe.',
+      sortOrder: 6,
+    },
+  ]
+  for (const t of testimonials) {
+    await prisma.testimonial.upsert({
+      where: { name: t.name },
+      update: {},
+      create: { ...t, active: true },
+    })
+  }
+  console.log('✓ Testimonials seeded (7)')
+
+  // Site settings (singleton)
+  await prisma.siteSettings.upsert({
+    where: { id: 'singleton' },
+    update: {},
+    create: {
+      id: 'singleton',
+      heroVideoUrl: 'https://dpebvqfyr2z1tfoz.public.blob.vercel-storage.com/videos/hero-lectures.mp4',
+    },
+  })
+  console.log('✓ Site settings seeded')
+
   // Seminar 1: Trager® Level 3
   const seminar1 = await prisma.seminar.upsert({
     where: { slug: 'trager-level-3-seattle-2026' },
@@ -29,7 +135,8 @@ async function main() {
       level: 'Level 3',
       category: 'trager',
       location: 'Seattle, WA',
-      instructor: 'Roger Tolle',
+      instructorId: rogerInstructor.id,
+      coverImageUrl: '/images/site/seminar-cover-milton-copper.jpeg',
       datesJson: JSON.stringify([
         { label: 'Weekend 1', start: 'April 17, 2026', end: 'April 19, 2026' },
         { label: 'Weekend 2', start: 'April 25, 2026', end: 'April 26, 2026' },
@@ -98,7 +205,8 @@ async function main() {
       level: 'Level 1',
       category: 'trager',
       location: 'ABE Massage School, Richland, WA',
-      instructor: 'Joseph Rodin',
+      instructorId: josephInstructor.id,
+      coverImageUrl: '/images/site/seminar-cover-milton-copper.jpeg',
       datesJson: JSON.stringify([
         { label: 'Weekend 1', start: 'May 29, 2026', end: 'May 31, 2026' },
         { label: 'Weekend 2', start: 'June 26, 2026', end: 'June 28, 2026' },
@@ -164,7 +272,8 @@ async function main() {
       level: 'Open',
       category: 'somatic',
       location: 'Phinney Neighborhood Center, Seattle',
-      instructor: 'Joseph Rodin',
+      instructorId: josephInstructor.id,
+      coverImageUrl: '/images/site/seminar-cover-milton-copper.jpeg',
       datesJson: JSON.stringify([
         { label: '4-Day Option', start: 'November 13, 2026', end: 'November 16, 2026' },
       ]),
