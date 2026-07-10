@@ -1,0 +1,51 @@
+import type { Config } from 'tailwindcss'
+
+const config: Config = {
+  content: [
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './components/**/*.{js,ts,jsx,tsx,mdx}',
+  ],
+  theme: {
+    extend: {
+      colors: {
+        brand: {
+          teal: {
+            DEFAULT: '#1E5F5F',
+            light: '#297a78',
+            dark: '#194c46',
+          },
+          sage: {
+            DEFAULT: '#7A9E7E',
+            light: '#8ab28c',
+            dark: '#5a755c',
+          },
+          sand: {
+            DEFAULT: '#F5EDE0',
+            light: '#faf5ec',
+            dark: '#e0d0b6',
+          },
+          charcoal: {
+            DEFAULT: '#3D4852',
+            light: '#53616b',
+            dark: '#2f383f',
+          },
+          ink: '#1E1E1E',
+          'hero-dark': '#F1E7D6',
+          earth: '#297A78',
+          'accent-light': '#D8EBD9',
+          white: '#FDFAF6',
+          divider: '#C8BDA5',
+          'cream-dark': '#EAE0C8',
+          muted: '#53616B',
+        },
+      },
+      fontFamily: {
+        display: ['"Playfair Display"', 'Georgia', 'serif'],
+        body: ['Montserrat', 'system-ui', 'sans-serif'],
+      },
+    },
+  },
+  plugins: [],
+}
+
+export default config

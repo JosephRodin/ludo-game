@@ -1,0 +1,317 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import prisma from '@/lib/prisma'
+import { parseDates, formatCurrency } from '@/lib/utils'
+import PhotoSlot from '@/components/ui/PhotoSlot'
+
+export const metadata: Metadata = {
+  title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+  description:
+    'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+    description:
+      'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+    url: '/',
+    type: 'website',
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin — LMHC, LMT' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+    description:
+      'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+    images: ['/og-image.jpg'],
+  },
+}
+
+async function getUpcomingSeminars() {
+  return prisma.seminar.findMany({
+    where: { status: 'published' },
+    take: 3,
+    orderBy: { createdAt: 'asc' },
+    include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
+  })
+}
+
+export default async function HomePage() {
+  const [seminars, testimonials] = await Promise.all([
+    getUpcomingSeminars(),
+    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
+  ])
+
+  return (
+    <>
+      {/* Hero */}
+      <section
+        className="hero-ocean"
+        style={{ backgroundImage: "url('/images/site/hero-ocean.jpg')" }}
+        aria-label="Joseph Rodin introduction"
+      >
+        <div className="hero-ocean-content reveal">
+          <div className="ocean-kicker">Living in Mindfulness</div>
+          <h1 className="ocean-title" aria-label="Joseph Rodin">
+            <AnimatedTitle text="JOSEPH RODIN" />
+          </h1>
+          <div className="ocean-credentials">LMHC · LMT</div>
+          <nav className="ocean-service-nav" aria-label="Primary services">
+            <Link href="/psychotherapy">Psychotherapy</Link>
+            <span aria-hidden="true">|</span>
+            <Link href="/seminars">Seminars</Link>
+            <span aria-hidden="true">|</span>
+            <Link href="/manual-therapy">Manual Therapy</Link>
+          </nav>
+        </div>
+        <div className="ocean-wave-line one" aria-hidden="true" />
+        <div className="ocean-wave-line two" aria-hidden="true" />
+        <a className="hero-scroll-cue" href="#practice-paths" aria-label="Scroll to services">
+          <span />
+        </a>
+      </section>
+
+      {/* Three Paths */}
+      <section className="section" id="practice-paths">
+        <div className="section-inner">
+          <div className="section-head reveal">
+            <div className="head-copy">
+              <p className="eyebrow">Three Paths to Practice</p>
+              <h2>Where would you like to begin?</h2>
+            </div>
+          </div>
+          <div className="card-grid">
+            <PathCard
+              number="01"
+              title="Psychotherapy"
+              description="Individual and group therapy grounded in somatic awareness, trauma-informed care, and relational depth. Available in-person in Seattle and via telehealth."
+              linkLabel="Learn More"
+              href="/psychotherapy"
+              image="/images/site/path-psychotherapy.jpg"
+              icon={
+                <svg className="animated-icon" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M24 39c-8-5-14-11-14-19a8 8 0 0 1 14-5 8 8 0 0 1 14 5c0 8-6 14-14 19Z" />
+                  <path d="M18 24h4l2-5 4 10 2-5h4" />
+                </svg>
+              }
+            />
+            <PathCard
+              number="02"
+              title="Seminars"
+              description="Professional training in Trager® work, somatic movement, and neuromuscular bodywork for massage therapists, physical therapists, and movement educators."
+              linkLabel="Browse Courses"
+              href="/seminars"
+              image="/images/site/seminar-group-class-2.jpeg"
+              icon={
+                <svg className="animated-icon" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M10 34c4-7 10-10 14-10s10 3 14 10" />
+                  <path d="M17 18a7 7 0 1 0 14 0 7 7 0 0 0-14 0Z" />
+                  <path d="M8 39h32" />
+                </svg>
+              }
+            />
+            <PathCard
+              number="03"
+              title="Manual Therapy"
+              description="Structural Manual Therapy (SMT) sessions combining skilled touch with movement re-education to address chronic pain, tension, and structural imbalance."
+              linkLabel="Book a Session"
+              href="/manual-therapy"
+              image="/images/site/path-manual-therapy.jpg"
+              icon={
+                <svg className="animated-icon" viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M14 30V15a3 3 0 0 1 6 0v10" />
+                  <path d="M20 26V13a3 3 0 0 1 6 0v13" />
+                  <path d="M26 27V16a3 3 0 0 1 6 0v15" />
+                  <path d="M14 30c0 8 5 12 12 12 7 0 12-4 12-12v-7a3 3 0 0 0-6 0" />
+                </svg>
+              }
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Upcoming Seminars Preview */}
+      <div className="section-bg">
+        <section className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
+          <div className="section-inner">
+            <div className="section-head reveal">
+              <div className="head-copy">
+                <p className="eyebrow">Upcoming Seminars</p>
+                <h2>Bodywork in Motion.</h2>
+              </div>
+              <p>
+                Professional development for hands-on and movement practitioners. CE credits
+                available.
+              </p>
+            </div>
+
+            <div className="course-list">
+              {seminars.map((seminar) => {
+                const dates = parseDates(seminar.datesJson)
+                const dateDisplay = dates[0]
+                  ? `${dates[0].start}${dates.length > 1 ? ` & ${dates[dates.length - 1].end}` : ''}`
+                  : ''
+                return (
+                  <article key={seminar.id} className="course-card reveal">
+                    <div className="course-media">
+                      <PhotoSlot
+                        label={`${seminar.title} workshop`}
+                        src={seminar.coverImageUrl ?? undefined}
+                      />
+                    </div>
+                    <div className="course-body">
+                      <div className="meta-row">
+                        {dateDisplay && <span className="meta">{dateDisplay}</span>}
+                        <span className="meta">📍 {seminar.location}</span>
+                      </div>
+                      <h3>{seminar.title}</h3>
+                      <p className="price">
+                        From {formatCurrency(seminar.priceFrom ?? 0)} · Up to{' '}
+                        {formatCurrency(seminar.priceTo ?? 0)}
+                      </p>
+                      <Link href={`/seminars/${seminar.slug}`} className="text-link">
+                        View Details <span>→</span>
+                      </Link>
+                    </div>
+                  </article>
+                )
+              })}
+            </div>
+
+            <div style={{ textAlign: 'center', marginTop: '40px', paddingBottom: '88px' }}>
+              <Link href="/seminars" className="btn secondary reveal">
+                View All Upcoming Seminars →
+              </Link>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* About band */}
+      <section className="section">
+        <div className="section-inner">
+          <div className="about-band reveal">
+            <div className="portrait">
+              <PhotoSlot
+                label="Joseph Rodin, LMHC LMT — practitioner at work"
+                src="/images/site/joseph-headshot.jpeg"
+              />
+            </div>
+            <div className="about-copy">
+              <p className="eyebrow">About Joseph</p>
+              <h2>Integrative practice rooted in more than three decades of embodied experience.</h2>
+              <p>
+                Founded on the principle that true healing happens when mind and body work in
+                harmony, Joseph's practice draws on decades of somatic experience, psychotherapy,
+                and bodywork education.
+              </p>
+              <p>
+                He has trained hundreds of practitioners through his seminars and continues to
+                work one-on-one with clients in both his therapy and manual therapy practices.
+              </p>
+              <Link href="/about" className="btn">
+                Learn Joseph's Story
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Testimonials */}
+      <section className="section">
+        <div className="section-inner">
+          <div className="section-head reveal">
+            <div className="head-copy">
+              <p className="eyebrow">Student Voices</p>
+              <h2>What practitioners say.</h2>
+            </div>
+          </div>
+          {testimonials.length > 0 && (
+            <div className="testimonial-grid">
+              {testimonials.map((t) => (
+                <article key={t.id} className="quote-card reveal">
+                  <p>"{t.quote}"</p>
+                  <strong>{t.name}</strong>
+                  <span>{t.title ?? ''}</span>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* CTA band */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="section-inner">
+          <div className="cta-band reveal">
+            <div>
+              <h2>Ready to begin?</h2>
+              <p>
+                For psychotherapy, manual therapy, or seminar questions, send a message and
+                Joseph will be in touch.
+              </p>
+            </div>
+            <Link href="/contact" className="btn secondary">
+              Get in Touch
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function AnimatedTitle({ text }: { text: string }) {
+  let i = 0
+  const words = text.split(' ')
+  return (
+    <>
+      {words.map((word, wordIndex) => (
+        <span key={wordIndex} style={{ display: 'inline-flex' }}>
+          {word.split('').map((ch) => {
+            const letterIndex = i++
+            return (
+              <span key={letterIndex} style={{ '--i': letterIndex } as React.CSSProperties}>
+                {ch}
+              </span>
+            )
+          })}
+        </span>
+      ))}
+    </>
+  )
+}
+
+function PathCard({
+  number,
+  icon,
+  title,
+  description,
+  linkLabel,
+  href,
+  image,
+}: {
+  number: string
+  icon: React.ReactNode
+  title: string
+  description: string
+  linkLabel: string
+  href: string
+  image: string
+}) {
+  return (
+    <Link href={href} className="card reveal" data-tilt>
+      <div className="image-top">
+        <PhotoSlot label={`${title} practice`} src={image} />
+      </div>
+      <div className="card-body">
+        <div className="card-number">{number}</div>
+        <div className="icon-wrap">{icon}</div>
+        <h3>{title}</h3>
+        <p>{description}</p>
+        <span className="text-link">
+          {linkLabel} <span>→</span>
+        </span>
+      </div>
+    </Link>
+  )
+}
