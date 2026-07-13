@@ -13,26 +13,8 @@ export default async function LoginPage() {
   if (session.isLoggedIn) redirect('/dashboard')
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(160deg, #F1E7D6 0%, #EAE0C8 55%, #D8EBD9 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '40px 20px',
-      }}
-    >
-      <div
-        style={{
-          background: '#FDFAF6',
-          padding: '48px 40px',
-          width: '100%',
-          maxWidth: '400px',
-          border: '1px solid #C8BDA5',
-          boxShadow: '0 20px 60px rgba(30,95,95,0.12)',
-        }}
-      >
+    <div className="dash-auth-shell">
+      <div className="dash-auth-card">
         <div style={{ marginBottom: '32px', textAlign: 'center' }}>
           <img
             src="/images/site/logo-joseph-rodin.png"
@@ -50,15 +32,7 @@ export default async function LoginPage() {
           >
             Admin Dashboard
           </div>
-          <h1
-            style={{
-              fontFamily: '"Cormorant Garamond", serif',
-              fontSize: '28px',
-              fontWeight: 400,
-              color: '#1E1E1E',
-              marginBottom: '4px',
-            }}
-          >
+          <h1 style={{ fontSize: '28px', fontWeight: 500, color: '#1E1E1E', marginBottom: '4px' }}>
             Sign In
           </h1>
           <p style={{ fontSize: '13px', color: '#53616B' }}>

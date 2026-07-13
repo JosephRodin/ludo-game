@@ -49,71 +49,42 @@ export default function AppointmentList({ appointments }: { appointments: Appoin
 
   return (
     <>
-      <div style={{ display: 'flex', gap: '12px', marginBottom: '20px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+      <div className="dash-toolbar">
+        <label className="dash-date-label">
           Submitted from
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
-          />
+          <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="dash-input" />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+        <label className="dash-date-label">
           to
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
-          />
+          <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="dash-input" />
         </label>
         {(fromDate || toDate) && (
-          <button
-            onClick={() => { setFromDate(''); setToDate('') }}
-            style={{ fontSize: '12px', color: '#1E5F5F', background: 'none', border: '1px solid #1E5F5F', padding: '6px 14px', cursor: 'pointer' }}
-          >
+          <button onClick={() => { setFromDate(''); setToDate('') }} className="dash-btn dash-btn-outline dash-btn-sm">
             Clear
           </button>
         )}
-        <span style={{ fontSize: '12px', color: '#8a9299' }}>
+        <span className="dash-toolbar-count">
           {filtered.length} of {appointments.length}
         </span>
       </div>
 
-      <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', overflow: 'hidden' }}>
+      <div className="dash-card">
         {filtered.length === 0 ? (
-          <div style={{ padding: '60px 32px', textAlign: 'center', color: '#53616B' }}>
-            <p style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px' }}>
-              No appointment requests match your filters.
-            </p>
+          <div className="dash-empty">
+            <p className="title">No appointment requests match your filters.</p>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1050px' }}>
+          <div className="dash-table-wrap">
+            <table className="dash-table" style={{ minWidth: '1050px' }}>
               <thead>
-                <tr style={{ background: '#f8f7f5', borderBottom: '2px solid #C8BDA5' }}>
+                <tr>
                   {['Name', 'Email', 'Phone', 'Service', 'Preferred', 'Notes', 'Status', 'Submitted', 'Actions'].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: '12px 20px',
-                        textAlign: 'left',
-                        fontSize: '11px',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#53616B',
-                        fontWeight: 500,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((appt, i) => {
+                {filtered.map((appt) => {
                   const date = new Date(appt.createdAt).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -121,54 +92,25 @@ export default function AppointmentList({ appointments }: { appointments: Appoin
                   })
                   const preferred = [appt.preferredDate, appt.preferredTime].filter(Boolean).join(' · ')
                   return (
-                    <tr key={appt.id} style={{ borderBottom: i < filtered.length - 1 ? '1px solid #e8e4dd' : 'none' }}>
-                      <td style={{ padding: '14px 20px', fontWeight: 500, fontSize: '14px', color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                    <tr key={appt.id}>
+                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {appt.firstName} {appt.lastName}
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px' }}>
-                        <a href={`mailto:${appt.email}`} style={{ color: '#1E5F5F', textDecoration: 'none' }}>
-                          {appt.email}
-                        </a>
+                      <td>
+                        <a href={`mailto:${appt.email}`} className="cell-link">{appt.email}</a>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {appt.phone}
+                      <td style={{ whiteSpace: 'nowrap' }}>{appt.phone}</td>
+                      <td style={{ color: '#1E1E1E' }}>{appt.serviceRequested}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{preferred || '—'}</td>
+                      <td style={{ maxWidth: '200px' }}>
+                        {appt.notes ? <div className="dash-line-clamp-2">{appt.notes}</div> : '—'}
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#1E1E1E' }}>
-                        {appt.serviceRequested}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {preferred || '—'}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#53616B', maxWidth: '200px' }}>
-                        {appt.notes ? (
-                          <div style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                            {appt.notes}
-                          </div>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
+                      <td>
                         <AppointmentStatusSelect appointmentId={appt.id} current={appt.status} />
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '12px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {date}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <button
-                          onClick={() => setDeleteTarget(appt)}
-                          style={{
-                            fontSize: '11px',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            color: '#c0392b',
-                            background: 'transparent',
-                            border: '1px solid #c0392b',
-                            padding: '4px 12px',
-                            cursor: 'pointer',
-                            fontFamily: 'Montserrat, sans-serif',
-                          }}
-                        >
+                      <td style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
+                      <td>
+                        <button onClick={() => setDeleteTarget(appt)} className="dash-btn dash-btn-danger dash-btn-sm">
                           Delete
                         </button>
                       </td>

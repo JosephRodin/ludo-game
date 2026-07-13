@@ -42,83 +42,50 @@ export default function RegistrationList({ registrations }: { registrations: Reg
 
   return (
     <>
-      <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', overflow: 'hidden' }}>
+      <div className="dash-card">
         {registrations.length === 0 ? (
-          <div style={{ padding: '60px 32px', textAlign: 'center', color: '#53616B' }}>
-            <p style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px' }}>No registrations yet.</p>
+          <div className="dash-empty">
+            <p className="title">No registrations yet.</p>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '1000px' }}>
+          <div className="dash-table-wrap">
+            <table className="dash-table" style={{ minWidth: '1000px' }}>
               <thead>
-                <tr style={{ background: '#f8f7f5', borderBottom: '2px solid #C8BDA5' }}>
+                <tr>
                   {['Name', 'Email', 'Seminar', 'Ticket', 'Qty', 'Total', 'Payment', 'Submitted', 'Actions'].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: '12px 20px',
-                        textAlign: 'left',
-                        fontSize: '11px',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#53616B',
-                        fontWeight: 500,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {registrations.map((r, i) => {
+                {registrations.map((r) => {
                   const date = new Date(r.createdAt).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',
                   })
                   return (
-                    <tr key={r.id} style={{ borderBottom: i < registrations.length - 1 ? '1px solid #e8e4dd' : 'none' }}>
-                      <td style={{ padding: '14px 20px', fontWeight: 500, fontSize: '14px', color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                    <tr key={r.id}>
+                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {r.firstName} {r.lastName}
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px' }}>
-                        <a href={`mailto:${r.email}`} style={{ color: '#1E5F5F', textDecoration: 'none' }}>
-                          {r.email}
-                        </a>
+                      <td>
+                        <a href={`mailto:${r.email}`} className="cell-link">{r.email}</a>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px' }}>
-                        <Link href={`/dashboard/seminars/${r.seminar.id}/registrants`} style={{ color: '#1E5F5F', textDecoration: 'none' }}>
+                      <td>
+                        <Link href={`/dashboard/seminars/${r.seminar.id}/registrants`} className="cell-link">
                           {r.seminar.title}
                         </Link>
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {r.ticketOption.name}
-                      </td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#53616B', textAlign: 'center' }}>{r.quantity}</td>
-                      <td style={{ padding: '14px 20px', fontSize: '13px', color: '#1E1E1E', fontWeight: 500 }}>
-                        {formatCurrency(r.totalAmount)}
-                      </td>
-                      <td style={{ padding: '14px 20px' }}>
+                      <td style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
+                      <td style={{ textAlign: 'center' }}>{r.quantity}</td>
+                      <td style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatCurrency(r.totalAmount)}</td>
+                      <td>
                         <PaymentStatusSelect registrationId={r.id} current={r.paymentStatus} colors={{ bg: '', color: '' }} />
                       </td>
-                      <td style={{ padding: '14px 20px', fontSize: '12px', color: '#53616B', whiteSpace: 'nowrap' }}>{date}</td>
-                      <td style={{ padding: '14px 20px' }}>
-                        <button
-                          onClick={() => setDeleteTarget(r)}
-                          style={{
-                            fontSize: '11px',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            color: '#c0392b',
-                            background: 'transparent',
-                            border: '1px solid #c0392b',
-                            padding: '4px 12px',
-                            cursor: 'pointer',
-                            fontFamily: 'Montserrat, sans-serif',
-                          }}
-                        >
+                      <td style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
+                      <td>
+                        <button onClick={() => setDeleteTarget(r)} className="dash-btn dash-btn-danger dash-btn-sm">
                           Delete
                         </button>
                       </td>

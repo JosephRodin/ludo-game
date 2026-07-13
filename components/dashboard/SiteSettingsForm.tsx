@@ -36,7 +36,7 @@ export default function SiteSettingsForm({ initialHeroVideoUrl }: { initialHeroV
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '560px' }}>
+    <form onSubmit={handleSubmit} className="dash-form" style={{ maxWidth: '560px' }}>
       <div className="form-field" style={{ marginBottom: '8px' }}>
         <label htmlFor="heroVideoUrl">Homepage Hero Video URL</label>
         <input
@@ -53,23 +53,43 @@ export default function SiteSettingsForm({ initialHeroVideoUrl }: { initialHeroV
         for a seamless loop.
       </p>
       {detected && (
-        <p style={{ fontSize: '12px', color: detected.type === 'unknown' ? '#c0392b' : '#2e7d32', marginBottom: '20px' }}>
+        <p style={{ fontSize: '12px', color: detected.type === 'unknown' ? '#a83a26' : '#1E5F5F', marginBottom: '20px' }}>
           {TYPE_LABELS[detected.type]}
         </p>
       )}
 
       {error && (
-        <p style={{ color: '#c0392b', fontSize: '13px', marginBottom: '16px', padding: '10px 14px', background: '#fdf0f0', border: '1px solid #f5c6c6' }}>
+        <p
+          style={{
+            color: '#a83a26',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            background: '#F6D9D3',
+            border: '1px solid rgba(168, 58, 38, 0.25)',
+            borderRadius: '14px',
+          }}
+        >
           {error}
         </p>
       )}
       {status === 'success' && (
-        <p style={{ color: '#2e7d32', fontSize: '13px', marginBottom: '16px', padding: '10px 14px', background: '#D8EBD9', border: '1px solid #A8C9AB' }}>
+        <p
+          style={{
+            color: '#1E5F5F',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            background: '#D8EBD9',
+            border: '1px solid rgba(30, 95, 95, 0.2)',
+            borderRadius: '14px',
+          }}
+        >
           Saved.
         </p>
       )}
 
-      <button type="submit" disabled={status === 'submitting'} className="btn-teal" style={{ marginTop: '12px' }}>
+      <button type="submit" disabled={status === 'submitting'} className="dash-btn dash-btn-primary" style={{ marginTop: '12px' }}>
         {status === 'submitting' ? 'Saving…' : 'Save Video URL'}
       </button>
     </form>

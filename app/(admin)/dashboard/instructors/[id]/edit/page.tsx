@@ -22,8 +22,9 @@ export default async function EditInstructorPage({ params }: Props) {
   if (!instructor) notFound()
 
   return (
-    <div style={{ padding: '40px 32px' }}>
-      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '24px', letterSpacing: '0.04em' }}>
+    <div>
+      {/* Breadcrumb */}
+      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '20px', letterSpacing: '0.04em' }}>
         <Link href="/dashboard/instructors" style={{ color: '#1E5F5F', textDecoration: 'none' }}>
           Instructors
         </Link>
@@ -31,47 +32,51 @@ export default async function EditInstructorPage({ params }: Props) {
         {instructor.name}
       </nav>
 
-      <h1 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '32px', fontWeight: 400, color: '#1E1E1E', marginBottom: '32px' }}>
-        Edit Instructor
-      </h1>
+      <div className="dash-page-head">
+        <h1>Edit Instructor</h1>
+      </div>
 
       <InstructorForm instructorId={instructor.id} initial={instructor} />
 
-      <div style={{ marginTop: '40px', maxWidth: '640px' }}>
-        <h3 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px', fontWeight: 500, color: '#1E1E1E', marginBottom: '16px' }}>
-          Seminar History ({instructor.seminars.length})
-        </h3>
+      <h3 className="dash-form-section-title">Seminar History ({instructor.seminars.length})</h3>
+
+      <div className="dash-card">
         {instructor.seminars.length === 0 ? (
-          <p style={{ fontSize: '13px', color: '#53616B' }}>No seminars assigned yet.</p>
+          <div className="dash-empty">
+            <p className="title">No seminars assigned yet.</p>
+          </div>
         ) : (
-          <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5' }}>
-            {instructor.seminars.map((s, i) => {
-              const dates = parseDates(s.datesJson)
-              return (
-                <Link
-                  key={s.id}
-                  href={`/dashboard/seminars/${s.id}/edit`}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '14px 20px',
-                    borderBottom: i < instructor.seminars.length - 1 ? '1px solid #e8e4dd' : 'none',
-                    textDecoration: 'none',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '14px', color: '#1E1E1E', fontWeight: 500 }}>{s.title}</div>
-                    <div style={{ fontSize: '12px', color: '#53616B' }}>
-                      {dates[0]?.start ?? '—'} · {s._count.registrations} registration{s._count.registrations === 1 ? '' : 's'}
-                    </div>
-                  </div>
-                  <span style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#1E5F5F' }}>
-                    {s.status}
-                  </span>
-                </Link>
-              )
-            })}
+          <div className="dash-table-wrap">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  {['Title', 'Date', 'Registrations', 'Status'].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {instructor.seminars.map((s) => {
+                  const dates = parseDates(s.datesJson)
+                  return (
+                    <tr key={s.id}>
+                      <td>
+                        <Link href={`/dashboard/seminars/${s.id}/edit`} className="cell-link">
+                          {s.title}
+                        </Link>
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{dates[0]?.start ?? '—'}</td>
+                      <td>
+                        {s._count.registrations} registration{s._count.registrations === 1 ? '' : 's'}
+                      </td>
+                      <td>
+                        <span className="dash-badge dash-badge-info">{s.status}</span>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

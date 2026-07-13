@@ -16,8 +16,9 @@ export default async function EditTestimonialPage({ params }: Props) {
   if (!testimonial) notFound()
 
   return (
-    <div style={{ padding: '40px 32px' }}>
-      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '24px', letterSpacing: '0.04em' }}>
+    <div>
+      {/* Breadcrumb */}
+      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '20px', letterSpacing: '0.04em' }}>
         <Link href="/dashboard/testimonials" style={{ color: '#1E5F5F', textDecoration: 'none' }}>
           Testimonials
         </Link>
@@ -25,9 +26,9 @@ export default async function EditTestimonialPage({ params }: Props) {
         {testimonial.name}
       </nav>
 
-      <h1 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '32px', fontWeight: 400, color: '#1E1E1E', marginBottom: '32px' }}>
-        Edit Testimonial
-      </h1>
+      <div className="dash-page-head">
+        <h1>Edit Testimonial</h1>
+      </div>
 
       <TestimonialForm testimonialId={testimonial.id} initial={testimonial} />
     </div>

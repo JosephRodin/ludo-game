@@ -102,87 +102,21 @@ export default async function DashboardPage() {
   ]
 
   return (
-    <div style={{ padding: '40px 32px' }}>
-      <style>{`
-        .stat-card { transition: border-color 0.15s, box-shadow 0.15s; }
-        .stat-card:hover { border-color: #1E5F5F !important; box-shadow: 0 2px 12px rgba(30,95,95,0.08); }
-      `}</style>
-
-      <div style={{ marginBottom: '40px' }}>
-        <h1
-          style={{
-            fontFamily: '"Cormorant Garamond", serif',
-            fontSize: '32px',
-            fontWeight: 400,
-            color: '#1E1E1E',
-            marginBottom: '4px',
-          }}
-        >
-          Dashboard
-        </h1>
-        <p style={{ fontSize: '13px', color: '#53616B' }}>Overview of your site activity</p>
+    <div>
+      <div className="dash-page-head">
+        <h1>Dashboard</h1>
+        <p>Overview of your site activity</p>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          gap: '20px',
-        }}
-      >
+      <div className="dash-stat-grid">
         {cards.map((card) => (
-          <Link key={card.label} href={card.href} style={{ textDecoration: 'none', display: 'block' }}>
-            <div
-              className="stat-card"
-              style={{
-                background: '#FDFAF6',
-                border: '1px solid #C8BDA5',
-                padding: '28px 28px 24px',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: '11px',
-                  letterSpacing: '0.1em',
-                  textTransform: 'uppercase',
-                  color: '#53616B',
-                  marginBottom: '16px',
-                  fontWeight: 500,
-                }}
-              >
-                {card.label}
-              </div>
-              <div
-                style={{
-                  fontFamily: 'Inter, system-ui, sans-serif',
-                  fontVariantNumeric: 'tabular-nums',
-                  fontSize: '52px',
-                  fontWeight: 400,
-                  color: '#1E5F5F',
-                  lineHeight: 1,
-                  marginBottom: '8px',
-                }}
-              >
-                {card.count}
-              </div>
-              <div style={{ fontSize: '13px', color: '#53616B' }}>
-                {card.unit}
-              </div>
-              {card.sub && (
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: card.subHighlight ? '#1E5F5F' : '#8a9299',
-                    fontWeight: card.subHighlight ? 500 : 400,
-                    marginTop: '12px',
-                    paddingTop: '12px',
-                    borderTop: '1px solid #e8e4dd',
-                  }}
-                >
-                  {card.sub}
-                </div>
-              )}
-            </div>
+          <Link key={card.label} href={card.href} className="dash-stat-card">
+            <div className="dash-stat-label">{card.label}</div>
+            <div className="dash-stat-value">{card.count}</div>
+            <div className="dash-stat-unit">{card.unit}</div>
+            {card.sub && (
+              <div className={`dash-stat-sub${card.subHighlight ? ' highlight' : ''}`}>{card.sub}</div>
+            )}
           </Link>
         ))}
       </div>

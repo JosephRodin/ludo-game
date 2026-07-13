@@ -17,10 +17,10 @@ interface Seminar {
   _count: { registrations: number }
 }
 
-const statusColors: Record<string, { bg: string; text: string }> = {
-  published: { bg: '#D8EBD9', text: '#2e7d32' },
-  approved:  { bg: '#D8EBD9', text: '#1E5F5F' },
-  draft:     { bg: '#fff3cd', text: '#856404' },
+const STATUS_BADGE: Record<string, string> = {
+  published: 'dash-badge-success',
+  approved: 'dash-badge-info',
+  draft: 'dash-badge-warning',
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -59,249 +59,105 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
   return (
     <>
       {/* Toolbar */}
-      <div
-        style={{
-          display: 'flex',
-          gap: '12px',
-          marginBottom: '24px',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-        }}
-      >
+      <div className="dash-toolbar">
         <input
           type="search"
           placeholder="Search by title or instructor…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          style={{
-            flex: '1 1 220px',
-            padding: '8px 14px',
-            fontSize: '13px',
-            border: '1px solid #C8BDA5',
-            background: '#FDFAF6',
-            color: '#1E1E1E',
-            outline: 'none',
-            minWidth: '180px',
-          }}
+          className="dash-input"
+          style={{ flex: '1 1 220px', minWidth: '180px' }}
         />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          style={{
-            padding: '8px 14px',
-            fontSize: '13px',
-            border: '1px solid #C8BDA5',
-            background: '#FDFAF6',
-            color: '#1E1E1E',
-            cursor: 'pointer',
-          }}
-        >
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="dash-select">
           <option value="all">All Statuses</option>
           <option value="published">Published</option>
           <option value="approved">Approved</option>
           <option value="draft">Draft</option>
         </select>
-        <select
-          value={sort}
-          onChange={(e) => setSort(e.target.value as 'newest' | 'oldest')}
-          style={{
-            padding: '8px 14px',
-            fontSize: '13px',
-            border: '1px solid #C8BDA5',
-            background: '#FDFAF6',
-            color: '#1E1E1E',
-            cursor: 'pointer',
-          }}
-        >
+        <select value={sort} onChange={(e) => setSort(e.target.value as 'newest' | 'oldest')} className="dash-select">
           <option value="newest">Newest First</option>
           <option value="oldest">Oldest First</option>
         </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+        <label className="dash-date-label">
           Event from
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
-          />
+          <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="dash-input" />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#53616B' }}>
+        <label className="dash-date-label">
           to
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            style={{ padding: '7px 10px', fontSize: '13px', border: '1px solid #C8BDA5', background: '#FDFAF6', color: '#1E1E1E' }}
-          />
+          <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="dash-input" />
         </label>
-        <span style={{ fontSize: '12px', color: '#8a9299', whiteSpace: 'nowrap' }}>
+        <span className="dash-toolbar-count">
           {filtered.length} of {seminars.length}
         </span>
       </div>
 
       {/* Table */}
-      <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', overflow: 'hidden' }}>
+      <div className="dash-card">
         {filtered.length === 0 ? (
-          <div style={{ padding: '60px 32px', textAlign: 'center', color: '#53616B' }}>
-            <p style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px', marginBottom: '8px' }}>
-              No seminars match your filters.
-            </p>
+          <div className="dash-empty">
+            <p className="title">No seminars match your filters.</p>
             <button
               onClick={() => { setSearch(''); setStatusFilter('all'); setFromDate(''); setToDate('') }}
-              style={{
-                fontSize: '12px',
-                color: '#1E5F5F',
-                background: 'none',
-                border: '1px solid #1E5F5F',
-                padding: '6px 16px',
-                cursor: 'pointer',
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-              }}
+              className="dash-btn dash-btn-outline dash-btn-sm"
             >
               Clear filters
             </button>
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead>
-              <tr style={{ background: '#f8f7f5', borderBottom: '2px solid #C8BDA5' }}>
-                {['Title', 'Dates', 'Location', 'Instructor', 'Status', 'Timing', 'Registrations', 'Actions'].map((h) => (
-                  <th
-                    key={h}
-                    style={{
-                      padding: '12px 20px',
-                      textAlign: 'left',
-                      fontSize: '11px',
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                      color: '#53616B',
-                      fontWeight: 500,
-                    }}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((seminar, i) => {
-                const dates = parseDates(seminar.datesJson)
-                const dateDisplay = dates[0]?.start ?? '—'
-                const colors = statusColors[seminar.status] ?? statusColors.draft
-                return (
-                  <tr
-                    key={seminar.id}
-                    style={{ borderBottom: i < filtered.length - 1 ? '1px solid #e8e4dd' : 'none' }}
-                  >
-                    <td style={{ padding: '16px 20px' }}>
-                      <div
-                        style={{
-                          fontFamily: '"Cormorant Garamond", serif',
-                          fontSize: '16px',
-                          fontWeight: 500,
-                          color: '#1E1E1E',
-                          marginBottom: '2px',
-                        }}
-                      >
-                        {seminar.title}
-                      </div>
-                      {seminar.level && (
-                        <div style={{ fontSize: '11px', color: '#53616B' }}>{seminar.level}</div>
-                      )}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                      {dateDisplay}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontSize: '13px', color: '#53616B', maxWidth: '160px' }}>
-                      {seminar.location}
-                    </td>
-                    <td style={{ padding: '16px 20px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                      {seminar.instructor?.name ?? '—'}
-                    </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <span
-                        style={{
-                          background: colors.bg,
-                          color: colors.text,
-                          padding: '3px 10px',
-                          fontSize: '11px',
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
-                          borderRadius: '2px',
-                        }}
-                      >
-                        {STATUS_LABELS[seminar.status] ?? seminar.status}
-                      </span>
-                    </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <span
-                        style={{
-                          background: isSeminarUpcoming(seminar.datesJson) ? '#D8EBD9' : '#e9ecef',
-                          color: isSeminarUpcoming(seminar.datesJson) ? '#2e7d32' : '#495057',
-                          padding: '3px 10px',
-                          fontSize: '11px',
-                          letterSpacing: '0.06em',
-                          textTransform: 'uppercase',
-                          borderRadius: '2px',
-                        }}
-                      >
-                        {isSeminarUpcoming(seminar.datesJson) ? 'Upcoming' : 'Past'}
-                      </span>
-                    </td>
-                    <td
-                      style={{
-                        padding: '16px 20px',
-                        fontSize: '13px',
-                        color: '#1E5F5F',
-                        fontWeight: 500,
-                        textAlign: 'center',
-                      }}
-                    >
-                      <Link
-                        href={`/dashboard/seminars/${seminar.id}/registrants`}
-                        style={{ color: '#1E5F5F', textDecoration: 'none', fontWeight: 600, fontSize: '15px' }}
-                      >
-                        {seminar._count.registrations}
-                      </Link>
-                    </td>
-                    <td style={{ padding: '16px 20px' }}>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <Link
-                          href={`/dashboard/seminars/${seminar.id}/edit`}
-                          style={{
-                            fontSize: '11px',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            color: '#1E5F5F',
-                            textDecoration: 'none',
-                            border: '1px solid #1E5F5F',
-                            padding: '4px 12px',
-                          }}
-                        >
-                          Edit
+          <div className="dash-table-wrap">
+            <table className="dash-table">
+              <thead>
+                <tr>
+                  {['Title', 'Dates', 'Location', 'Instructor', 'Status', 'Timing', 'Registrations', 'Actions'].map((h) => (
+                    <th key={h}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((seminar) => {
+                  const dates = parseDates(seminar.datesJson)
+                  const dateDisplay = dates[0]?.start ?? '—'
+                  const upcoming = isSeminarUpcoming(seminar.datesJson)
+                  return (
+                    <tr key={seminar.id}>
+                      <td>
+                        <div className="primary-cell">{seminar.title}</div>
+                        {seminar.level && <div style={{ fontSize: '11px', color: '#53616B' }}>{seminar.level}</div>}
+                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{dateDisplay}</td>
+                      <td style={{ maxWidth: '160px' }}>{seminar.location}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '—'}</td>
+                      <td>
+                        <span className={`dash-badge ${STATUS_BADGE[seminar.status] ?? 'dash-badge-neutral'}`}>
+                          {STATUS_LABELS[seminar.status] ?? seminar.status}
+                        </span>
+                      </td>
+                      <td>
+                        <span className={`dash-badge ${upcoming ? 'dash-badge-success' : 'dash-badge-neutral'}`}>
+                          {upcoming ? 'Upcoming' : 'Past'}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'center' }}>
+                        <Link href={`/dashboard/seminars/${seminar.id}/registrants`} className="cell-link" style={{ fontSize: '15px' }}>
+                          {seminar._count.registrations}
                         </Link>
-                        <Link
-                          href={`/dashboard/seminars/${seminar.id}/registrants`}
-                          style={{
-                            fontSize: '11px',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            color: '#53616B',
-                            textDecoration: 'none',
-                            border: '1px solid #C8BDA5',
-                            padding: '4px 12px',
-                          }}
-                        >
-                          Registrants
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td>
+                        <div style={{ display: 'flex', gap: '8px' }}>
+                          <Link href={`/dashboard/seminars/${seminar.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
+                            Edit
+                          </Link>
+                          <Link href={`/dashboard/seminars/${seminar.id}/registrants`} className="dash-btn dash-btn-ghost dash-btn-sm">
+                            Registrants
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </>

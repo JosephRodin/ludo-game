@@ -14,11 +14,11 @@ const STATUS_OPTIONS = [
   { value: 'cancelled', label: 'Cancelled' },
 ]
 
-const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  new: { bg: '#fff3cd', color: '#856404' },
-  contacted: { bg: '#e0e7ff', color: '#3730a3' },
-  confirmed: { bg: '#D8EBD9', color: '#2e7d32' },
-  cancelled: { bg: '#fde8e8', color: '#b91c1c' },
+const STATUS_BADGE_CLASS: Record<string, string> = {
+  new: 'dash-badge-info',
+  contacted: 'dash-badge-warning',
+  confirmed: 'dash-badge-success',
+  cancelled: 'dash-badge-danger',
 }
 
 export default function AppointmentStatusSelect({ appointmentId, current }: Props) {
@@ -26,7 +26,7 @@ export default function AppointmentStatusSelect({ appointmentId, current }: Prop
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
 
-  const colors = STATUS_COLORS[status] ?? STATUS_COLORS.new
+  const badgeClass = STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.new
 
   const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newStatus = e.target.value
@@ -56,21 +56,13 @@ export default function AppointmentStatusSelect({ appointmentId, current }: Prop
         value={status}
         onChange={handleChange}
         disabled={saving}
+        className={`dash-badge ${badgeClass}`}
         style={{
           appearance: 'none',
           WebkitAppearance: 'none',
-          background: colors.bg,
-          color: colors.color,
           border: 'none',
-          padding: '4px 28px 4px 10px',
-          fontSize: '11px',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-          fontWeight: 600,
-          borderRadius: '2px',
+          paddingRight: '26px',
           cursor: saving ? 'wait' : 'pointer',
-          fontFamily: 'Montserrat, sans-serif',
-          minWidth: '100px',
           opacity: saving ? 0.7 : 1,
         }}
       >
@@ -80,7 +72,7 @@ export default function AppointmentStatusSelect({ appointmentId, current }: Prop
           </option>
         ))}
       </select>
-      <span style={{ position: 'absolute', right: '8px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', color: colors.color, fontSize: '8px' }}>
+      <span style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none', fontSize: '8px' }}>
         ▾
       </span>
       {error && (

@@ -42,7 +42,7 @@ export default function ChangePasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '420px' }}>
+    <form onSubmit={handleSubmit} className="dash-form" style={{ maxWidth: '420px' }}>
       <div className="form-field" style={{ marginBottom: '16px' }}>
         <label htmlFor="currentPassword">Current Password</label>
         <input
@@ -83,17 +83,37 @@ export default function ChangePasswordForm() {
       </div>
 
       {error && (
-        <p style={{ color: '#c0392b', fontSize: '13px', marginBottom: '16px', padding: '10px 14px', background: '#fdf0f0', border: '1px solid #f5c6c6' }}>
+        <p
+          style={{
+            color: '#a83a26',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            background: '#F6D9D3',
+            border: '1px solid rgba(168, 58, 38, 0.25)',
+            borderRadius: '14px',
+          }}
+        >
           {error}
         </p>
       )}
       {status === 'success' && (
-        <p style={{ color: '#2e7d32', fontSize: '13px', marginBottom: '16px', padding: '10px 14px', background: '#D8EBD9', border: '1px solid #A8C9AB' }}>
+        <p
+          style={{
+            color: '#1E5F5F',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            background: '#D8EBD9',
+            border: '1px solid rgba(30, 95, 95, 0.2)',
+            borderRadius: '14px',
+          }}
+        >
           Password updated successfully.
         </p>
       )}
 
-      <button type="submit" disabled={status === 'submitting'} className="btn-teal">
+      <button type="submit" disabled={status === 'submitting'} className="dash-btn dash-btn-primary">
         {status === 'submitting' ? 'Saving…' : 'Change Password'}
       </button>
     </form>

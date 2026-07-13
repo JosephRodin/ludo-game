@@ -10,22 +10,10 @@ export default async function ContactsPage() {
   })
 
   return (
-    <div style={{ padding: '40px 32px' }}>
-      <div style={{ marginBottom: '32px' }}>
-        <h1
-          style={{
-            fontFamily: '"Cormorant Garamond", serif',
-            fontSize: '32px',
-            fontWeight: 400,
-            color: '#1E1E1E',
-            marginBottom: '4px',
-          }}
-        >
-          Contact Submissions
-        </h1>
-        <p style={{ fontSize: '13px', color: '#53616B' }}>
-          {submissions.length} submission{submissions.length !== 1 ? 's' : ''} total
-        </p>
+    <div>
+      <div className="dash-page-head">
+        <h1>Contact Submissions</h1>
+        <p>{submissions.length} submission{submissions.length !== 1 ? 's' : ''} total</p>
       </div>
 
       <ContactList submissions={submissions} />

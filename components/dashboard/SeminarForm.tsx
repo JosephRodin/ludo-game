@@ -171,14 +171,12 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
     }
   }
 
-  const fieldStyle = { marginBottom: '20px' }
-
   return (
-    <form onSubmit={handleSubmit} style={{ maxWidth: '860px' }}>
+    <form onSubmit={handleSubmit} className="dash-form" style={{ maxWidth: '860px' }}>
       {/* Core fields */}
-      <div style={styles.section}>
-        <h3 style={styles.sectionTitle}>Basic Information</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }} className="form-grid-2">
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <h3 className="dash-form-section-title">Basic Information</h3>
+        <div className="dash-form-grid" style={{ marginBottom: '16px' }}>
           <div className="form-field">
             <label>Title <span style={{ color: '#1E5F5F' }}>*</span></label>
             <input name="title" type="text" placeholder="e.g. Trager® Level 3" required value={form.title} onChange={handleChange} />
@@ -248,8 +246,8 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       </div>
 
       {/* Media */}
-      <div style={styles.section}>
-        <h3 style={styles.sectionTitle}>Media</h3>
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <h3 className="dash-form-section-title">Media</h3>
         <div style={{ marginBottom: '20px' }}>
           <ImageUpload
             value={form.coverImageUrl}
@@ -281,10 +279,10 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       </div>
 
       {/* Dates */}
-      <div style={styles.section}>
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 style={{ ...styles.sectionTitle, marginBottom: 0 }}>Dates</h3>
-          <button type="button" onClick={addDate} style={styles.addBtn}>+ Add Date</button>
+          <h3 className="dash-form-section-title" style={{ margin: 0 }}>Dates</h3>
+          <button type="button" onClick={addDate} className="dash-btn dash-btn-outline dash-btn-sm">+ Add Date</button>
         </div>
         {dates.map((d, i) => (
           <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '12px', marginBottom: '12px', alignItems: 'end' }} className="dates-grid">
@@ -301,26 +299,33 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
               <input type="text" placeholder="e.g. April 19, 2026" value={d.end} onChange={(e) => updateDate(i, 'end', e.target.value)} />
             </div>
             {dates.length > 1 && (
-              <button type="button" onClick={() => removeDate(i)} style={styles.removeBtn}>✕</button>
+              <button type="button" onClick={() => removeDate(i)} className="dash-btn dash-btn-danger dash-btn-sm" aria-label="Remove date">✕</button>
             )}
           </div>
         ))}
       </div>
 
       {/* Ticket Options */}
-      <div style={styles.section}>
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-          <h3 style={{ ...styles.sectionTitle, marginBottom: 0 }}>Ticket Options</h3>
-          <button type="button" onClick={addTicket} style={styles.addBtn}>+ Add Ticket</button>
+          <h3 className="dash-form-section-title" style={{ margin: 0 }}>Ticket Options</h3>
+          <button type="button" onClick={addTicket} className="dash-btn dash-btn-outline dash-btn-sm">+ Add Ticket</button>
         </div>
         {tickets.map((t, i) => (
           <div
             key={i}
-            style={{ border: '1px solid #C8BDA5', padding: '20px', marginBottom: '12px', background: '#faf9f7', position: 'relative' }}
+            style={{
+              border: '1px solid rgba(30, 95, 95, 0.14)',
+              borderRadius: '16px',
+              padding: '20px',
+              marginBottom: '12px',
+              background: 'rgba(122, 158, 126, 0.06)',
+              position: 'relative',
+            }}
           >
             <div style={{ position: 'absolute', top: '12px', right: '12px' }}>
               {tickets.length > 1 && (
-                <button type="button" onClick={() => removeTicket(i)} style={styles.removeBtn}>✕ Remove</button>
+                <button type="button" onClick={() => removeTicket(i)} className="dash-btn dash-btn-danger dash-btn-sm">✕ Remove</button>
               )}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: '12px' }} className="tickets-grid">
@@ -346,8 +351,8 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       </div>
 
       {/* Content sections */}
-      <div style={styles.section}>
-        <h3 style={styles.sectionTitle}>Course Content</h3>
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <h3 className="dash-form-section-title">Course Content</h3>
         {[
           { name: 'aboutCourse', label: 'About This Course' },
           { name: 'schedule', label: 'Schedule (one item per line)' },
@@ -356,7 +361,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
           { name: 'cancellationPolicy', label: 'Cancellation Policy' },
           { name: 'ceInfo', label: 'CE / Continuing Education Info' },
         ].map((field) => (
-          <div key={field.name} className="form-field" style={fieldStyle}>
+          <div key={field.name} className="form-field" style={{ marginBottom: '20px' }}>
             <label>{field.label}</label>
             <textarea
               name={field.name}
@@ -370,40 +375,34 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       </div>
 
       {error && (
-        <p style={{ color: '#c0392b', fontSize: '13px', marginBottom: '16px', padding: '10px 14px', background: '#fdf0f0', border: '1px solid #f5c6c6' }}>
+        <p
+          style={{
+            color: '#a83a26',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 16px',
+            background: '#F6D9D3',
+            borderRadius: '12px',
+          }}
+        >
           {error}
         </p>
       )}
 
       {/* Actions */}
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button type="submit" disabled={submitting} className="btn-teal">
+      <div className="dash-form-actions" style={{ alignItems: 'center' }}>
+        <button type="submit" disabled={submitting} className="dash-btn dash-btn-primary">
           {submitting ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Seminar'}
         </button>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="btn-outline-teal"
-          style={{ padding: '14px 24px' }}
-        >
+        <button type="button" onClick={() => router.back()} className="dash-btn dash-btn-outline">
           Cancel
         </button>
         {isEdit && (
           <button
             type="button"
             onClick={() => setShowDeleteConfirm(true)}
-            style={{
-              marginLeft: 'auto',
-              background: 'transparent',
-              color: '#c0392b',
-              border: '1px solid #c0392b',
-              padding: '14px 24px',
-              fontFamily: 'Montserrat, sans-serif',
-              fontSize: '12px',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              cursor: 'pointer',
-            }}
+            className="dash-btn dash-btn-danger"
+            style={{ marginLeft: 'auto' }}
           >
             Delete Seminar
           </button>
@@ -423,7 +422,6 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
 
       <style>{`
         @media (max-width: 768px) {
-          .form-grid-2 { grid-template-columns: 1fr !important; }
           .dates-grid { grid-template-columns: 1fr 1fr !important; }
           .tickets-grid { grid-template-columns: 1fr 1fr !important; }
         }
@@ -434,40 +432,4 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       `}</style>
     </form>
   )
-}
-
-const styles = {
-  section: {
-    background: '#FDFAF6',
-    border: '1px solid #C8BDA5',
-    padding: '28px 28px',
-    marginBottom: '24px',
-  } as React.CSSProperties,
-  sectionTitle: {
-    fontFamily: '"Cormorant Garamond", serif',
-    fontSize: '20px',
-    fontWeight: 500,
-    color: '#1E1E1E',
-    marginBottom: '20px',
-  } as React.CSSProperties,
-  addBtn: {
-    fontSize: '12px',
-    letterSpacing: '0.06em',
-    textTransform: 'uppercase' as const,
-    color: '#1E5F5F',
-    background: 'transparent',
-    border: '1px solid #1E5F5F',
-    padding: '6px 14px',
-    cursor: 'pointer',
-    fontFamily: 'Montserrat, sans-serif',
-  } as React.CSSProperties,
-  removeBtn: {
-    fontSize: '11px',
-    color: '#c0392b',
-    background: 'transparent',
-    border: 'none',
-    cursor: 'pointer',
-    padding: '4px 8px',
-    fontFamily: 'Montserrat, sans-serif',
-  } as React.CSSProperties,
 }

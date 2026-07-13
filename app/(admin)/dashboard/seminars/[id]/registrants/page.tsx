@@ -35,16 +35,19 @@ export default async function RegistrantsPage({ params }: Props) {
     .filter((r) => r.paymentStatus === 'paid')
     .reduce((sum, r) => sum + r.totalAmount, 0)
 
+  // Palette aligned with .dash-badge-success/warning/neutral, passed through to
+  // PaymentStatusSelect (which renders its own inline-styled <select>, so we keep
+  // supplying colors via its existing `colors` prop rather than a dash-badge class).
   const statusColors: Record<string, { bg: string; color: string }> = {
-    paid: { bg: '#D8EBD9', color: '#2e7d32' },
-    unpaid: { bg: '#fff3cd', color: '#856404' },
-    refunded: { bg: '#e9ecef', color: '#495057' },
+    paid: { bg: '#D8EBD9', color: '#1E5F5F' },
+    unpaid: { bg: '#FBEBC8', color: '#8a6d1d' },
+    refunded: { bg: '#ECE7DC', color: '#53616B' },
   }
 
   return (
-    <div style={{ padding: '40px 32px' }}>
+    <div>
       {/* Breadcrumb */}
-      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '24px', letterSpacing: '0.04em' }}>
+      <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '20px', letterSpacing: '0.04em' }}>
         <Link href="/dashboard/seminars" style={{ color: '#1E5F5F', textDecoration: 'none' }}>
           Seminars
         </Link>
@@ -57,106 +60,41 @@ export default async function RegistrantsPage({ params }: Props) {
       </nav>
 
       {/* Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          marginBottom: '32px',
-          flexWrap: 'wrap',
-          gap: '16px',
-        }}
-      >
-        <div>
-          <h1
-            style={{
-              fontFamily: '"Cormorant Garamond", serif',
-              fontSize: '32px',
-              fontWeight: 400,
-              color: '#1E1E1E',
-              marginBottom: '4px',
-            }}
-          >
-            {seminar.title}
-          </h1>
-          <p style={{ fontSize: '13px', color: '#53616B' }}>
-            {dateDisplay && `${dateDisplay} · `}{seminar.location} · {seminar.instructor?.name ?? 'Unassigned'}
-          </p>
-        </div>
-
-        {/* Stats */}
-        <div style={{ display: 'flex', gap: '20px' }}>
-          <div
-            style={{
-              background: '#FDFAF6',
-              border: '1px solid #C8BDA5',
-              padding: '16px 24px',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                fontFamily: '"Cormorant Garamond", serif',
-                fontSize: '28px',
-                color: '#1E5F5F',
-                lineHeight: 1,
-                marginBottom: '4px',
-              }}
-            >
-              {registrations.length}
-            </div>
-            <div style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#53616B' }}>
-              Registrations
-            </div>
+      <div className="dash-page-head">
+        <div className="dash-page-head-row">
+          <div>
+            <h1>{seminar.title}</h1>
+            <p>
+              {dateDisplay && `${dateDisplay} · `}{seminar.location} · {seminar.instructor?.name ?? 'Unassigned'}
+            </p>
           </div>
-          <div
-            style={{
-              background: '#FDFAF6',
-              border: '1px solid #C8BDA5',
-              padding: '16px 24px',
-              textAlign: 'center',
-            }}
-          >
-            <div
-              style={{
-                fontFamily: '"Cormorant Garamond", serif',
-                fontSize: '28px',
-                color: '#1E5F5F',
-                lineHeight: 1,
-                marginBottom: '4px',
-              }}
-            >
-              {formatCurrency(totalRevenue)}
+
+          {/* Stats */}
+          <div style={{ display: 'flex', gap: '16px' }}>
+            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center' }}>
+              <div className="dash-stat-value" style={{ fontSize: '28px' }}>{registrations.length}</div>
+              <div className="dash-stat-label" style={{ marginBottom: 0 }}>Registrations</div>
             </div>
-            <div style={{ fontSize: '11px', letterSpacing: '0.06em', textTransform: 'uppercase', color: '#53616B' }}>
-              Paid Revenue
+            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center' }}>
+              <div className="dash-stat-value" style={{ fontSize: '28px' }}>{formatCurrency(totalRevenue)}</div>
+              <div className="dash-stat-label" style={{ marginBottom: 0 }}>Paid Revenue</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Table */}
-      <div
-        style={{
-          background: '#FDFAF6',
-          border: '1px solid #C8BDA5',
-          overflow: 'hidden',
-        }}
-      >
+      <div className="dash-card">
         {registrations.length === 0 ? (
-          <div style={{ padding: '60px 32px', textAlign: 'center', color: '#53616B' }}>
-            <p style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px', marginBottom: '8px' }}>
-              No registrations yet.
-            </p>
-            <p style={{ fontSize: '13px' }}>
-              Registrations will appear here once participants sign up.
-            </p>
+          <div className="dash-empty">
+            <p className="title">No registrations yet.</p>
+            <p>Registrations will appear here once participants sign up.</p>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '900px' }}>
+          <div className="dash-table-wrap">
+            <table className="dash-table" style={{ minWidth: '900px' }}>
               <thead>
-                <tr style={{ background: '#f8f7f5', borderBottom: '2px solid #C8BDA5' }}>
+                <tr>
                   {[
                     'Name',
                     'Email',
@@ -168,26 +106,12 @@ export default async function RegistrantsPage({ params }: Props) {
                     'Payment Status',
                     'Registered',
                   ].map((h) => (
-                    <th
-                      key={h}
-                      style={{
-                        padding: '12px 16px',
-                        textAlign: 'left',
-                        fontSize: '11px',
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#53616B',
-                        fontWeight: 500,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {h}
-                    </th>
+                    <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {registrations.map((reg, i) => {
+                {registrations.map((reg) => {
                   const registeredDate = new Date(reg.createdAt).toLocaleDateString('en-US', {
                     month: 'short',
                     day: 'numeric',
@@ -196,38 +120,28 @@ export default async function RegistrantsPage({ params }: Props) {
                   const colors = statusColors[reg.paymentStatus] ?? statusColors.unpaid
 
                   return (
-                    <tr
-                      key={reg.id}
-                      style={{
-                        borderBottom: i < registrations.length - 1 ? '1px solid #e8e4dd' : 'none',
-                      }}
-                    >
+                    <tr key={reg.id}>
                       {/* Name */}
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 500, fontSize: '14px', color: '#1E1E1E' }}>
+                      <td>
+                        <div className="primary-cell" style={{ fontSize: '14px' }}>
                           {reg.firstName} {reg.lastName}
                         </div>
                       </td>
                       {/* Email */}
-                      <td style={{ padding: '14px 16px', fontSize: '13px', color: '#53616B' }}>
-                        <a
-                          href={`mailto:${reg.email}`}
-                          style={{ color: '#1E5F5F', textDecoration: 'none' }}
-                        >
+                      <td>
+                        <a href={`mailto:${reg.email}`} className="cell-link">
                           {reg.email}
                         </a>
                       </td>
                       {/* Phone */}
-                      <td style={{ padding: '14px 16px', fontSize: '13px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {reg.phone ?? '—'}
-                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '—'}</td>
                       {/* License */}
-                      <td style={{ padding: '14px 16px', fontSize: '12px', color: '#53616B' }}>
+                      <td>
                         {reg.licenseType ? (
                           <div>
                             <div>{reg.licenseType}</div>
                             {reg.stateLicense && (
-                              <div style={{ color: '#aaa', fontSize: '11px' }}>{reg.stateLicense}</div>
+                              <div style={{ color: '#8a9299', fontSize: '11px' }}>{reg.stateLicense}</div>
                             )}
                           </div>
                         ) : (
@@ -235,19 +149,15 @@ export default async function RegistrantsPage({ params }: Props) {
                         )}
                       </td>
                       {/* Ticket */}
-                      <td style={{ padding: '14px 16px', fontSize: '13px', color: '#1E1E1E', maxWidth: '180px' }}>
-                        {reg.ticketOption.name}
-                      </td>
+                      <td style={{ maxWidth: '180px' }}>{reg.ticketOption.name}</td>
                       {/* Qty */}
-                      <td style={{ padding: '14px 16px', fontSize: '13px', color: '#53616B', textAlign: 'center' }}>
-                        {reg.quantity}
-                      </td>
+                      <td style={{ textAlign: 'center' }}>{reg.quantity}</td>
                       {/* Amount */}
-                      <td style={{ padding: '14px 16px', fontSize: '13px', fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {formatCurrency(reg.totalAmount)}
                       </td>
                       {/* Payment Status — interactive client component */}
-                      <td style={{ padding: '14px 16px' }}>
+                      <td>
                         <PaymentStatusSelect
                           registrationId={reg.id}
                           current={reg.paymentStatus}
@@ -255,9 +165,7 @@ export default async function RegistrantsPage({ params }: Props) {
                         />
                       </td>
                       {/* Date */}
-                      <td style={{ padding: '14px 16px', fontSize: '12px', color: '#53616B', whiteSpace: 'nowrap' }}>
-                        {registeredDate}
-                      </td>
+                      <td style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>
                     </tr>
                   )
                 })}

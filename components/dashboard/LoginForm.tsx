@@ -77,8 +77,8 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="btn-teal"
-        style={{ width: '100%' }}
+        className="dash-btn dash-btn-primary"
+        style={{ width: '100%', justifyContent: 'center', padding: '13px 18px', fontSize: '12px' }}
       >
         {loading ? 'Signing in…' : 'Sign In'}
       </button>

@@ -45,10 +45,11 @@ export default function ImageUpload({ value, onChange, folder, label = 'Image' }
             style={{
               width: '96px',
               height: '96px',
-              border: '1px solid #C8BDA5',
+              border: '1px solid rgba(30, 95, 95, 0.14)',
+              borderRadius: '16px',
               overflow: 'hidden',
               flexShrink: 0,
-              background: '#f0efed',
+              background: '#F5EDE0',
             }}
           >
             <img src={value} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -58,15 +59,17 @@ export default function ImageUpload({ value, onChange, folder, label = 'Image' }
             style={{
               width: '96px',
               height: '96px',
-              border: '1px dashed #C8BDA5',
+              border: '1px dashed rgba(30, 95, 95, 0.28)',
+              borderRadius: '16px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              color: '#aaa',
+              color: '#8a9299',
               fontSize: '11px',
               textAlign: 'center',
               padding: '8px',
+              background: 'rgba(122, 158, 126, 0.06)',
             }}
           >
             No image
@@ -85,16 +88,8 @@ export default function ImageUpload({ value, onChange, folder, label = 'Image' }
             <button
               type="button"
               onClick={() => onChange('')}
-              style={{
-                fontSize: '11px',
-                color: '#c0392b',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 0,
-                width: 'fit-content',
-                fontFamily: 'Montserrat, sans-serif',
-              }}
+              className="dash-btn dash-btn-danger dash-btn-sm"
+              style={{ width: 'fit-content' }}
             >
               Remove image
             </button>

@@ -5,7 +5,7 @@ import { useState } from 'react'
 interface Props {
   registrationId: string
   current: string
-  colors: { bg: string; color: string }
+  colors?: { bg: string; color: string }
 }
 
 const STATUS_OPTIONS = [
@@ -14,10 +14,10 @@ const STATUS_OPTIONS = [
   { value: 'refunded', label: 'Refunded' },
 ]
 
-const STATUS_COLORS: Record<string, { bg: string; color: string }> = {
-  paid: { bg: '#D8EBD9', color: '#2e7d32' },
-  unpaid: { bg: '#fff3cd', color: '#856404' },
-  refunded: { bg: '#e9ecef', color: '#495057' },
+const STATUS_BADGE_CLASS: Record<string, string> = {
+  paid: 'dash-badge-success',
+  unpaid: 'dash-badge-warning',
+  refunded: 'dash-badge-neutral',
 }
 
 export default function PaymentStatusSelect({ registrationId, current }: Props) {
@@ -25,7 +25,7 @@ export default function PaymentStatusSelect({ registrationId, current }: Props) 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
 
-  const colors = STATUS_COLORS[status] ?? STATUS_COLORS.unpaid
+  const badgeClass = STATUS_BADGE_CLASS[status] ?? STATUS_BADGE_CLASS.unpaid
 
   const handleChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newStatus = e.target.value
@@ -55,21 +55,13 @@ export default function PaymentStatusSelect({ registrationId, current }: Props) 
         value={status}
         onChange={handleChange}
         disabled={saving}
+        className={`dash-badge ${badgeClass}`}
         style={{
           appearance: 'none',
           WebkitAppearance: 'none',
-          background: colors.bg,
-          color: colors.color,
           border: 'none',
-          padding: '4px 28px 4px 10px',
-          fontSize: '11px',
-          letterSpacing: '0.06em',
-          textTransform: 'uppercase',
-          fontWeight: 600,
-          borderRadius: '2px',
+          paddingRight: '26px',
           cursor: saving ? 'wait' : 'pointer',
-          fontFamily: 'Montserrat, sans-serif',
-          minWidth: '90px',
           opacity: saving ? 0.7 : 1,
         }}
       >
@@ -83,11 +75,10 @@ export default function PaymentStatusSelect({ registrationId, current }: Props) 
       <span
         style={{
           position: 'absolute',
-          right: '8px',
+          right: '10px',
           top: '50%',
           transform: 'translateY(-50%)',
           pointerEvents: 'none',
-          color: colors.color,
           fontSize: '8px',
         }}
       >

@@ -13,30 +13,19 @@ export default async function SettingsPage() {
   })
 
   return (
-    <div style={{ padding: '40px 32px', maxWidth: '760px' }}>
-      <h1
-        style={{
-          fontFamily: '"Cormorant Garamond", serif',
-          fontSize: '32px',
-          fontWeight: 400,
-          color: '#1E1E1E',
-          marginBottom: '32px',
-        }}
-      >
-        Settings
-      </h1>
+    <div style={{ maxWidth: '760px' }}>
+      <div className="dash-page-head">
+        <h1>Settings</h1>
+        <p>Manage site-wide configuration and account security</p>
+      </div>
 
-      <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', padding: '28px 28px', marginBottom: '24px' }}>
-        <h3 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px', fontWeight: 500, color: '#1E1E1E', marginBottom: '20px' }}>
-          Site Video
-        </h3>
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <h3 className="dash-form-section-title">Site Video</h3>
         <SiteSettingsForm initialHeroVideoUrl={settings.heroVideoUrl ?? ''} />
       </div>
 
-      <div style={{ background: '#FDFAF6', border: '1px solid #C8BDA5', padding: '28px 28px' }}>
-        <h3 style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: '20px', fontWeight: 500, color: '#1E1E1E', marginBottom: '20px' }}>
-          Change Password
-        </h3>
+      <div className="dash-card dash-card-pad">
+        <h3 className="dash-form-section-title">Change Password</h3>
         <ChangePasswordForm />
       </div>
     </div>
