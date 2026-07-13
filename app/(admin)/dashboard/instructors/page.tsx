@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
 
-export const metadata: Metadata = { title: 'Instructors — Admin' }
+export const metadata: Metadata = { title: 'Instructors | Admin' }
 
 export default async function InstructorsPage() {
   const instructors = await prisma.instructor.findMany({
@@ -70,8 +70,8 @@ export default async function InstructorsPage() {
                     <td data-label="Name">
                       <div className="primary-cell">{inst.name}</div>
                     </td>
-                    <td data-label="Credentials">{inst.credentials ?? '—'}</td>
-                    <td data-label="Email">{inst.email ?? '—'}</td>
+                    <td data-label="Credentials">{inst.credentials ?? '-'}</td>
+                    <td data-label="Email">{inst.email ?? '-'}</td>
                     <td data-label="Seminars" style={{ textAlign: 'center' }}>{inst._count.seminars}</td>
                     <td data-label="Actions">
                       <Link href={`/dashboard/instructors/${inst.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">

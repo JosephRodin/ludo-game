@@ -75,7 +75,7 @@ async function main() {
       name: 'Judy Hammer, LMP',
       title: 'Licensed Massage Practitioner',
       quote:
-        "Unique, 10 out of 10 — rare to see such an integrative philosophy. I'll be checking into Joe's other classes.",
+        "Unique, 10 out of 10. Rare to see such an integrative philosophy. I'll be checking into Joe's other classes.",
       sortOrder: 2,
     },
     {
@@ -142,13 +142,13 @@ async function main() {
         { label: 'Weekend 2', start: 'April 25, 2026', end: 'April 26, 2026' },
       ]),
       aboutCourse:
-        'Trager Level 3 is the third step in the Trager® Certification pathway, designed for students working in the fields of massage therapy, physical therapy, somatic movement, and related healthcare disciplines. This course is structured across two consecutive weekends to allow for immersive practice and integration between sessions.\n\nTrager® work has become recognized as a highly effective neuromuscular approach to bodywork and somatic movement therapy — grounding practitioners in the principles of softness, weight, and effortless movement that form the heart of the method.',
+        'Trager Level 3 is the third step in the Trager® Certification pathway, designed for students working in the fields of massage therapy, physical therapy, somatic movement, and related healthcare disciplines. This course is structured across two consecutive weekends to allow for immersive practice and integration between sessions.\n\nTrager® work has become recognized as a highly effective neuromuscular approach to bodywork and somatic movement therapy, grounding practitioners in the principles of softness, weight, and effortless movement that form the heart of the method.',
       schedule:
         'Weekend 1: Friday April 17 – Sunday April 19, 2026 · 9:00 AM – 6:00 PM daily\nWeekend 2: Saturday April 25 – Sunday April 26, 2026 · 9:00 AM – 6:00 PM daily\nLocation details confirmed upon enrollment\nPrerequisite: Successful completion of Trager® Level 2',
       whatToBring:
-        'Massage table (if available) — tables also provided on-site\nComfortable, loose-fitting clothing that allows for movement\nNotebook and pen for reflective exercises\nWater bottle and light snacks for breaks',
+        'Massage table (if available); tables also provided on-site\nComfortable, loose-fitting clothing that allows for movement\nNotebook and pen for reflective exercises\nWater bottle and light snacks for breaks',
       whatToWear:
-        'Comfortable clothing you can both work in and receive bodywork in\nLoose layers recommended — the room temperature may vary\nNo jewelry that may interfere with hands-on practice',
+        'Comfortable clothing you can both work in and receive bodywork in\nLoose layers recommended; the room temperature may vary\nNo jewelry that may interfere with hands-on practice',
       cancellationPolicy:
         'Cancellations made 30+ days before the event receive a full refund less a $25 processing fee. Cancellations within 14–29 days receive a 50% refund. No refunds within 14 days, but transfers to a future course date are available upon request.',
       ceInfo:
@@ -164,7 +164,7 @@ async function main() {
       {
         seminarId: seminar1.id,
         name: 'Full Certification Package',
-        description: 'Both weekends — complete Trager Level 3 course',
+        description: 'Both weekends: complete Trager Level 3 course',
         price: 995,
         sortOrder: 0,
       },
@@ -186,7 +186,7 @@ async function main() {
       {
         seminarId: seminar1.id,
         name: 'Deposit to Reserve Seat',
-        description: 'Hold your spot — balance due 7 days before',
+        description: 'Hold your spot; balance due 7 days before',
         price: 150,
         sortOrder: 3,
       },
@@ -199,7 +199,7 @@ async function main() {
     where: { slug: 'trager-level-1-tri-cities-2026' },
     update: {},
     create: {
-      title: 'Trager® Level 1 — Tri Cities, WA',
+      title: 'Trager® Level 1, Tri Cities, WA',
       slug: 'trager-level-1-tri-cities-2026',
       status: 'published',
       level: 'Level 1',
@@ -212,7 +212,7 @@ async function main() {
         { label: 'Weekend 2', start: 'June 26, 2026', end: 'June 28, 2026' },
       ]),
       aboutCourse:
-        'Trager Level 1 is the foundational course in the Trager® Certification pathway. Trager® work is a highly effective neuromuscular approach to bodywork and somatic movement therapy, combining guided movement and skilled touch to help the body release patterns of tension and holding.\n\nThis course runs across two weekends — one in late May and one in late June — allowing participants to integrate and practice between sessions with clients and in their own bodies.',
+        'Trager Level 1 is the foundational course in the Trager® Certification pathway. Trager® work is a highly effective neuromuscular approach to bodywork and somatic movement therapy, combining guided movement and skilled touch to help the body release patterns of tension and holding.\n\nThis course runs across two weekends (one in late May and one in late June), allowing participants to integrate and practice between sessions with clients and in their own bodies.',
       schedule:
         'Weekend 1: Thursday May 29 – Saturday May 31, 2026 · 9:00 AM – 6:00 PM daily\nWeekend 2: Friday June 26 – Sunday June 28, 2026 · 9:00 AM – 6:00 PM daily\nVenue: ABE Massage School, 621 The Parkway, Richland, WA\nNo prerequisites required for Level 1',
       whatToBring:
@@ -232,7 +232,7 @@ async function main() {
       {
         seminarId: seminar2.id,
         name: 'Full Certification Package',
-        description: 'Both weekends — complete Level 1 course',
+        description: 'Both weekends: complete Level 1 course',
         price: 1345,
         sortOrder: 0,
       },
@@ -253,13 +253,13 @@ async function main() {
       {
         seminarId: seminar2.id,
         name: 'Deposit to Reserve Seat',
-        description: 'Hold your spot — balance due 7 days before',
+        description: 'Hold your spot; balance due 7 days before',
         price: 150,
         sortOrder: 3,
       },
     ],
   })
-  console.log('✓ Seminar 2: Trager® Level 1 — Tri Cities')
+  console.log('✓ Seminar 2: Trager® Level 1, Tri Cities')
 
   // Seminar 3: Somatic Foundations
   const seminar3 = await prisma.seminar.upsert({
@@ -278,7 +278,7 @@ async function main() {
         { label: '4-Day Option', start: 'November 13, 2026', end: 'November 16, 2026' },
       ]),
       aboutCourse:
-        'A workshop (2-day and 4-day options) exploring the somatic foundations of presence, touch, and movement — softness, weight, waves, connection. This course is open to licensed practitioners and movement educators at all levels.\n\nGrounded in the principles of Trager® work and somatic movement education, this workshop invites practitioners to deepen their embodied understanding of how the body communicates, responds, and transforms.',
+        'A workshop (2-day and 4-day options) exploring the somatic foundations of presence, touch, and movement: softness, weight, waves, connection. This course is open to licensed practitioners and movement educators at all levels.\n\nGrounded in the principles of Trager® work and somatic movement education, this workshop invites practitioners to deepen their embodied understanding of how the body communicates, responds, and transforms.',
       schedule:
         '4-Day Option: November 13–16, 2026 · 9:00 AM – 5:30 PM daily\n2-Day Option: November 15–16, 2026 · 9:00 AM – 5:30 PM daily\nVenue: Phinney Neighborhood Center, 6532 Phinney Ave N, Seattle, WA',
       whatToBring:

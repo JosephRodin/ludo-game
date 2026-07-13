@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import SeminarForm from '@/components/dashboard/SeminarForm'
 
-export const metadata: Metadata = { title: 'Edit Seminar — Admin' }
+export const metadata: Metadata = { title: 'Edit Seminar | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -53,6 +53,7 @@ export default async function EditSeminarPage({ params }: Props) {
           instructorId: seminar.instructorId,
           coverImageUrl: seminar.coverImageUrl,
           videoUrl: seminar.videoUrl,
+          galleryImagesJson: seminar.galleryImagesJson,
           datesJson: seminar.datesJson,
           aboutCourse: seminar.aboutCourse ?? '',
           schedule: seminar.schedule ?? '',

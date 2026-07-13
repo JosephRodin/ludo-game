@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import TestimonialForm from '@/components/dashboard/TestimonialForm'
 
-export const metadata: Metadata = { title: 'Edit Testimonial — Admin' }
+export const metadata: Metadata = { title: 'Edit Testimonial | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>

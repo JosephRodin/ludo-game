@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import prisma from '@/lib/prisma'
 import RegistrationList from '@/components/dashboard/RegistrationList'
 
-export const metadata: Metadata = { title: 'Registrations — Admin' }
+export const metadata: Metadata = { title: 'Registrations | Admin' }
 
 export default async function RegistrationsPage() {
   const registrations = await prisma.registration.findMany({

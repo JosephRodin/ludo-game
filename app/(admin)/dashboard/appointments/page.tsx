@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import prisma from '@/lib/prisma'
 import AppointmentList from '@/components/dashboard/AppointmentList'
 
-export const metadata: Metadata = { title: 'Appointments — Admin' }
+export const metadata: Metadata = { title: 'Appointments | Admin' }
 
 export default async function AppointmentsPage() {
   const appointments = await prisma.appointmentRequest.findMany({

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import InstructorForm from '@/components/dashboard/InstructorForm'
 
-export const metadata: Metadata = { title: 'Add Instructor — Admin' }
+export const metadata: Metadata = { title: 'Add Instructor | Admin' }
 
 export default function NewInstructorPage() {
   return (

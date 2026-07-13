@@ -95,7 +95,7 @@ export default function TestimonialForm({ testimonialId, initial }: TestimonialF
 
         <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#3D4852', cursor: 'pointer', marginBottom: '4px' }}>
           <input type="checkbox" name="active" checked={form.active} onChange={handleChange} />
-          Active — show on the public homepage
+          Active: show on the public homepage
         </label>
 
         {error && (

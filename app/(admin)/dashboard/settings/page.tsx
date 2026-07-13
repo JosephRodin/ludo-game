@@ -3,7 +3,7 @@ import prisma from '@/lib/prisma'
 import ChangePasswordForm from '@/components/dashboard/ChangePasswordForm'
 import SiteSettingsForm from '@/components/dashboard/SiteSettingsForm'
 
-export const metadata: Metadata = { title: 'Settings — Admin' }
+export const metadata: Metadata = { title: 'Settings | Admin' }
 
 export default async function SettingsPage() {
   const settings = await prisma.siteSettings.upsert({

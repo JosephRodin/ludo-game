@@ -5,12 +5,12 @@ import PhotoSlot from '@/components/ui/PhotoSlot'
 export const metadata: Metadata = {
   title: 'About Joseph Rodin',
   description:
-    'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor — over three decades of integrative practice in Seattle, WA.',
+    'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor with over three decades of integrative practice in Seattle, WA.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: 'About Joseph Rodin | Joseph Rodin',
     description:
-      'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor — over three decades of integrative practice in Seattle, WA.',
+      'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor with over three decades of integrative practice in Seattle, WA.',
     url: '/about',
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'About Joseph Rodin' }],
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'About Joseph Rodin | Joseph Rodin',
     description:
-      'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor — over three decades of integrative practice in Seattle, WA.',
+      'Joseph Rodin, LMHC · LMT · Certified Trager® Practitioner & Instructor with over three decades of integrative practice in Seattle, WA.',
     images: ['/og-image.jpg'],
   },
 }
@@ -28,7 +28,7 @@ const values = [
   {
     name: 'Mindfulness',
     description:
-      'Present-moment awareness as the foundation for all healing work — in the therapy room, on the table, and in the teaching space.',
+      'Present-moment awareness as the foundation for all healing work: in the therapy room, on the table, and in the teaching space.',
   },
   {
     name: 'Excellence',
@@ -38,12 +38,12 @@ const values = [
   {
     name: 'Compassion',
     description:
-      'Meeting each individual with empathy, understanding, and non-judgment — wherever they are in their healing journey.',
+      'Meeting each individual with empathy, understanding, and non-judgment, wherever they are in their healing journey.',
   },
   {
     name: 'Connection',
     description:
-      'Building genuine therapeutic relationships built on trust — the foundation from which all real change becomes possible.',
+      'Building genuine therapeutic relationships built on trust, the foundation from which all real change becomes possible.',
   },
   {
     name: 'Integrity',
@@ -91,7 +91,7 @@ export default function AboutPage() {
         <div className="section-inner">
           <article className="about-origin-card reveal" data-tilt>
             <div className="about-origin-media">
-              <PhotoSlot label="Joseph Rodin — practitioner at work" src="/images/site/about-origin-trager-session.jpg" />
+              <PhotoSlot label="Joseph Rodin, practitioner at work" src="/images/site/about-origin-trager-session.jpg" />
             </div>
             <div className="about-origin-copy">
               <p className="eyebrow">Our Origin</p>
@@ -104,7 +104,7 @@ export default function AboutPage() {
               </p>
               <p>
                 His practice was founded on the principle that true healing happens when mind and
-                body work in harmony — drawing on decades of experience in somatic practices,
+                body work in harmony, drawing on decades of experience in somatic practices,
                 psychotherapy, and bodywork education, and integrating multiple modalities into
                 one cohesive wellness philosophy.
               </p>
@@ -134,7 +134,7 @@ export default function AboutPage() {
               <h2>Guide individuals toward deeper self-awareness and embodied presence.</h2>
               <p>
                 Through therapeutic practices that honor the body&apos;s wisdom, Joseph&apos;s
-                work creates lasting transformation through mindful, compassionate care —
+                work creates lasting transformation through mindful, compassionate care,
                 meeting each individual with empathy, understanding, and non-judgment.
               </p>
             </article>

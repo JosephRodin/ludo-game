@@ -5,21 +5,21 @@ import { parseDates, formatCurrency } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
 export const metadata: Metadata = {
-  title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+  title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
   description:
     'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
   alternates: { canonical: '/' },
   openGraph: {
-    title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+    title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
     description:
       'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
     url: '/',
     type: 'website',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin — LMHC, LMT' }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin, LMHC, LMT' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Joseph Rodin — LMHC, LMT | Living in Mindfulness',
+    title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
     description:
       'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
     images: ['/og-image.jpg'],
@@ -192,7 +192,7 @@ export default async function HomePage() {
           <div className="about-band reveal">
             <div className="portrait">
               <PhotoSlot
-                label="Joseph Rodin, LMHC LMT — practitioner at work"
+                label="Joseph Rodin, LMHC LMT, practitioner at work"
                 src="/images/site/joseph-headshot.jpeg"
               />
             </div>

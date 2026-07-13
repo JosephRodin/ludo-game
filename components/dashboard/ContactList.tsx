@@ -91,8 +91,8 @@ export default function ContactList({ submissions }: { submissions: Contact[] })
                       <td data-label="Email">
                         <a href={`mailto:${sub.email}`} className="cell-link">{sub.email}</a>
                       </td>
-                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{sub.phone ?? '—'}</td>
-                      <td data-label="Reason">{sub.reason ?? '—'}</td>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{sub.phone ?? '-'}</td>
+                      <td data-label="Reason">{sub.reason ?? '-'}</td>
                       <td data-label="Message" style={{ maxWidth: '320px' }}>
                         <div className="dash-line-clamp-3">{sub.message}</div>
                       </td>

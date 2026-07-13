@@ -3,7 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { isSeminarUpcoming } from '@/lib/utils'
 
-export const metadata: Metadata = { title: 'Dashboard — Admin' }
+export const metadata: Metadata = { title: 'Dashboard | Admin' }
 
 async function getStats() {
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)

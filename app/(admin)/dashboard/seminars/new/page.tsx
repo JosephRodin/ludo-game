@@ -3,7 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import SeminarForm from '@/components/dashboard/SeminarForm'
 
-export const metadata: Metadata = { title: 'Add Seminar — Admin' }
+export const metadata: Metadata = { title: 'Add Seminar | Admin' }
 
 export default async function NewSeminarPage() {
   const instructors = await prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } })

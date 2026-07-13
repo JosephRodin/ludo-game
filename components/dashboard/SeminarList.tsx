@@ -116,7 +116,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
               <tbody>
                 {filtered.map((seminar) => {
                   const dates = parseDates(seminar.datesJson)
-                  const dateDisplay = dates[0]?.start ?? '—'
+                  const dateDisplay = dates[0]?.start ?? '-'
                   const upcoming = isSeminarUpcoming(seminar.datesJson)
                   return (
                     <tr key={seminar.id}>
@@ -126,7 +126,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                       </td>
                       <td data-label="Dates" style={{ whiteSpace: 'nowrap' }}>{dateDisplay}</td>
                       <td data-label="Location" style={{ maxWidth: '160px' }}>{seminar.location}</td>
-                      <td data-label="Instructor" style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '—'}</td>
+                      <td data-label="Instructor" style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '-'}</td>
                       <td data-label="Status">
                         <span className={`dash-badge ${STATUS_BADGE[seminar.status] ?? 'dash-badge-neutral'}`}>
                           {STATUS_LABELS[seminar.status] ?? seminar.status}

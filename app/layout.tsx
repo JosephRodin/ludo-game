@@ -20,7 +20,7 @@ const montserrat = Montserrat({
 export const metadata: Metadata = {
   metadataBase: new URL('https://josephrodin.com'),
   title: {
-    default: 'Joseph Rodin — LMHC, LMT',
+    default: 'Joseph Rodin, LMHC, LMT',
     template: '%s | Joseph Rodin',
   },
   description:

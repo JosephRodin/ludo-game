@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import prisma from '@/lib/prisma'
 import ContactList from '@/components/dashboard/ContactList'
 
-export const metadata: Metadata = { title: 'Contacts — Admin' }
+export const metadata: Metadata = { title: 'Contacts | Admin' }
 
 export default async function ContactsPage() {
   const submissions = await prisma.contactSubmission.findMany({

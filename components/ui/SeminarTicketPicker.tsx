@@ -26,7 +26,7 @@ export default function SeminarTicketPicker({
 
   return (
     <div className="register-card reveal">
-      <p className="register-eyebrow">Register — From</p>
+      <p className="register-eyebrow">Register · From</p>
       <p className="register-price">{formatCurrency(selected?.price ?? fallbackPrice)}</p>
 
       {ticketOptions.length > 0 ? (

@@ -28,7 +28,7 @@ const conditions = [
   {
     name: 'Chronic Pain',
     description:
-      "Persistent muscular and structural pain patterns that haven't responded to conventional treatment — addressed through neuromuscular re-education and skilled touch.",
+      "Persistent muscular and structural pain patterns that haven't responded to conventional treatment, addressed through neuromuscular re-education and skilled touch.",
     image: '/images/site/condition-chronic-pain.png',
   },
   {
@@ -40,13 +40,13 @@ const conditions = [
   {
     name: 'TMJ Disorder',
     description:
-      'Jaw pain, clicking, and restricted movement associated with temporomandibular joint dysfunction — treated through intraoral and extraoral manual techniques.',
+      'Jaw pain, clicking, and restricted movement associated with temporomandibular joint dysfunction, treated through intraoral and extraoral manual techniques.',
     image: '/images/site/condition-tmj-disorder.png',
   },
   {
     name: 'Structural Imbalance',
     description:
-      'Postural and movement patterns that create uneven load through the body — addressed through a combination of soft-tissue work and movement re-education.',
+      'Postural and movement patterns that create uneven load through the body, addressed through a combination of soft-tissue work and movement re-education.',
     image: '/images/site/condition-structural-imbalance.png',
   },
 ]
@@ -57,7 +57,7 @@ export default function ManualTherapyPage() {
       {/* Hero */}
       <section className="hero-ocean psychotherapy-ocean-hero manual-ocean-hero" aria-label="Manual therapy introduction">
         <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
-          <PhotoSlot label="Manual therapy hero — hands-on treatment setting" src="/images/site/manual-therapy-hero.jpg" />
+          <PhotoSlot label="Manual therapy hero, hands-on treatment setting" src="/images/site/manual-therapy-hero.jpg" />
         </div>
         <div className="hero-ocean-content seminar-ocean-content reveal">
           <div className="ocean-kicker">&quot;Restore. Align. Heal.&quot;</div>
@@ -67,7 +67,7 @@ export default function ManualTherapyPage() {
           </h1>
           <div className="ocean-credentials">Structural Manual Therapy · Seattle, WA</div>
           <p className="seminar-ocean-lead">
-            Hands-on therapeutic work addressing the body as a whole system — for lasting
+            Hands-on therapeutic work addressing the body as a whole system, for lasting
             relief and vitality.
           </p>
           <nav className="ocean-service-nav seminar-anchor-nav" aria-label="Manual therapy page sections">

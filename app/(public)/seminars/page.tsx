@@ -87,7 +87,7 @@ export default async function SeminarsPage({
             <PhotoSlot label="Seminar/workshop hero background video" src={siteSettings.heroVideoUrl} isVideo />
           ) : (
             <PhotoSlot
-              label="Seminar/workshop hero — group training in progress"
+              label="Seminar/workshop hero, group training in progress"
               src="/images/site/trager-bodywork.jpg"
             />
           )}
@@ -143,7 +143,7 @@ export default async function SeminarsPage({
             <p style={{ fontSize: '15px' }}>No seminars found in this category.</p>
           ) : upcomingSeminars.length === 0 ? (
             <p style={{ fontSize: '15px' }}>
-              No upcoming seminars in this category right now — check back soon.
+              No upcoming seminars in this category right now. Check back soon.
             </p>
           ) : (
             <>

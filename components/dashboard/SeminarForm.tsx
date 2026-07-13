@@ -33,6 +33,7 @@ interface SeminarFormProps {
     instructorId?: string | null
     coverImageUrl?: string | null
     videoUrl?: string | null
+    galleryImagesJson?: string | null
     datesJson?: string
     aboutCourse?: string
     schedule?: string
@@ -74,6 +75,21 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
   })
 
   const videoDetected = form.videoUrl ? parseVideoEmbed(form.videoUrl) : null
+
+  const parsedGallery: string[] = (() => {
+    try {
+      const arr = JSON.parse(initial?.galleryImagesJson ?? '[]')
+      return Array.isArray(arr) ? arr : []
+    } catch {
+      return []
+    }
+  })()
+
+  const [galleryImages, setGalleryImages] = useState<string[]>([
+    parsedGallery[0] ?? '',
+    parsedGallery[1] ?? '',
+    parsedGallery[2] ?? '',
+  ])
 
   const [dates, setDates] = useState<DateEntry[]>(
     parsedDates.length > 0
@@ -127,6 +143,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
 
     const payload = {
       ...form,
+      galleryImagesJson: JSON.stringify(galleryImages.filter(Boolean)),
       datesJson: JSON.stringify(dates),
       ticketOptions: tickets.map((t) => ({
         name: t.name,
@@ -184,9 +201,9 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
           <div className="form-field">
             <label>Status <span style={{ color: '#1E5F5F' }}>*</span></label>
             <select name="status" value={form.status} onChange={handleChange}>
-              <option value="draft">Draft — admin only</option>
-              <option value="approved">Approved — internal, not public</option>
-              <option value="published">Published — visible on public site</option>
+              <option value="draft">Draft: admin only</option>
+              <option value="approved">Approved: internal, not public</option>
+              <option value="published">Published: visible on public site</option>
             </select>
           </div>
           <div className="form-field" style={{ gridColumn: '1 / -1' }}>
@@ -205,7 +222,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
             <div style={{ fontSize: '12px', color: '#53616B', marginTop: '5px' }}>
               Public URL preview:{' '}
               <span style={{ color: '#1E5F5F', fontFamily: 'monospace' }}>
-                /seminars/{isEdit ? (initial?.slug ?? '—') : (slugify(form.title) || '—')}
+                /seminars/{isEdit ? (initial?.slug ?? '-') : (slugify(form.title) || '-')}
               </span>
             </div>
           </div>
@@ -238,7 +255,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
             </select>
             {instructors.length === 0 && (
               <div style={{ fontSize: '12px', color: '#c0392b', marginTop: '5px' }}>
-                No instructors exist yet — add one under Instructors first.
+                No instructors exist yet. Add one under Instructors first.
               </div>
             )}
           </div>
@@ -275,6 +292,25 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
               </span>
             )}
           </div>
+        </div>
+      </div>
+
+      {/* Gallery Images */}
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <h3 className="dash-form-section-title">Gallery Images</h3>
+        <div style={{ fontSize: '12px', color: '#53616B', marginTop: '-8px', marginBottom: '16px' }}>
+          Shown as a three-image row on the seminar page, above &ldquo;About This Course&rdquo;. Leave slots empty to skip.
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }} className="gallery-grid">
+          {[0, 1, 2].map((i) => (
+            <ImageUpload
+              key={i}
+              value={galleryImages[i]}
+              onChange={(url) => setGalleryImages((prev) => prev.map((v, idx) => (idx === i ? url : v)))}
+              folder="seminars"
+              label={`Gallery Image ${i + 1}`}
+            />
+          ))}
         </div>
       </div>
 
@@ -424,10 +460,12 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
         @media (max-width: 768px) {
           .dates-grid { grid-template-columns: 1fr 1fr !important; }
           .tickets-grid { grid-template-columns: 1fr 1fr !important; }
+          .gallery-grid { grid-template-columns: 1fr 1fr !important; }
         }
         @media (max-width: 480px) {
           .dates-grid { grid-template-columns: 1fr !important; }
           .tickets-grid { grid-template-columns: 1fr !important; }
+          .gallery-grid { grid-template-columns: 1fr !important; }
         }
       `}</style>
     </form>

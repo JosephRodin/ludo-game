@@ -3,7 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import TestimonialActiveToggle from '@/components/dashboard/TestimonialActiveToggle'
 
-export const metadata: Metadata = { title: 'Testimonials — Admin' }
+export const metadata: Metadata = { title: 'Testimonials | Admin' }
 
 export default async function TestimonialsPage() {
   const testimonials = await prisma.testimonial.findMany({ orderBy: { sortOrder: 'asc' } })
@@ -48,7 +48,7 @@ export default async function TestimonialsPage() {
                     <td data-label="Name" style={{ whiteSpace: 'nowrap' }}>
                       <div className="primary-cell">{t.name}</div>
                     </td>
-                    <td data-label="Title">{t.title ?? '—'}</td>
+                    <td data-label="Title">{t.title ?? '-'}</td>
                     <td data-label="Status">
                       <TestimonialActiveToggle testimonialId={t.id} current={t.active} />
                     </td>

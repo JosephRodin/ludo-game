@@ -149,7 +149,7 @@ export default function AppointmentForm({ defaultService = 'Psychotherapy' }: Ap
           id="appt-time"
           name="preferredTime"
           type="text"
-          placeholder="e.g. Weekday mornings, Tuesday afternoons"
+          placeholder="e.g. Weekday mornings"
           value={form.preferredTime}
           onChange={handleChange}
         />

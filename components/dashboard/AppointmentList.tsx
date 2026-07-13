@@ -101,9 +101,9 @@ export default function AppointmentList({ appointments }: { appointments: Appoin
                       </td>
                       <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{appt.phone}</td>
                       <td data-label="Service" style={{ color: '#1E1E1E' }}>{appt.serviceRequested}</td>
-                      <td data-label="Preferred" style={{ whiteSpace: 'nowrap' }}>{preferred || '—'}</td>
+                      <td data-label="Preferred" style={{ whiteSpace: 'nowrap' }}>{preferred || '-'}</td>
                       <td data-label="Notes" style={{ maxWidth: '200px' }}>
-                        {appt.notes ? <div className="dash-line-clamp-2">{appt.notes}</div> : '—'}
+                        {appt.notes ? <div className="dash-line-clamp-2">{appt.notes}</div> : '-'}
                       </td>
                       <td data-label="Status">
                         <AppointmentStatusSelect appointmentId={appt.id} current={appt.status} />

@@ -207,9 +207,9 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   <label htmlFor="reg-licenseType">License / Credential Type</label>
                   <select id="reg-licenseType" name="licenseType" value={info.licenseType} onChange={handleInfoChange}>
                     <option value="">Select…</option>
-                    <option value="LMP">LMP — Licensed Massage Practitioner</option>
-                    <option value="PT">PT — Physical Therapist</option>
-                    <option value="LMHC">LMHC — Licensed Mental Health Counselor</option>
+                    <option value="LMP">LMP: Licensed Massage Practitioner</option>
+                    <option value="PT">PT: Physical Therapist</option>
+                    <option value="LMHC">LMHC: Licensed Mental Health Counselor</option>
                     <option value="Other Licensed">Other Licensed Healthcare Provider</option>
                     <option value="Student">Student / Not Yet Licensed</option>
                   </select>
@@ -392,7 +392,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               <div className="reg-notice" style={{ marginTop: '20px', marginBottom: 0 }}>
                 <strong style={{ color: '#3D4852' }}>Cancellation Policy:</strong> Full
                 refund 30+ days before. 50% refund 14–29 days before. No refund within 14
-                days — transfers available.
+                days; transfers available.
               </div>
 
               <button

@@ -49,7 +49,7 @@ export default function SiteSettingsForm({ initialHeroVideoUrl }: { initialHeroV
       </div>
       <p style={{ fontSize: '12px', color: '#53616B', marginBottom: '4px' }}>
         Used as the autoplaying background video on the homepage and Seminars page heroes. A direct
-        MP4 link gives the smoothest looping background — YouTube/Vimeo links work but are less reliable
+        MP4 link gives the smoothest looping background; YouTube/Vimeo links work but are less reliable
         for a seamless loop.
       </p>
       {detected && (

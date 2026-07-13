@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import TestimonialForm from '@/components/dashboard/TestimonialForm'
 
-export const metadata: Metadata = { title: 'Add Testimonial — Admin' }
+export const metadata: Metadata = { title: 'Add Testimonial | Admin' }
 
 export default function NewTestimonialPage() {
   return (

@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency } from '@/lib/utils'
 import PaymentStatusSelect from '@/components/dashboard/PaymentStatusSelect'
 
-export const metadata: Metadata = { title: 'Registrants — Admin' }
+export const metadata: Metadata = { title: 'Registrants | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -134,7 +134,7 @@ export default async function RegistrantsPage({ params }: Props) {
                         </a>
                       </td>
                       {/* Phone */}
-                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '—'}</td>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '-'}</td>
                       {/* License */}
                       <td data-label="License">
                         {reg.licenseType ? (
@@ -145,7 +145,7 @@ export default async function RegistrantsPage({ params }: Props) {
                             )}
                           </div>
                         ) : (
-                          '—'
+                          '-'
                         )}
                       </td>
                       {/* Ticket */}

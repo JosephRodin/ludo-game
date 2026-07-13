@@ -36,7 +36,7 @@ export default function ContactPage() {
             <em style={{ '--i': 1 } as React.CSSProperties}>Joseph</em>
           </h1>
           <p className="seminar-ocean-lead">
-            For enquiries about psychotherapy, manual therapy, or upcoming seminars — Joseph
+            For enquiries about psychotherapy, manual therapy, or upcoming seminars, Joseph
             responds within two business days.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function ContactPage() {
               <h2>We&apos;d love to hear from you.</h2>
               <p style={{ marginTop: '16px', maxWidth: '620px' }}>
                 Whether you&apos;re exploring psychotherapy, looking to book a manual therapy
-                session, or have a question about an upcoming seminar — reach out using the
+                session, or have a question about an upcoming seminar, reach out using the
                 form or the contact details below.
               </p>
 

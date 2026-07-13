@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma'
 import { parseDates } from '@/lib/utils'
 import InstructorForm from '@/components/dashboard/InstructorForm'
 
-export const metadata: Metadata = { title: 'Edit Instructor — Admin' }
+export const metadata: Metadata = { title: 'Edit Instructor | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -65,7 +65,7 @@ export default async function EditInstructorPage({ params }: Props) {
                           {s.title}
                         </Link>
                       </td>
-                      <td data-label="Date" style={{ whiteSpace: 'nowrap' }}>{dates[0]?.start ?? '—'}</td>
+                      <td data-label="Date" style={{ whiteSpace: 'nowrap' }}>{dates[0]?.start ?? '-'}</td>
                       <td data-label="Registrations">
                         {s._count.registrations} registration{s._count.registrations === 1 ? '' : 's'}
                       </td>

@@ -54,7 +54,7 @@ export default function PsychotherapyPage() {
       <section className="hero-ocean psychotherapy-ocean-hero psychotherapy-photo-hero" aria-label="Psychotherapy introduction">
         <div className="psychotherapy-hero-media" style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
           <PhotoSlot
-            label="Psychotherapy hero — calming office or session setting"
+            label="Psychotherapy hero, calming office or session setting"
             src="/images/site/psychotherapy-hero.jpg"
           />
         </div>
@@ -66,7 +66,7 @@ export default function PsychotherapyPage() {
           </h1>
           <div className="ocean-credentials">Mindfulness-Based Psychotherapy · Seattle, WA &amp; Telehealth</div>
           <p className="seminar-ocean-lead">
-            Mindfulness-based psychotherapy integrating body awareness with mental wellness —
+            Mindfulness-based psychotherapy integrating body awareness with mental wellness,
             in-person in Seattle and via telehealth.
           </p>
           <nav className="ocean-service-nav seminar-anchor-nav" aria-label="Psychotherapy page sections">
@@ -106,8 +106,8 @@ export default function PsychotherapyPage() {
               <p>
                 Joseph&apos;s psychotherapy practice is grounded in somatic awareness,
                 trauma-informed care, and relational depth. Drawing on decades of integrative
-                experience — combining his training as a licensed mental health counselor with
-                his embodied understanding of the body through manual therapy — sessions create
+                experience (combining his training as a licensed mental health counselor with
+                his embodied understanding of the body through manual therapy), sessions create
                 space for lasting, meaningful change.
               </p>
               <p>

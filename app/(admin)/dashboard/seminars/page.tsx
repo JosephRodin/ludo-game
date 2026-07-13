@@ -3,7 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import SeminarList from '@/components/dashboard/SeminarList'
 
-export const metadata: Metadata = { title: 'Seminars — Admin' }
+export const metadata: Metadata = { title: 'Seminars | Admin' }
 
 async function getSeminars() {
   return prisma.seminar.findMany({

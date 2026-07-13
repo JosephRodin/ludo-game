@@ -51,6 +51,18 @@ export default async function SeminarDetailPage({ params }: Props) {
   const dates = parseDates(seminar.datesJson)
   const videoEmbed = seminar.videoUrl ? parseVideoEmbed(seminar.videoUrl) : null
 
+  let galleryImages: string[] = []
+  try {
+    const parsed = JSON.parse(seminar.galleryImagesJson || '[]')
+    if (Array.isArray(parsed)) galleryImages = parsed.filter(Boolean)
+  } catch {
+    galleryImages = []
+  }
+  if (galleryImages.length === 0 && seminar.coverImageUrl) {
+    galleryImages = [seminar.coverImageUrl]
+  }
+  const galleryCountClass = galleryImages.length === 1 ? ' count-1' : galleryImages.length === 2 ? ' count-2' : ''
+
   return (
     <>
       {/* Detail hero */}
@@ -66,42 +78,33 @@ export default async function SeminarDetailPage({ params }: Props) {
               </p>
             )}
             <h1>{seminar.title}</h1>
-            <div className="detail-meta">
-              {dates.length > 0 && (
-                <div>
-                  <span>Dates</span>
-                  <strong>{dates.map((d) => `${d.label}: ${d.start}–${d.end}`).join(' · ')}</strong>
-                </div>
-              )}
+          </div>
+          <div className="detail-meta reveal">
+            {dates.length > 0 && (
               <div>
-                <span>Location</span>
-                <strong>{seminar.location}</strong>
+                <span>Dates</span>
+                <strong>{dates.map((d) => `${d.label}: ${d.start}–${d.end}`).join(' · ')}</strong>
               </div>
-              <div>
-                <span>Lead Instructor</span>
-                <strong>{seminar.instructor?.name ?? 'TBD'}</strong>
-              </div>
-              {seminar.priceFrom != null && (
-                <div>
-                  <span>Pricing From</span>
-                  <strong>
-                    {formatCurrency(seminar.priceFrom)} – {formatCurrency(seminar.priceTo ?? 0)}
-                  </strong>
-                </div>
-              )}
+            )}
+            <div>
+              <span>Location</span>
+              <strong>{seminar.location}</strong>
             </div>
+            <div>
+              <span>Lead Instructor</span>
+              <strong>{seminar.instructor?.name ?? 'TBD'}</strong>
+            </div>
+            {seminar.priceFrom != null && (
+              <div>
+                <span>Pricing From</span>
+                <strong>
+                  {formatCurrency(seminar.priceFrom)} – {formatCurrency(seminar.priceTo ?? 0)}
+                </strong>
+              </div>
+            )}
           </div>
         </div>
       </section>
-
-      {/* Gallery strip */}
-      <div className="section-inner">
-        <div className="gallery-strip reveal">
-          <PhotoSlot label={`${seminar.title} — workshop session`} src="/images/site/gallery-trager-session-2.jpg" />
-          <PhotoSlot label="Hands-on Trager® technique" src="/images/site/about-origin-trager-session.jpg" />
-          <PhotoSlot label="Movement workshop participants" src="/images/site/gallery-trager-session-1.jpg" />
-        </div>
-      </div>
 
       {/* Course video */}
       {videoEmbed && videoEmbed.type !== 'unknown' && (
@@ -134,7 +137,16 @@ export default async function SeminarDetailPage({ params }: Props) {
         <div className="section-inner">
           <div className="detail-content">
             {/* Main content */}
-            <div className="article-card reveal">
+            <div className="detail-main">
+              {galleryImages.length > 0 && (
+                <div className={`gallery-strip reveal${galleryCountClass}`}>
+                  {galleryImages.map((src, i) => (
+                    <PhotoSlot key={i} label={`${seminar.title}, photo ${i + 1}`} src={src} />
+                  ))}
+                </div>
+              )}
+
+              <div className="article-card reveal">
               {seminar.aboutCourse && (
                 <>
                   <h2>About This Course</h2>
@@ -232,6 +244,7 @@ export default async function SeminarDetailPage({ params }: Props) {
                   </div>
                 </>
               )}
+              </div>
             </div>
 
             {/* Sidebar register card */}
