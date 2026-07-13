@@ -122,21 +122,21 @@ export default async function RegistrantsPage({ params }: Props) {
                   return (
                     <tr key={reg.id}>
                       {/* Name */}
-                      <td>
+                      <td data-label="Name">
                         <div className="primary-cell" style={{ fontSize: '14px' }}>
                           {reg.firstName} {reg.lastName}
                         </div>
                       </td>
                       {/* Email */}
-                      <td>
+                      <td data-label="Email">
                         <a href={`mailto:${reg.email}`} className="cell-link">
                           {reg.email}
                         </a>
                       </td>
                       {/* Phone */}
-                      <td style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '—'}</td>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '—'}</td>
                       {/* License */}
-                      <td>
+                      <td data-label="License">
                         {reg.licenseType ? (
                           <div>
                             <div>{reg.licenseType}</div>
@@ -149,15 +149,15 @@ export default async function RegistrantsPage({ params }: Props) {
                         )}
                       </td>
                       {/* Ticket */}
-                      <td style={{ maxWidth: '180px' }}>{reg.ticketOption.name}</td>
+                      <td data-label="Ticket" style={{ maxWidth: '180px' }}>{reg.ticketOption.name}</td>
                       {/* Qty */}
-                      <td style={{ textAlign: 'center' }}>{reg.quantity}</td>
+                      <td data-label="Qty" style={{ textAlign: 'center' }}>{reg.quantity}</td>
                       {/* Amount */}
-                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                      <td data-label="Amount" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {formatCurrency(reg.totalAmount)}
                       </td>
                       {/* Payment Status — interactive client component */}
-                      <td>
+                      <td data-label="Payment Status">
                         <PaymentStatusSelect
                           registrationId={reg.id}
                           current={reg.paymentStatus}
@@ -165,7 +165,7 @@ export default async function RegistrantsPage({ params }: Props) {
                         />
                       </td>
                       {/* Date */}
-                      <td style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>
+                      <td data-label="Registered" style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>
                     </tr>
                   )
                 })}

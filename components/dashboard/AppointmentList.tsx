@@ -93,23 +93,23 @@ export default function AppointmentList({ appointments }: { appointments: Appoin
                   const preferred = [appt.preferredDate, appt.preferredTime].filter(Boolean).join(' · ')
                   return (
                     <tr key={appt.id}>
-                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                      <td data-label="Name" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {appt.firstName} {appt.lastName}
                       </td>
-                      <td>
+                      <td data-label="Email">
                         <a href={`mailto:${appt.email}`} className="cell-link">{appt.email}</a>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{appt.phone}</td>
-                      <td style={{ color: '#1E1E1E' }}>{appt.serviceRequested}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{preferred || '—'}</td>
-                      <td style={{ maxWidth: '200px' }}>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{appt.phone}</td>
+                      <td data-label="Service" style={{ color: '#1E1E1E' }}>{appt.serviceRequested}</td>
+                      <td data-label="Preferred" style={{ whiteSpace: 'nowrap' }}>{preferred || '—'}</td>
+                      <td data-label="Notes" style={{ maxWidth: '200px' }}>
                         {appt.notes ? <div className="dash-line-clamp-2">{appt.notes}</div> : '—'}
                       </td>
-                      <td>
+                      <td data-label="Status">
                         <AppointmentStatusSelect appointmentId={appt.id} current={appt.status} />
                       </td>
-                      <td style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
-                      <td>
+                      <td data-label="Submitted" style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
+                      <td data-label="Actions">
                         <button onClick={() => setDeleteTarget(appt)} className="dash-btn dash-btn-danger dash-btn-sm">
                           Delete
                         </button>

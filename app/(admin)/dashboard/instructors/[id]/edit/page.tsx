@@ -60,16 +60,16 @@ export default async function EditInstructorPage({ params }: Props) {
                   const dates = parseDates(s.datesJson)
                   return (
                     <tr key={s.id}>
-                      <td>
+                      <td data-label="Title">
                         <Link href={`/dashboard/seminars/${s.id}/edit`} className="cell-link">
                           {s.title}
                         </Link>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{dates[0]?.start ?? '—'}</td>
-                      <td>
+                      <td data-label="Date" style={{ whiteSpace: 'nowrap' }}>{dates[0]?.start ?? '—'}</td>
+                      <td data-label="Registrations">
                         {s._count.registrations} registration{s._count.registrations === 1 ? '' : 's'}
                       </td>
-                      <td>
+                      <td data-label="Status">
                         <span className="dash-badge dash-badge-info">{s.status}</span>
                       </td>
                     </tr>

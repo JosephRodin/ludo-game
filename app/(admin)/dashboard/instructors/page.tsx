@@ -67,13 +67,13 @@ export default async function InstructorsPage() {
                         )}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Name">
                       <div className="primary-cell">{inst.name}</div>
                     </td>
-                    <td>{inst.credentials ?? '—'}</td>
-                    <td>{inst.email ?? '—'}</td>
-                    <td style={{ textAlign: 'center' }}>{inst._count.seminars}</td>
-                    <td>
+                    <td data-label="Credentials">{inst.credentials ?? '—'}</td>
+                    <td data-label="Email">{inst.email ?? '—'}</td>
+                    <td data-label="Seminars" style={{ textAlign: 'center' }}>{inst._count.seminars}</td>
+                    <td data-label="Actions">
                       <Link href={`/dashboard/instructors/${inst.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
                         Edit
                       </Link>

@@ -66,25 +66,25 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                   })
                   return (
                     <tr key={r.id}>
-                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                      <td data-label="Name" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
                         {r.firstName} {r.lastName}
                       </td>
-                      <td>
+                      <td data-label="Email">
                         <a href={`mailto:${r.email}`} className="cell-link">{r.email}</a>
                       </td>
-                      <td>
+                      <td data-label="Seminar">
                         <Link href={`/dashboard/seminars/${r.seminar.id}/registrants`} className="cell-link">
                           {r.seminar.title}
                         </Link>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
-                      <td style={{ textAlign: 'center' }}>{r.quantity}</td>
-                      <td style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatCurrency(r.totalAmount)}</td>
-                      <td>
+                      <td data-label="Ticket" style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
+                      <td data-label="Qty" style={{ textAlign: 'center' }}>{r.quantity}</td>
+                      <td data-label="Total" style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatCurrency(r.totalAmount)}</td>
+                      <td data-label="Payment">
                         <PaymentStatusSelect registrationId={r.id} current={r.paymentStatus} colors={{ bg: '', color: '' }} />
                       </td>
-                      <td style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
-                      <td>
+                      <td data-label="Submitted" style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
+                      <td data-label="Actions">
                         <button onClick={() => setDeleteTarget(r)} className="dash-btn dash-btn-danger dash-btn-sm">
                           Delete
                         </button>

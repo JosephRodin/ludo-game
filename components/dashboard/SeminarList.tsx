@@ -120,29 +120,29 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                   const upcoming = isSeminarUpcoming(seminar.datesJson)
                   return (
                     <tr key={seminar.id}>
-                      <td>
+                      <td data-label="Title">
                         <div className="primary-cell">{seminar.title}</div>
                         {seminar.level && <div style={{ fontSize: '11px', color: '#53616B' }}>{seminar.level}</div>}
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{dateDisplay}</td>
-                      <td style={{ maxWidth: '160px' }}>{seminar.location}</td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '—'}</td>
-                      <td>
+                      <td data-label="Dates" style={{ whiteSpace: 'nowrap' }}>{dateDisplay}</td>
+                      <td data-label="Location" style={{ maxWidth: '160px' }}>{seminar.location}</td>
+                      <td data-label="Instructor" style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '—'}</td>
+                      <td data-label="Status">
                         <span className={`dash-badge ${STATUS_BADGE[seminar.status] ?? 'dash-badge-neutral'}`}>
                           {STATUS_LABELS[seminar.status] ?? seminar.status}
                         </span>
                       </td>
-                      <td>
+                      <td data-label="Timing">
                         <span className={`dash-badge ${upcoming ? 'dash-badge-success' : 'dash-badge-neutral'}`}>
                           {upcoming ? 'Upcoming' : 'Past'}
                         </span>
                       </td>
-                      <td style={{ textAlign: 'center' }}>
+                      <td data-label="Registrations" style={{ textAlign: 'center' }}>
                         <Link href={`/dashboard/seminars/${seminar.id}/registrants`} className="cell-link" style={{ fontSize: '15px' }}>
                           {seminar._count.registrations}
                         </Link>
                       </td>
-                      <td>
+                      <td data-label="Actions">
                         <div style={{ display: 'flex', gap: '8px' }}>
                           <Link href={`/dashboard/seminars/${seminar.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
                             Edit

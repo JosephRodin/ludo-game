@@ -42,17 +42,17 @@ export default async function TestimonialsPage() {
               <tbody>
                 {testimonials.map((t) => (
                   <tr key={t.id}>
-                    <td style={{ maxWidth: '360px' }}>
+                    <td data-label="Quote" style={{ maxWidth: '360px' }}>
                       <div className="dash-line-clamp-2">&ldquo;{t.quote}&rdquo;</div>
                     </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
+                    <td data-label="Name" style={{ whiteSpace: 'nowrap' }}>
                       <div className="primary-cell">{t.name}</div>
                     </td>
-                    <td>{t.title ?? '—'}</td>
-                    <td>
+                    <td data-label="Title">{t.title ?? '—'}</td>
+                    <td data-label="Status">
                       <TestimonialActiveToggle testimonialId={t.id} current={t.active} />
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <Link href={`/dashboard/testimonials/${t.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
                         Edit
                       </Link>

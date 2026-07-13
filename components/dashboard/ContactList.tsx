@@ -87,17 +87,17 @@ export default function ContactList({ submissions }: { submissions: Contact[] })
                   })
                   return (
                     <tr key={sub.id}>
-                      <td style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>{sub.name}</td>
-                      <td>
+                      <td data-label="Name" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>{sub.name}</td>
+                      <td data-label="Email">
                         <a href={`mailto:${sub.email}`} className="cell-link">{sub.email}</a>
                       </td>
-                      <td style={{ whiteSpace: 'nowrap' }}>{sub.phone ?? '—'}</td>
-                      <td>{sub.reason ?? '—'}</td>
-                      <td style={{ maxWidth: '320px' }}>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{sub.phone ?? '—'}</td>
+                      <td data-label="Reason">{sub.reason ?? '—'}</td>
+                      <td data-label="Message" style={{ maxWidth: '320px' }}>
                         <div className="dash-line-clamp-3">{sub.message}</div>
                       </td>
-                      <td style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
-                      <td>
+                      <td data-label="Submitted" style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
+                      <td data-label="Actions">
                         <button onClick={() => setDeleteTarget(sub)} className="dash-btn dash-btn-danger dash-btn-sm">
                           Delete
                         </button>
