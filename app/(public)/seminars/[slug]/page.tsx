@@ -55,47 +55,39 @@ export default async function SeminarDetailPage({ params }: Props) {
       {/* Detail hero */}
       <section className="section detail-hero">
         <div className="section-inner">
-          <div className="detail-shell">
-            <div className="reveal">
-              <Link href="/seminars" className="back-link">
-                ← Back to Seminars
-              </Link>
-              {seminar.level && (
-                <p className="eyebrow">
-                  {seminar.category === 'trager' ? 'Trager® Certification Track' : 'Workshop'} · {seminar.level}
-                </p>
+          <div className="detail-shell reveal">
+            <Link href="/seminars" className="back-link">
+              ← Back to Seminars
+            </Link>
+            {seminar.level && (
+              <p className="eyebrow">
+                {seminar.category === 'trager' ? 'Trager® Certification Track' : 'Workshop'} · {seminar.level}
+              </p>
+            )}
+            <h1>{seminar.title}</h1>
+            <div className="detail-meta">
+              {dates.length > 0 && (
+                <div>
+                  <span>Dates</span>
+                  <strong>{dates.map((d) => `${d.label}: ${d.start}–${d.end}`).join(' · ')}</strong>
+                </div>
               )}
-              <h1>{seminar.title}</h1>
-              <div className="detail-meta">
-                {dates.length > 0 && (
-                  <div>
-                    <span>Dates</span>
-                    <strong>{dates.map((d) => `${d.label}: ${d.start}–${d.end}`).join(' · ')}</strong>
-                  </div>
-                )}
-                <div>
-                  <span>Location</span>
-                  <strong>{seminar.location}</strong>
-                </div>
-                <div>
-                  <span>Lead Instructor</span>
-                  <strong>{seminar.instructor?.name ?? 'TBD'}</strong>
-                </div>
-                {seminar.priceFrom != null && (
-                  <div>
-                    <span>Pricing From</span>
-                    <strong>
-                      {formatCurrency(seminar.priceFrom)} – {formatCurrency(seminar.priceTo ?? 0)}
-                    </strong>
-                  </div>
-                )}
+              <div>
+                <span>Location</span>
+                <strong>{seminar.location}</strong>
               </div>
-            </div>
-            <div className="detail-hero-media reveal">
-              <PhotoSlot
-                label={`${seminar.title} hero — bodywork or movement session`}
-                src={seminar.coverImageUrl ?? '/images/site/trager-bodywork.jpg'}
-              />
+              <div>
+                <span>Lead Instructor</span>
+                <strong>{seminar.instructor?.name ?? 'TBD'}</strong>
+              </div>
+              {seminar.priceFrom != null && (
+                <div>
+                  <span>Pricing From</span>
+                  <strong>
+                    {formatCurrency(seminar.priceFrom)} – {formatCurrency(seminar.priceTo ?? 0)}
+                  </strong>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -167,40 +159,43 @@ export default async function SeminarDetailPage({ params }: Props) {
                 </>
               )}
 
-              {seminar.whatToBring && (
-                <>
-                  <h2>What to Bring</h2>
-                  <ul className="detail-list">
-                    {seminar.whatToBring
-                      .split('\n')
-                      .filter(Boolean)
-                      .map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                  </ul>
-                </>
-              )}
+              {(seminar.whatToBring || seminar.whatToWear) && (
+                <div className="two-col-lists">
+                  {seminar.whatToBring && (
+                    <div>
+                      <h4>What to Bring</h4>
+                      <ul className="detail-list">
+                        {seminar.whatToBring
+                          .split('\n')
+                          .filter(Boolean)
+                          .map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
 
-              {seminar.whatToWear && (
-                <>
-                  <h2>What to Wear</h2>
-                  <ul className="detail-list">
-                    {seminar.whatToWear
-                      .split('\n')
-                      .filter(Boolean)
-                      .map((item, i) => (
-                        <li key={i}>{item}</li>
-                      ))}
-                  </ul>
-                </>
+                  {seminar.whatToWear && (
+                    <div>
+                      <h4>What to Wear</h4>
+                      <ul className="detail-list">
+                        {seminar.whatToWear
+                          .split('\n')
+                          .filter(Boolean)
+                          .map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               )}
 
               {seminar.cancellationPolicy && (
-                <>
-                  <div className="divider" />
-                  <h2>Cancellation Policy</h2>
-                  <p>{seminar.cancellationPolicy}</p>
-                </>
+                <div className="policy-box">
+                  <h4>Cancellation Policy</h4>
+                  <p style={{ margin: 0 }}>{seminar.cancellationPolicy}</p>
+                </div>
               )}
 
               {seminar.ceInfo && (
@@ -209,12 +204,41 @@ export default async function SeminarDetailPage({ params }: Props) {
                   <p style={{ margin: 0 }}>{seminar.ceInfo}</p>
                 </div>
               )}
+
+              {seminar.instructor && (
+                <>
+                  <div className="divider" />
+                  <h2>Your Instructor</h2>
+                  <div className="instructor-grid">
+                    <div className="instructor-card">
+                      <div className="instructor-card-photo">
+                        {seminar.instructor.photoUrl ? (
+                          <img src={seminar.instructor.photoUrl} alt={seminar.instructor.name} />
+                        ) : (
+                          seminar.instructor.name
+                            .split(' ')
+                            .map((w) => w[0])
+                            .join('')
+                            .slice(0, 2)
+                            .toUpperCase()
+                        )}
+                      </div>
+                      <div>
+                        <strong>{seminar.instructor.name}</strong>
+                        <span>{seminar.instructor.credentials ?? 'Trager® Instructor'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Sidebar register card */}
             <div className="register-card reveal">
-              <h3>Register</h3>
-              <p style={{ fontSize: '12px', marginBottom: '4px' }}>Select your ticket type below</p>
+              <p className="register-eyebrow">Register — From</p>
+              <p className="register-price">
+                {formatCurrency(seminar.priceFrom ?? seminar.ticketOptions[0]?.price ?? 0)}
+              </p>
 
               {seminar.ticketOptions.length > 0 ? (
                 <div>
@@ -233,40 +257,12 @@ export default async function SeminarDetailPage({ params }: Props) {
                 <p style={{ fontSize: '13px', marginTop: '12px' }}>Contact us for pricing information.</p>
               )}
 
-              {seminar.ticketOptions.length > 0 && (
-                <div className="from-price">
-                  <span>From</span>
-                  <strong>{formatCurrency(seminar.priceFrom ?? seminar.ticketOptions[0].price)}</strong>
-                </div>
-              )}
-
-              <Link href={`/seminars/${seminar.slug}/register`} className="btn" style={{ width: '100%', marginTop: '8px' }}>
+              <Link href={`/seminars/${seminar.slug}/register`} className="btn" style={{ width: '100%', marginTop: '18px' }}>
                 Register Now →
               </Link>
               <p style={{ fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
                 Secure checkout · Refunds available per cancellation policy
               </p>
-
-              <div className="instructor-mini">
-                <div className="instructor-mini-photo">
-                  {seminar.instructor?.photoUrl ? (
-                    <img src={seminar.instructor.photoUrl} alt={seminar.instructor.name} />
-                  ) : (
-                    (seminar.instructor?.name ?? 'TBD')
-                      .split(' ')
-                      .map((w) => w[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()
-                  )}
-                </div>
-                <div>
-                  <div style={{ fontSize: '14px', fontWeight: 700, color: '#3D4852' }}>
-                    {seminar.instructor?.name ?? 'TBD'}
-                  </div>
-                  <div style={{ fontSize: '12px' }}>{seminar.instructor?.credentials ?? 'Trager® Instructor'}</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>
