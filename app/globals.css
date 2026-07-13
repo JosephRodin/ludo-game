@@ -1582,6 +1582,7 @@
   border-radius: 20px;
   background: rgba(122, 158, 126, 0.14);
   border: 1px solid rgba(30, 95, 95, 0.14);
+  border-left: 4px solid #1E5F5F;
   margin-top: 16px;
 }
 .instructor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 18px; }
@@ -1614,9 +1615,12 @@
   box-shadow: 0 24px 70px rgba(47, 56, 63, 0.12);
 }
 .register-eyebrow { color: #53616B; font-size: 11px; font-weight: 850; letter-spacing: 0.08em; text-transform: uppercase; margin: 0; }
-.register-price { font-family: var(--font-display), serif; font-size: 40px; color: #1E5F5F; margin: 6px 0 4px; }
-.ticket-card { display: grid; gap: 6px; margin-top: 14px; padding: 16px; border-radius: 18px; background: rgba(212, 196, 168, 0.22); border: 1px solid rgba(30, 95, 95, 0.13); }
+.register-price { font-family: var(--font-display), serif; font-size: 40px; color: #1E5F5F; margin: 6px 0 4px; transition: color 0.15s ease; }
+.ticket-card { position: relative; display: grid; gap: 6px; margin-top: 14px; padding: 16px; border-radius: 18px; background: rgba(212, 196, 168, 0.22); border: 1px solid rgba(30, 95, 95, 0.13); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.ticket-card:hover { border-color: rgba(30, 95, 95, 0.35); }
 .ticket-card.selected { border-color: #1E5F5F; background: rgba(122, 158, 126, 0.16); }
+.ticket-radio-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ticket-card:focus-within { outline: 2px solid #1E5F5F; outline-offset: 2px; }
 .ticket-card strong { color: #1E5F5F; }
 .ticket-card span { color: #53616B; font-size: 13px; line-height: 1.5; }
 .ticket-card b { color: #194C46; font-size: 21px; }

@@ -5,6 +5,7 @@ import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency } from '@/lib/utils'
 import { parseVideoEmbed } from '@/lib/video'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import SeminarTicketPicker from '@/components/ui/SeminarTicketPicker'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -234,36 +235,11 @@ export default async function SeminarDetailPage({ params }: Props) {
             </div>
 
             {/* Sidebar register card */}
-            <div className="register-card reveal">
-              <p className="register-eyebrow">Register — From</p>
-              <p className="register-price">
-                {formatCurrency(seminar.priceFrom ?? seminar.ticketOptions[0]?.price ?? 0)}
-              </p>
-
-              {seminar.ticketOptions.length > 0 ? (
-                <div>
-                  {seminar.ticketOptions.map((ticket, i) => (
-                    <div key={ticket.id} className={`ticket-card${i === 0 ? ' selected' : ''}`}>
-                      <strong>{ticket.name}</strong>
-                      {ticket.description && <span>{ticket.description}</span>}
-                      <b>{formatCurrency(ticket.price)}</b>
-                      {ticket.seatsAvailable != null && ticket.seatsAvailable <= 5 && (
-                        <span style={{ color: '#B08050' }}>⚠ {ticket.seatsAvailable} seats remaining</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p style={{ fontSize: '13px', marginTop: '12px' }}>Contact us for pricing information.</p>
-              )}
-
-              <Link href={`/seminars/${seminar.slug}/register`} className="btn" style={{ width: '100%', marginTop: '18px' }}>
-                Register Now →
-              </Link>
-              <p style={{ fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
-                Secure checkout · Refunds available per cancellation policy
-              </p>
-            </div>
+            <SeminarTicketPicker
+              slug={seminar.slug}
+              ticketOptions={seminar.ticketOptions}
+              fallbackPrice={seminar.priceFrom ?? 0}
+            />
           </div>
         </div>
       </section>
