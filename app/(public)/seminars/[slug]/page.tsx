@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import { parseVideoEmbed } from '@/lib/video'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import SeminarTicketPicker from '@/components/ui/SeminarTicketPicker'
@@ -83,7 +83,7 @@ export default async function SeminarDetailPage({ params }: Props) {
             {dates.length > 0 && (
               <div>
                 <span>Dates</span>
-                <strong>{dates.map((d) => `${d.label}: ${d.start}–${d.end}`).join(' · ')}</strong>
+                <strong>{dates.map((d) => `${d.label}: ${formatDate(d.start)}–${formatDate(d.end)}`).join(' · ')}</strong>
               </div>
             )}
             <div>

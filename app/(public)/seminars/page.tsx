@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency, isSeminarUpcoming } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate, isSeminarUpcoming } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
 export const metadata: Metadata = {
@@ -226,7 +226,7 @@ export default async function SeminarsPage({
 
 function FeaturedSeminar({ seminar }: { seminar: SeminarWithRelations }) {
   const dates = parseDates(seminar.datesJson)
-  const dateDisplay = dates.map((d) => `${d.start}${d.end !== d.start ? `–${d.end}` : ''}`).join(' & ')
+  const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
   return (
     <article className="home-feature-course reveal" data-tilt>
       <div className="home-feature-media">
@@ -256,7 +256,7 @@ function FeaturedSeminar({ seminar }: { seminar: SeminarWithRelations }) {
 
 function CourseCard({ seminar }: { seminar: SeminarWithRelations }) {
   const dates = parseDates(seminar.datesJson)
-  const dateDisplay = dates.map((d) => `${d.start}${d.end !== d.start ? `–${d.end}` : ''}`).join(' & ')
+  const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
   return (
     <article className="home-course-card reveal" data-tilt>
       <div className="home-course-image">

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PaymentStatusSelect from '@/components/dashboard/PaymentStatusSelect'
 
 export const metadata: Metadata = { title: 'Registrants | Admin' }
@@ -28,7 +28,7 @@ export default async function RegistrantsPage({ params }: Props) {
   if (!seminar) notFound()
 
   const dates = parseDates(seminar.datesJson)
-  const dateDisplay = dates[0]?.start ?? ''
+  const dateDisplay = dates[0]?.start ? formatDate(dates[0].start) : ''
   const registrations = seminar.registrations
 
   const totalRevenue = registrations

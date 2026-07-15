@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { parseDates } from '@/lib/utils'
+import { parseDates, formatDate } from '@/lib/utils'
 import RegistrationFlow from '@/components/forms/RegistrationFlow'
 
 interface Props {
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!seminar) return { title: 'Registration' }
   const dates = parseDates(seminar.datesJson)
   const dateStr = dates[0]
-    ? ` · ${dates[0].start}${dates.length > 1 ? `–${dates[dates.length - 1].end}` : ''}`
+    ? ` · ${formatDate(dates[0].start)}${dates.length > 1 ? `–${formatDate(dates[dates.length - 1].end)}` : ''}`
     : ''
   const description = `Register for ${seminar.title}${dateStr} in ${seminar.location}. Professional seminar training with ${seminar.instructor?.name ?? 'Joseph Rodin'}.`
   return {

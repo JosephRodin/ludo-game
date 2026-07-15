@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { parseDates, getSeminarLastEndDate, isSeminarUpcoming } from '@/lib/utils'
+import { parseDates, formatDate, getSeminarLastEndDate, isSeminarUpcoming } from '@/lib/utils'
 import { isWithinDateRange } from '@/lib/dateFilter'
 
 interface Seminar {
@@ -116,7 +116,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
               <tbody>
                 {filtered.map((seminar) => {
                   const dates = parseDates(seminar.datesJson)
-                  const dateDisplay = dates[0]?.start ?? '-'
+                  const dateDisplay = dates[0]?.start ? formatDate(dates[0].start) : '-'
                   const upcoming = isSeminarUpcoming(seminar.datesJson)
                   return (
                     <tr key={seminar.id}>

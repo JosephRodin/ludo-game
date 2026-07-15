@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
 export const metadata: Metadata = {
@@ -148,7 +148,7 @@ export default async function HomePage() {
               {seminars.map((seminar) => {
                 const dates = parseDates(seminar.datesJson)
                 const dateDisplay = dates[0]
-                  ? `${dates[0].start}${dates.length > 1 ? ` & ${dates[dates.length - 1].end}` : ''}`
+                  ? `${formatDate(dates[0].start)}${dates.length > 1 ? ` & ${formatDate(dates[dates.length - 1].end)}` : ''}`
                   : ''
                 return (
                   <article key={seminar.id} className="course-card reveal">

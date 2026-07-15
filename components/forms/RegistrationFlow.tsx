@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { parseDates, formatCurrency } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 
 interface TicketOption {
   id: string
@@ -31,7 +31,7 @@ type Step = 1 | 2 | 3 | 4
 export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   const dates = parseDates(seminar.datesJson)
   const dateDisplay = dates[0]
-    ? `${dates[0].start}${dates.length > 1 ? ` & ${dates[dates.length - 1].end}` : ''}`
+    ? `${formatDate(dates[0].start)}${dates.length > 1 ? ` & ${formatDate(dates[dates.length - 1].end)}` : ''}`
     : ''
 
   const [step, setStep] = useState<Step>(1)

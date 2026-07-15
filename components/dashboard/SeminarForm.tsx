@@ -328,11 +328,11 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
             </div>
             <div className="form-field">
               <label>Start</label>
-              <input type="text" placeholder="e.g. April 17, 2026" value={d.start} onChange={(e) => updateDate(i, 'start', e.target.value)} />
+              <input type="date" value={d.start} onChange={(e) => updateDate(i, 'start', e.target.value)} />
             </div>
             <div className="form-field">
               <label>End</label>
-              <input type="text" placeholder="e.g. April 19, 2026" value={d.end} onChange={(e) => updateDate(i, 'end', e.target.value)} />
+              <input type="date" value={d.end} onChange={(e) => updateDate(i, 'end', e.target.value)} />
             </div>
             {dates.length > 1 && (
               <button type="button" onClick={() => removeDate(i)} className="dash-btn dash-btn-danger dash-btn-sm" aria-label="Remove date">✕</button>

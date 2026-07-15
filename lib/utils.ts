@@ -17,7 +17,11 @@ export function formatCurrency(amount: number): string {
 }
 
 export function formatDate(dateStr: string): string {
-  return dateStr
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr)
+  if (!isoMatch) return dateStr
+  const [, year, month, day] = isoMatch
+  const date = new Date(Number(year), Number(month) - 1, Number(day))
+  return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
 }
 
 export function parseDates(datesJson: string): Array<{ label: string; start: string; end: string }> {
