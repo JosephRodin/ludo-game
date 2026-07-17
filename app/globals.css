@@ -913,6 +913,7 @@
 }
 @media (max-width: 740px) {
   .hero-ocean { min-height: 600px; padding: 120px 18px 80px; }
+  .home-ocean-hero { background-position: 74% 12%; }
   .ocean-title { font-size: clamp(38px, 14vw, 64px); letter-spacing: 0.02em; row-gap: 4px; }
   .ocean-kicker { letter-spacing: 0.2em; }
   .ocean-kicker::before, .ocean-kicker::after { width: 26px; }
@@ -1321,6 +1322,10 @@
 /* Distinct greenish overlay for the Manual Therapy hero photo */
 .manual-ocean-hero.hero-ocean::before {
   background: linear-gradient(180deg, rgba(30, 95, 95, 0.22) 0%, rgba(90, 117, 92, 0.42) 48%, rgba(25, 76, 70, 0.72) 100%);
+}
+.manual-ocean-hero img { object-position: center; }
+@media (max-width: 740px) {
+  .manual-ocean-hero img { object-position: 85% 20%; }
 }
 
 /* ============================================================
