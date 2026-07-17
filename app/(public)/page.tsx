@@ -49,19 +49,17 @@ export default async function HomePage() {
         style={{ backgroundImage: "url('/images/site/hero-home-portrait.png')" }}
         aria-label="Joseph Rodin introduction"
       >
-        <div className="hero-ocean-content seminar-ocean-content reveal">
-          <div className="ocean-kicker">Psychotherapy · Seminars · Manual Therapy</div>
-          <h1 className="home-hero-title" aria-label="Heal the mind. Move the body. Teach the art.">
-            <span style={{ '--i': 0 } as React.CSSProperties}>Heal the mind.</span>
-            <span style={{ '--i': 1 } as React.CSSProperties}>Move the body.</span>
-            <span style={{ '--i': 2 } as React.CSSProperties}>Teach the art.</span>
+        <div className="hero-ocean-content reveal">
+          <div className="ocean-kicker">Heal the mind. Move the body. Teach the art.</div>
+          <h1 className="ocean-title" aria-label="Joseph Rodin">
+            <AnimatedTitle text="JOSEPH RODIN" />
           </h1>
           <p className="seminar-ocean-lead">
             Joseph Rodin offers integrative psychotherapy, somatic manual therapy, and
             professional training seminars for practitioners across the Pacific Northwest and
             beyond.
           </p>
-          <div className="hero-actions" style={{ justifyContent: 'center' }}>
+          <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 30 }}>
             <Link href="/seminars" className="btn">
               Explore Seminars
             </Link>
@@ -69,6 +67,13 @@ export default async function HomePage() {
               Work with Joseph
             </Link>
           </div>
+          <nav className="ocean-service-nav" aria-label="Primary services">
+            <Link href="/psychotherapy">Psychotherapy</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/seminars">Seminars</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/manual-therapy">Manual Therapy</Link>
+          </nav>
         </div>
         <div className="ocean-wave-line one" aria-hidden="true" />
         <div className="ocean-wave-line two" aria-hidden="true" />
@@ -263,6 +268,27 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+    </>
+  )
+}
+
+function AnimatedTitle({ text }: { text: string }) {
+  let i = 0
+  const words = text.split(' ')
+  return (
+    <>
+      {words.map((word, wordIndex) => (
+        <span key={wordIndex} style={{ display: 'inline-flex' }}>
+          {word.split('').map((ch) => {
+            const letterIndex = i++
+            return (
+              <span key={letterIndex} style={{ '--i': letterIndex } as React.CSSProperties}>
+                {ch}
+              </span>
+            )
+          })}
+        </span>
+      ))}
     </>
   )
 }
