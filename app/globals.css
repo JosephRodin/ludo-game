@@ -464,12 +464,12 @@
 .card .image-top { height: 240px; position: relative; overflow: hidden; }
 .card .image-top img { object-fit: cover; object-position: center; transition: transform 0.5s ease; }
 .card:hover .image-top img { transform: scale(1.05); }
-.card-body { position: relative; padding: 28px; }
+.card-body { position: relative; padding: 28px; background: #153E36; }
 .card-number {
   position: absolute;
   right: 22px;
   top: -46px;
-  color: rgba(30, 95, 95, 0.12);
+  color: rgba(255, 252, 246, 0.1);
   font-family: var(--font-display), serif;
   font-size: 60px;
   font-weight: 800;
@@ -499,8 +499,9 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.card h3 { margin-bottom: 10px; font-size: 24px; }
-.card p { font-size: 14px; color: #333; line-height: 1.7; margin-bottom: 22px; }
+.card h3 { margin-bottom: 10px; font-size: 24px; color: #FFFCF6; }
+.card p { font-size: 14px; color: rgba(255, 252, 246, 0.82); line-height: 1.7; margin-bottom: 22px; }
+.card .text-link { color: #FFFCF6; }
 .text-link {
   display: inline-flex;
   align-items: center;
