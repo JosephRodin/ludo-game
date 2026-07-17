@@ -4,6 +4,8 @@ import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata: Metadata = {
   title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
   description:
