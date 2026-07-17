@@ -57,7 +57,7 @@ export default function ManualTherapyPage() {
       {/* Hero */}
       <section className="hero-ocean psychotherapy-ocean-hero manual-ocean-hero" aria-label="Manual therapy introduction">
         <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
-          <PhotoSlot label="Manual therapy hero, hands-on treatment setting" src="/images/site/manual-therapy-hero.jpg" />
+          <PhotoSlot label="Manual therapy hero, hands-on treatment setting" src="/images/site/manual-therapy-hero-2.png" />
         </div>
         <div className="hero-ocean-content seminar-ocean-content reveal">
           <div className="ocean-kicker">&quot;Restore. Align. Heal.&quot;</div>
