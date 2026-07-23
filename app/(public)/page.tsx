@@ -3,6 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import TestimonialCarousel from '@/components/ui/TestimonialCarousel'
 
 export const dynamic = 'force-dynamic'
 
@@ -144,8 +145,8 @@ export default async function HomePage() {
       </section>
 
       {/* Upcoming Seminars Preview */}
-      <div className="section-bg">
-        <section className="section" style={{ paddingTop: 0, paddingBottom: 0 }}>
+      <div className="seminars-preview">
+        <section className="section">
           <div className="section-inner">
             <div className="section-head reveal">
               <div className="head-copy">
@@ -174,8 +175,26 @@ export default async function HomePage() {
                     </div>
                     <div className="course-body">
                       <div className="meta-row">
-                        {dateDisplay && <span className="meta">{dateDisplay}</span>}
-                        <span className="meta">📍 {seminar.location}</span>
+                        {dateDisplay && (
+                          <span className="meta">
+                            <span className="meta-icon" aria-hidden="true">
+                              <svg viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" />
+                                <path d="M16 2v4M8 2v4M3 10h18" />
+                              </svg>
+                            </span>
+                            {dateDisplay}
+                          </span>
+                        )}
+                        <span className="meta">
+                          <span className="meta-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                              <circle cx="12" cy="10" r="3" />
+                            </svg>
+                          </span>
+                          {seminar.location}
+                        </span>
                       </div>
                       <h3>{seminar.title}</h3>
                       <p className="price">
@@ -191,7 +210,7 @@ export default async function HomePage() {
               })}
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '40px', paddingBottom: '88px' }}>
+            <div style={{ textAlign: 'center', marginTop: '40px' }}>
               <Link href="/seminars" className="btn secondary reveal">
                 View All Upcoming Seminars →
               </Link>
@@ -231,25 +250,9 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="section">
+      <section className="section" style={{ paddingTop: 0 }}>
         <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">Student Voices</p>
-              <h2>What practitioners say.</h2>
-            </div>
-          </div>
-          {testimonials.length > 0 && (
-            <div className="testimonial-grid">
-              {testimonials.map((t) => (
-                <article key={t.id} className="quote-card reveal">
-                  <p>"{t.quote}"</p>
-                  <strong>{t.name}</strong>
-                  <span>{t.title ?? ''}</span>
-                </article>
-              ))}
-            </div>
-          )}
+          <TestimonialCarousel testimonials={testimonials} />
         </div>
       </section>
 

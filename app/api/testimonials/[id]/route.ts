@@ -20,6 +20,7 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if ('name' in body) data.name = body.name
     if ('title' in body) data.title = body.title || null
     if ('active' in body) data.active = body.active
+    if ('sortOrder' in body) data.sortOrder = Number.isFinite(Number(body.sortOrder)) ? Number(body.sortOrder) : 0
 
     const testimonial = await prisma.testimonial.update({ where: { id }, data })
     return NextResponse.json({ ok: true, testimonial })

@@ -34,7 +34,7 @@ export default async function TestimonialsPage() {
             <table className="dash-table">
               <thead>
                 <tr>
-                  {['Quote', 'Name', 'Title', 'Status', 'Actions'].map((h) => (
+                  {['Order', 'Quote', 'Name', 'Title', 'Status', 'Actions'].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -42,6 +42,7 @@ export default async function TestimonialsPage() {
               <tbody>
                 {testimonials.map((t) => (
                   <tr key={t.id}>
+                    <td data-label="Order" style={{ whiteSpace: 'nowrap' }}>{t.sortOrder}</td>
                     <td data-label="Quote" style={{ maxWidth: '360px' }}>
                       <div className="dash-line-clamp-2">&ldquo;{t.quote}&rdquo;</div>
                     </td>

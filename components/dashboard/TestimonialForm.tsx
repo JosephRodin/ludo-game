@@ -11,6 +11,7 @@ interface TestimonialFormProps {
     name?: string
     title?: string | null
     active?: boolean
+    sortOrder?: number
   }
 }
 
@@ -23,6 +24,7 @@ export default function TestimonialForm({ testimonialId, initial }: TestimonialF
     name: initial?.name ?? '',
     title: initial?.title ?? '',
     active: initial?.active ?? true,
+    sortOrder: initial?.sortOrder ?? 0,
   })
 
   const [submitting, setSubmitting] = useState(false)
@@ -31,7 +33,15 @@ export default function TestimonialForm({ testimonialId, initial }: TestimonialF
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target
-    setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? (e.target as HTMLInputElement).checked : value }))
+    setForm((prev) => ({
+      ...prev,
+      [name]:
+        type === 'checkbox'
+          ? (e.target as HTMLInputElement).checked
+          : type === 'number'
+            ? Number(value)
+            : value,
+    }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -91,6 +101,14 @@ export default function TestimonialForm({ testimonialId, initial }: TestimonialF
             <label>Title / Credentials</label>
             <input name="title" type="text" placeholder="e.g. Licensed Massage Practitioner" value={form.title} onChange={handleChange} />
           </div>
+        </div>
+
+        <div className="form-field" style={{ marginBottom: '20px', maxWidth: '180px' }}>
+          <label>Sort Order</label>
+          <input name="sortOrder" type="number" step={1} value={form.sortOrder} onChange={handleChange} />
+          <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>
+            Lower numbers appear first in the homepage carousel.
+          </p>
         </div>
 
         <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: '#3D4852', cursor: 'pointer', marginBottom: '4px' }}>

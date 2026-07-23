@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { quote, name, title, active } = await req.json()
+    const { quote, name, title, active, sortOrder } = await req.json()
     if (!quote || !name) {
       return NextResponse.json({ error: 'Quote and name are required' }, { status: 400 })
     }
@@ -25,7 +25,13 @@ export async function POST(req: NextRequest) {
     }
 
     const testimonial = await prisma.testimonial.create({
-      data: { quote, name, title: title || null, active: active ?? true },
+      data: {
+        quote,
+        name,
+        title: title || null,
+        active: active ?? true,
+        sortOrder: Number.isFinite(Number(sortOrder)) ? Number(sortOrder) : 0,
+      },
     })
     return NextResponse.json({ ok: true, testimonial })
   } catch {

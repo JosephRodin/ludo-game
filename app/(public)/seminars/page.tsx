@@ -3,23 +3,24 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate, isSeminarUpcoming } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import EmailSignupForm from '@/components/ui/EmailSignupForm'
 
 export const metadata: Metadata = {
-  title: 'Seminars & Courses',
+  title: 'Workshops & Courses',
   description:
     'Professional training in Trager® work, somatic movement, and neuromuscular bodywork for licensed practitioners across the Pacific Northwest.',
   alternates: { canonical: '/seminars' },
   openGraph: {
-    title: 'Seminars & Courses | Joseph Rodin',
+    title: 'Workshops & Courses | Joseph Rodin',
     description:
       'Professional training in Trager® work, somatic movement, and neuromuscular bodywork for licensed practitioners across the Pacific Northwest.',
     url: '/seminars',
     type: 'website',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin Seminars & Courses' }],
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin Workshops & Courses' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Seminars & Courses | Joseph Rodin',
+    title: 'Workshops & Courses | Joseph Rodin',
     description:
       'Professional training in Trager® work, somatic movement, and neuromuscular bodywork for licensed practitioners across the Pacific Northwest.',
     images: ['/og-image.jpg'],
@@ -40,6 +41,13 @@ type SeminarWithRelations = {
   datesJson: string
 }
 
+type VideoTestimonial = {
+  id: string
+  quote: string
+  name: string
+  title: string | null
+}
+
 async function getSeminars(category?: string) {
   const where: Record<string, unknown> = { status: 'published' }
   if (category && category !== 'all') {
@@ -57,7 +65,7 @@ async function getSeminars(category?: string) {
 }
 
 const filters = [
-  { key: 'all', label: 'All Seminars' },
+  { key: 'all', label: 'All Workshops' },
   { key: 'trager', label: 'Trager® Certification' },
   { key: 'somatic', label: 'Somatic / Movement' },
 ]
@@ -69,10 +77,11 @@ export default async function SeminarsPage({
 }) {
   const params = await searchParams
   const category = params.category ?? 'all'
-  const [seminars, instructors, siteSettings] = await Promise.all([
+  const [seminars, instructors, siteSettings, videoTestimonials] = await Promise.all([
     getSeminars(category),
     prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
+    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, take: 3 }),
   ])
 
   const upcomingSeminars = seminars.filter((s) => isSeminarUpcoming(s.datesJson))
@@ -80,7 +89,7 @@ export default async function SeminarsPage({
 
   return (
     <>
-      {/* Hero */}
+      {/* Hero — do not modify (video background, title, subtitle, description) */}
       <section className="hero-ocean seminars-ocean-hero" aria-label="Seminars and courses introduction">
         <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
           {siteSettings.heroVideoUrl ? (
@@ -104,19 +113,6 @@ export default async function SeminarsPage({
             Hands-on training in Trager® work, somatic movement, and neuromuscular bodywork for
             licensed practitioners across the Pacific Northwest and beyond.
           </p>
-          <nav className="ocean-service-nav seminar-anchor-nav" aria-label="Seminar categories">
-            {filters.map((f, i) => (
-              <span key={f.key} style={{ display: 'contents' }}>
-                <Link
-                  href={f.key === 'all' ? '/seminars' : `/seminars?category=${f.key}`}
-                  className={category === f.key ? 'active' : ''}
-                >
-                  {f.label}
-                </Link>
-                {i < filters.length - 1 && <span aria-hidden="true">|</span>}
-              </span>
-            ))}
-          </nav>
         </div>
         <div className="ocean-wave-line one" aria-hidden="true" />
         <div className="ocean-wave-line two" aria-hidden="true" />
@@ -125,12 +121,27 @@ export default async function SeminarsPage({
         </a>
       </section>
 
+      {/* Filter buttons — relocated out of the hero into their own band */}
+      <section className="workshop-filter-band" aria-label="Workshop categories">
+        <div className="workshop-filter-buttons">
+          {filters.map((f) => (
+            <Link
+              key={f.key}
+              href={f.key === 'all' ? '/seminars' : `/seminars?category=${f.key}`}
+              className={`workshop-filter-btn${category === f.key ? ' active' : ''}`}
+            >
+              {f.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Catalog */}
       <section className="section" id="seminar-catalog">
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
-              <p className="eyebrow">Upcoming Seminars</p>
+              <p className="eyebrow">Upcoming Workshops</p>
               <h2>Open for registration.</h2>
             </div>
             <p>
@@ -140,40 +151,35 @@ export default async function SeminarsPage({
           </div>
 
           {seminars.length === 0 ? (
-            <p style={{ fontSize: '15px' }}>No seminars found in this category.</p>
+            <p style={{ fontSize: '15px' }}>No workshops found in this category.</p>
           ) : upcomingSeminars.length === 0 ? (
             <p style={{ fontSize: '15px' }}>
-              No upcoming seminars in this category right now. Check back soon.
+              No upcoming workshops in this category right now. Check back soon.
             </p>
           ) : (
-            <>
-              <FeaturedSeminar seminar={upcomingSeminars[0]} />
-              {upcomingSeminars.length > 1 && (
-                <div className="home-course-grid" style={{ marginTop: '24px' }}>
-                  {upcomingSeminars.slice(1).map((seminar) => (
-                    <CourseCard key={seminar.id} seminar={seminar} />
-                  ))}
-                </div>
-              )}
-            </>
+            <div className="workshop-list">
+              {upcomingSeminars.map((seminar) => (
+                <WorkshopCard key={seminar.id} seminar={seminar} />
+              ))}
+            </div>
           )}
         </div>
       </section>
 
-      {/* Past seminars */}
+      {/* Past workshops */}
       {pastSeminars.length > 0 && (
         <div className="section-bg">
           <section className="section">
             <div className="section-inner">
               <div className="section-head reveal">
                 <div className="head-copy">
-                  <p className="eyebrow">Past Seminars</p>
+                  <p className="eyebrow">Past Workshops</p>
                   <h2>Recently completed.</h2>
                 </div>
               </div>
-              <div className="home-course-grid">
+              <div className="workshop-list">
                 {pastSeminars.map((seminar) => (
-                  <CourseCard key={seminar.id} seminar={seminar} />
+                  <WorkshopCard key={seminar.id} seminar={seminar} />
                 ))}
               </div>
             </div>
@@ -181,7 +187,7 @@ export default async function SeminarsPage({
         </div>
       )}
 
-      {/* Instructors */}
+      {/* Instructors — unchanged */}
       <section className="section">
         <div className="section-inner">
           <div className="section-head reveal">
@@ -210,13 +216,50 @@ export default async function SeminarsPage({
             <div>
               <h2>Ready to choose a course?</h2>
               <p>
-                Have a question about seminars or certification pathways? Send a message and
+                Have a question about workshops or certification pathways? Send a message and
                 Joseph will be in touch.
               </p>
             </div>
             <Link href="/contact" className="btn secondary">
-              Ask About Seminars
+              Ask About Workshops
             </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Video testimonials */}
+      <section className="section">
+        <div className="section-inner">
+          <div className="section-head reveal">
+            <div className="head-copy">
+              <p className="eyebrow">What Students Are Saying</p>
+              <h2>Hear from practitioners.</h2>
+            </div>
+            <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
+          </div>
+          {videoTestimonials.length > 0 && (
+            <div className="video-grid">
+              {videoTestimonials.map((t) => (
+                <VideoTestimonialCard key={t.id} testimonial={t} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Stay in the loop — email signup */}
+      <section className="section" style={{ paddingTop: 0 }}>
+        <div className="section-inner">
+          <div className="signup-card reveal">
+            <div className="signup-text">
+              <p className="eyebrow">Stay in the Loop</p>
+              <h2>Add me to your list.</h2>
+              <p>
+                Get notified when new workshops open for registration — no spam, just dates as
+                they&apos;re scheduled.
+              </p>
+            </div>
+            <EmailSignupForm />
           </div>
         </div>
       </section>
@@ -224,62 +267,55 @@ export default async function SeminarsPage({
   )
 }
 
-function FeaturedSeminar({ seminar }: { seminar: SeminarWithRelations }) {
+function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
   const dates = parseDates(seminar.datesJson)
   const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
   return (
-    <article className="home-feature-course reveal" data-tilt>
-      <div className="home-feature-media">
-        <PhotoSlot label={`${seminar.title} seminar`} src={seminar.coverImageUrl ?? undefined} />
-        <span className="course-level-pill">{seminar.level || 'Open Registration'}</span>
+    <Link href={`/seminars/${seminar.slug}`} className="w-row reveal">
+      <div className="w-thumb">
+        <PhotoSlot label={`${seminar.title} workshop`} src={seminar.coverImageUrl ?? undefined} />
+        <span className="w-badge">{seminar.level || 'Open'}</span>
       </div>
-      <div className="home-feature-content">
-        <div className="meta-row">
-          {dateDisplay && <span className="meta">{dateDisplay}</span>}
-          <span className="meta">📍 {seminar.location}</span>
-          <span className="meta">👤 {seminar.instructor?.name ?? 'TBD'}</span>
+      <div className="w-body">
+        {dateDisplay && <div className="w-date">{dateDisplay}</div>}
+        <h3 className="w-title">{seminar.title}</h3>
+        <div className="w-meta">
+          <span>📍 {seminar.location}</span>
+          <span>👤 {seminar.instructor?.name ?? 'TBD'}</span>
         </div>
-        <h3>{seminar.title}</h3>
-        {seminar.aboutCourse && <p>{seminar.aboutCourse}</p>}
-        <div className="course-actions">
-          <p className="price">
-            From {formatCurrency(seminar.priceFrom ?? 0)} – {formatCurrency(seminar.priceTo ?? 0)}
-          </p>
-          <Link href={`/seminars/${seminar.slug}`} className="btn">
-            View Details
-          </Link>
+        {seminar.aboutCourse && <p className="w-excerpt">{seminar.aboutCourse}</p>}
+        <div className="w-side">
+          <div className="w-price">
+            From {formatCurrency(seminar.priceFrom ?? 0)}
+            <span>Up to {formatCurrency(seminar.priceTo ?? 0)}</span>
+          </div>
+          <span className="w-cta">View Details</span>
         </div>
       </div>
-    </article>
+    </Link>
   )
 }
 
-function CourseCard({ seminar }: { seminar: SeminarWithRelations }) {
-  const dates = parseDates(seminar.datesJson)
-  const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
+function VideoTestimonialCard({ testimonial }: { testimonial: VideoTestimonial }) {
   return (
-    <article className="home-course-card reveal" data-tilt>
-      <div className="home-course-image">
-        <PhotoSlot label={`${seminar.title} seminar`} src={seminar.coverImageUrl ?? undefined} />
-        {seminar.level && <span>{seminar.level}</span>}
+    <div className="video-card">
+      <div className="video-thumb">
+        <PhotoSlot label={`Video testimonial from ${testimonial.name}`} />
+        <div className="play-btn" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#194C46">
+            <path d="M8 5v14l11-7-11-7Z" />
+          </svg>
+        </div>
+        <span className="video-duration">Video</span>
       </div>
-      <div className="home-course-body">
-        <div className="mini-meta">{dateDisplay}</div>
-        <h3>{seminar.title}</h3>
-        <p className="location">
-          📍 {seminar.location} · 👤 {seminar.instructor?.name ?? 'TBD'}
-        </p>
-        {seminar.aboutCourse && <p>{seminar.aboutCourse}</p>}
-        <div className="card-foot">
-          <strong>
-            From {formatCurrency(seminar.priceFrom ?? 0)} – {formatCurrency(seminar.priceTo ?? 0)}
-          </strong>
-          <Link href={`/seminars/${seminar.slug}`} className="text-link">
-            View Details <span>→</span>
-          </Link>
+      <div className="video-body">
+        <h3 className="video-title">&quot;{testimonial.quote}&quot;</h3>
+        <div className="video-meta">
+          {testimonial.name}
+          {testimonial.title ? ` · ${testimonial.title}` : ''}
         </div>
       </div>
-    </article>
+    </div>
   )
 }
 

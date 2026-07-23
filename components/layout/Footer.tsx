@@ -16,7 +16,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4>Seminars</h4>
+          <h4>Workshops</h4>
           <div className="footer-links">
             <Link href="/seminars">All Courses</Link>
             <Link href="/seminars?category=trager">Trager® Certification</Link>
