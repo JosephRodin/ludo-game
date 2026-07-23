@@ -89,7 +89,7 @@ export default async function HomePage() {
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
-              <p className="eyebrow">Three Paths to Practice</p>
+              <p className="eyebrow">Three Pathways</p>
               <h2>Where would you like to begin?</h2>
             </div>
           </div>
