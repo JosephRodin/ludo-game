@@ -198,8 +198,8 @@ export default async function HomePage() {
                       </div>
                       <h3>{seminar.title}</h3>
                       <p className="price">
-                        From {formatCurrency(seminar.priceFrom ?? 0)} · Up to{' '}
-                        {formatCurrency(seminar.priceTo ?? 0)}
+                        From <strong>{formatCurrency(seminar.priceFrom ?? 0)}</strong> · Up to{' '}
+                        <strong>{formatCurrency(seminar.priceTo ?? 0)}</strong>
                       </p>
                       <Link href={`/seminars/${seminar.slug}`} className="text-link">
                         View Details <span>→</span>
@@ -220,7 +220,7 @@ export default async function HomePage() {
       </div>
 
       {/* About band */}
-      <section className="section">
+      <section className="section about-teal-band">
         <div className="section-inner">
           <div className="about-band reveal">
             <div className="portrait">
@@ -241,7 +241,7 @@ export default async function HomePage() {
                 He has trained hundreds of practitioners through his seminars and continues to
                 work one-on-one with clients in both his therapy and manual therapy practices.
               </p>
-              <Link href="/about" className="btn">
+              <Link href="/about" className="btn secondary">
                 Learn Joseph's Story
               </Link>
             </div>
@@ -250,7 +250,7 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section">
         <div className="section-inner">
           <TestimonialCarousel testimonials={testimonials} />
         </div>

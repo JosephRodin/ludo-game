@@ -228,7 +228,7 @@ export default async function SeminarsPage({
       </section>
 
       {/* Video testimonials */}
-      <section className="section">
+      <section className="section seminar-testimonials-band">
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
@@ -248,7 +248,7 @@ export default async function SeminarsPage({
       </section>
 
       {/* Stay in the loop — email signup */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section">
         <div className="section-inner">
           <div className="signup-card reveal">
             <div className="signup-text">

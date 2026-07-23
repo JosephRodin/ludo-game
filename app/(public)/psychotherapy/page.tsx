@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import PhotoSlot from '@/components/ui/PhotoSlot'
-import AppointmentForm from '@/components/forms/AppointmentForm'
+
+// TODO: replace with Joseph's real Zoho Bookings URL before launch.
+const ZOHO_BOOKING_URL = 'https://booking.zohobookings.com/portal/josephrodin'
 
 export const metadata: Metadata = {
   title: 'Psychotherapy',
@@ -24,25 +26,33 @@ export const metadata: Metadata = {
   },
 }
 
-const formatCards = [
+const whoCards = [
   {
-    title: 'Individual Therapy',
-    description: 'One-on-one sessions grounded in somatic awareness and trauma-informed care.',
+    title: 'Individuals',
+    description:
+      'Individuals seeking mindfulness-based therapy for anxiety, depression, or life transitions.',
     image: '/images/site/therapy-individual.jpg',
   },
   {
-    title: 'Couples Therapy',
-    description: 'Working through relational patterns and communication together.',
+    title: 'Couples',
+    description: 'Couples and individuals working through relational patterns and communication.',
     image: '/images/site/therapy-couples.jpg',
   },
   {
-    title: 'Family Therapy',
-    description: 'Supporting families in building understanding and connection.',
+    title: 'Trauma-Informed',
+    description:
+      'People seeking trauma-informed care grounded in somatic and body-based approaches.',
     image: '/images/site/therapy-family.jpg',
   },
   {
-    title: 'Group Therapy',
-    description: 'Shared, supportive space for growth alongside others.',
+    title: 'Somatic, DBT & Mindfulness-Based',
+    description:
+      'Those exploring a deeper connection between body, mind, and emotional well-being.',
+    image: '/images/site/therapy-mindfulness-body-awareness.png',
+  },
+  {
+    title: 'Professionals & Practitioners',
+    description: 'Professionals and practitioners seeking integrative personal growth work.',
     image: '/images/site/therapy-group.jpg',
   },
 ]
@@ -73,8 +83,6 @@ export default function PsychotherapyPage() {
             <a href="#approach">The Approach</a>
             <span aria-hidden="true">|</span>
             <a href="#services">Services</a>
-            <span aria-hidden="true">|</span>
-            <a href="#formats">Formats</a>
           </nav>
           <div className="therapy-hero-action">
             <a className="btn" href="#booking">
@@ -89,7 +97,36 @@ export default function PsychotherapyPage() {
         </a>
       </section>
 
-      {/* The Approach */}
+      {/* Services — first content section after the hero */}
+      <section className="section psych-services-band" id="services">
+        <div className="section-inner">
+          <div className="section-head reveal">
+            <div className="head-copy">
+              <p className="eyebrow">Services</p>
+              <h2>Who Joseph works with.</h2>
+            </div>
+          </div>
+          <div className="who-grid">
+            {whoCards.map((card) => (
+              <article key={card.title} className="who-card reveal">
+                <div className="who-thumb">
+                  <PhotoSlot label={card.title} src={card.image} />
+                </div>
+                <div className="who-content">
+                  <h3>{card.title}</h3>
+                  <p>{card.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="who-note">
+            Sessions are available in-person in Seattle, Washington and via telehealth for
+            clients throughout Washington State.
+          </p>
+        </div>
+      </section>
+
+      {/* The Approach — moved below Services */}
       <section className="section" id="approach">
         <div className="section-inner">
           <article className="home-feature-course therapy-feature-course reveal" data-tilt>
@@ -120,88 +157,21 @@ export default function PsychotherapyPage() {
         </div>
       </section>
 
-      {/* Services */}
-      <section className="section" id="services">
-        <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">Services</p>
-              <h2>Who Joseph works with.</h2>
-            </div>
-          </div>
-          <article className="therapy-service-panel reveal">
-            <div className="therapy-service-image">
-              <PhotoSlot
-                label="Mindfulness-based therapy and body awareness"
-                src="/images/site/therapy-mindfulness-body-awareness.png"
-              />
-            </div>
-            <div className="therapy-service-copy">
-              <ul className="detail-list">
-                <li>Individuals seeking mindfulness-based therapy for anxiety, depression, or life transitions</li>
-                <li>Couples and individuals working through relational patterns and communication</li>
-                <li>People seeking trauma-informed care grounded in somatic and body-based approaches</li>
-                <li>Those exploring a deeper connection between body, mind, and emotional well-being</li>
-                <li>Professionals and practitioners seeking integrative personal growth work</li>
-              </ul>
-              <p>
-                Sessions are available in-person in Seattle, Washington and via telehealth for
-                clients throughout Washington State.
-              </p>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      {/* Formats */}
-      <section className="section" id="formats">
-        <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">Formats</p>
-              <h2>Therapy in the format that fits you.</h2>
-            </div>
-          </div>
-          <div className="therapy-format-grid">
-            {formatCards.map((card) => (
-              <article key={card.title} className="therapy-format-card reveal" data-tilt>
-                <div className="therapy-format-image">
-                  <img
-                    src={card.image}
-                    alt={card.title}
-                    loading="lazy"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                  />
-                </div>
-                <div className="therapy-format-body">
-                  <h3>{card.title}</h3>
-                  <p>{card.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Booking */}
-      <section className="section" id="booking" style={{ paddingTop: 0 }}>
-        <div className="section-inner">
-          <div className="therapy-form-card reveal">
-            <div className="therapy-form-intro">
-              <div>
-                <p className="eyebrow">Request an Appointment</p>
-                <h2>
-                  Begin your <em>journey</em>.
-                </h2>
-              </div>
-              <p>
-                Complete the form below and Joseph will be in touch within two business days to
-                confirm availability.
-              </p>
-            </div>
-            <h3>Appointment Booking Request</h3>
-            <AppointmentForm defaultService="Psychotherapy" />
-          </div>
+      {/* Make an Appointment — replaces the booking request form */}
+      <section className="psych-appointment" id="booking">
+        <div className="psych-appointment-inner reveal">
+          <p className="eyebrow">Get Started</p>
+          <h2>
+            Begin your <em>journey</em>.
+          </h2>
+          <p>
+            Ready to schedule a session? Book directly through Zoho — pick a time that works for
+            you and Joseph will confirm the details.
+          </p>
+          <a className="psych-appointment-cta" href={ZOHO_BOOKING_URL} target="_blank" rel="noopener">
+            Make an Appointment →
+          </a>
+          <div className="psych-appointment-fine">You&apos;ll be taken to Joseph&apos;s secure booking calendar.</div>
         </div>
       </section>
     </>
