@@ -769,9 +769,9 @@
   .cta-band { grid-template-columns: minmax(0, 1fr); text-align: center; }
 }
 
-/* Ready to begin? (home) — centered variant of the CTA band */
-.home-cta-band { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.home-cta-band p { margin-left: auto; margin-right: auto; }
+/* Ready to begin? (home) — card is narrower and centered within the section;
+   everything inside (alignment, spacing, gradient, size) is unchanged. */
+.home-cta-narrow { max-width: 900px; margin-left: auto; margin-right: auto; }
 
 /* Buttons */
 .btn {

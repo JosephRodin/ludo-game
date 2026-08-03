@@ -259,7 +259,7 @@ export default async function HomePage() {
       {/* CTA band */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="section-inner">
-          <div className="cta-band home-cta-band reveal">
+          <div className="cta-band home-cta-narrow reveal">
             <div>
               <h2>Ready to begin?</h2>
               <p>
