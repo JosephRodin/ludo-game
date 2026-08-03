@@ -186,7 +186,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           {step === 1 && (
             <div className="therapy-form-card reg-panel">
               <h3>Your Information</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }} className="form-grid-2">
+              <div className="form-grid-2" style={{ marginBottom: '16px' }}>
                 <div className="form-field">
                   <label htmlFor="reg-firstName">First Name <span style={{ color: '#1E5F5F' }}>*</span></label>
                   <input id="reg-firstName" name="firstName" type="text" placeholder="e.g. Sarah" required value={info.firstName} onChange={handleInfoChange} />
@@ -334,7 +334,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   />
                 </div>
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }} className="form-grid-2">
+              <div className="form-grid-2" style={{ marginBottom: '24px' }}>
                 <div className="form-field">
                   <label htmlFor="reg-expiry">Expiry <span style={{ color: '#1E5F5F' }}>*</span></label>
                   <input

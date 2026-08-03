@@ -20,6 +20,11 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display), Georgia, serif;
+    /* Headings otherwise inherit the body's 1.7 paragraph line-height,
+       which reads as excessive gaps once a heading wraps to multiple
+       lines. Selectors that need something tighter (hero display type)
+       or looser already set their own line-height and take precedence. */
+    line-height: 1.25;
   }
 
   * {
@@ -115,6 +120,17 @@
     border-color: #7A9E7E;
   }
 
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 640px) {
+    .form-grid-2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
   .form-field textarea {
     resize: vertical;
     min-height: 120px;
@@ -197,8 +213,8 @@
 }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(20px);
+  opacity: 1 !important;
+  transform: none !important;
   transition: opacity 0.65s ease, transform 0.65s ease;
 }
 .reveal.is-visible {
