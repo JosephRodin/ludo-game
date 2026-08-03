@@ -40,5 +40,9 @@ next-env.d.ts
 *.db
 *.db-journal
 
+# Large local video assets (too large for git; need real hosting before deploy —
+# see public/videos/testimonials/README.md)
+/public/videos/**/*.mp4
+
 .vercel
 .env*

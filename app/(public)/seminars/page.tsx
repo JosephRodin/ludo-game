@@ -41,12 +41,21 @@ type SeminarWithRelations = {
   datesJson: string
 }
 
-type VideoTestimonial = {
-  id: string
-  quote: string
-  name: string
-  title: string | null
+type StudentVideo = {
+  src: string
+  label: string
 }
+
+// Local files for now — gitignored (too large for git). See
+// public/videos/testimonials/README.md for what needs to happen before deploy.
+const STUDENT_VIDEOS: StudentVideo[] = [
+  { src: '/videos/testimonials/benefits-of-trager-certification.mp4', label: 'Benefits of Trager® Certification' },
+  { src: '/videos/testimonials/how-trager-transformed-my-massage.mp4', label: 'How Trager® Transformed My Massage' },
+  {
+    src: '/videos/testimonials/what-inspired-me-to-take-trager-certification-training.mp4',
+    label: 'What Inspired Me to Take Trager® Certification Training',
+  },
+]
 
 async function getSeminars(category?: string) {
   const where: Record<string, unknown> = { status: 'published' }
@@ -77,11 +86,10 @@ export default async function SeminarsPage({
 }) {
   const params = await searchParams
   const category = params.category ?? 'all'
-  const [seminars, instructors, siteSettings, videoTestimonials] = await Promise.all([
+  const [seminars, instructors, siteSettings] = await Promise.all([
     getSeminars(category),
     prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
-    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, take: 3 }),
   ])
 
   const upcomingSeminars = seminars.filter((s) => isSeminarUpcoming(s.datesJson))
@@ -237,13 +245,11 @@ export default async function SeminarsPage({
             </div>
             <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
           </div>
-          {videoTestimonials.length > 0 && (
-            <div className="video-grid">
-              {videoTestimonials.map((t) => (
-                <VideoTestimonialCard key={t.id} testimonial={t} />
-              ))}
-            </div>
-          )}
+          <div className="video-grid">
+            {STUDENT_VIDEOS.map((v) => (
+              <VideoTestimonialCard key={v.src} video={v} />
+            ))}
+          </div>
         </div>
       </section>
 
@@ -296,24 +302,14 @@ function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
   )
 }
 
-function VideoTestimonialCard({ testimonial }: { testimonial: VideoTestimonial }) {
+function VideoTestimonialCard({ video }: { video: StudentVideo }) {
   return (
     <div className="video-card">
       <div className="video-thumb">
-        <PhotoSlot label={`Video testimonial from ${testimonial.name}`} />
-        <div className="play-btn" aria-hidden="true">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#194C46">
-            <path d="M8 5v14l11-7-11-7Z" />
-          </svg>
-        </div>
-        <span className="video-duration">Video</span>
+        <video src={video.src} controls preload="metadata" aria-label={video.label} />
       </div>
       <div className="video-body">
-        <h3 className="video-title">&quot;{testimonial.quote}&quot;</h3>
-        <div className="video-meta">
-          {testimonial.name}
-          {testimonial.title ? ` · ${testimonial.title}` : ''}
-        </div>
+        <h3 className="video-title">{video.label}</h3>
       </div>
     </div>
   )
