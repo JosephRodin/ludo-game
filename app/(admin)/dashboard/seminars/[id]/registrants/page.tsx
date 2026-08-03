@@ -4,11 +4,23 @@ import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PaymentStatusSelect from '@/components/dashboard/PaymentStatusSelect'
+import ExportRegistrationsButton from '@/components/dashboard/ExportRegistrationsButton'
 
 export const metadata: Metadata = { title: 'Registrants | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>
+}
+
+const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  unpaid: 'Unpaid',
+  paid: 'Paid',
+  refunded: 'Refunded',
+  failed: 'Failed',
+}
+
+function formatShortDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default async function RegistrantsPage({ params }: Props) {
@@ -42,14 +54,45 @@ export default async function RegistrantsPage({ params }: Props) {
     paid: { bg: '#D8EBD9', color: '#1E5F5F' },
     unpaid: { bg: '#FBEBC8', color: '#8a6d1d' },
     refunded: { bg: '#ECE7DC', color: '#53616B' },
+    failed: { bg: '#F6D9D3', color: '#a83a26' },
   }
+
+  const exportHeaders = [
+    'Name',
+    'Email',
+    'Phone',
+    'License',
+    'Ticket',
+    'Qty',
+    'Amount',
+    'Payment Status',
+    'Payment Date',
+    'Amount Paid',
+    'Payment Method',
+    'Registered',
+  ]
+
+  const exportRows = registrations.map((reg) => [
+    `${reg.firstName} ${reg.lastName}`,
+    reg.email,
+    reg.phone ?? '',
+    [reg.licenseType, reg.stateLicense].filter(Boolean).join(' '),
+    reg.ticketOption.name,
+    reg.quantity,
+    formatCurrency(reg.totalAmount),
+    PAYMENT_STATUS_LABELS[reg.paymentStatus] ?? reg.paymentStatus,
+    reg.paymentDate ? formatShortDate(reg.paymentDate) : '',
+    reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : '',
+    reg.paymentMethod ?? '',
+    formatShortDate(reg.createdAt),
+  ])
 
   return (
     <div>
       {/* Breadcrumb */}
       <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '20px', letterSpacing: '0.04em' }}>
         <Link href="/dashboard/seminars" style={{ color: '#1E5F5F', textDecoration: 'none' }}>
-          Seminars
+          Workshops
         </Link>
         <span style={{ margin: '0 8px' }}>›</span>
         <Link href={`/dashboard/seminars/${id}/edit`} style={{ color: '#1E5F5F', textDecoration: 'none' }}>
@@ -69,8 +112,8 @@ export default async function RegistrantsPage({ params }: Props) {
             </p>
           </div>
 
-          {/* Stats */}
-          <div style={{ display: 'flex', gap: '16px' }}>
+          {/* Stats + export */}
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
             <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center' }}>
               <div className="dash-stat-value" style={{ fontSize: '28px' }}>{registrations.length}</div>
               <div className="dash-stat-label" style={{ marginBottom: 0 }}>Registrations</div>
@@ -79,6 +122,11 @@ export default async function RegistrantsPage({ params }: Props) {
               <div className="dash-stat-value" style={{ fontSize: '28px' }}>{formatCurrency(totalRevenue)}</div>
               <div className="dash-stat-label" style={{ marginBottom: 0 }}>Paid Revenue</div>
             </div>
+            <ExportRegistrationsButton
+              headers={exportHeaders}
+              rows={exportRows}
+              filenamePrefix={`registrants-${seminar.slug}`}
+            />
           </div>
         </div>
       </div>
@@ -92,7 +140,7 @@ export default async function RegistrantsPage({ params }: Props) {
           </div>
         ) : (
           <div className="dash-table-wrap">
-            <table className="dash-table" style={{ minWidth: '900px' }}>
+            <table className="dash-table" style={{ minWidth: '1200px' }}>
               <thead>
                 <tr>
                   {[
@@ -104,6 +152,9 @@ export default async function RegistrantsPage({ params }: Props) {
                     'Qty',
                     'Amount',
                     'Payment Status',
+                    'Payment Date',
+                    'Amount Paid',
+                    'Method',
                     'Registered',
                   ].map((h) => (
                     <th key={h}>{h}</th>
@@ -112,12 +163,7 @@ export default async function RegistrantsPage({ params }: Props) {
               </thead>
               <tbody>
                 {registrations.map((reg) => {
-                  const registeredDate = new Date(reg.createdAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })
-                  const colors = statusColors[reg.paymentStatus] ?? statusColors.unpaid
+                  const registeredDate = formatShortDate(reg.createdAt)
 
                   return (
                     <tr key={reg.id}>
@@ -161,8 +207,20 @@ export default async function RegistrantsPage({ params }: Props) {
                         <PaymentStatusSelect
                           registrationId={reg.id}
                           current={reg.paymentStatus}
-                          colors={colors}
+                          colors={statusColors[reg.paymentStatus] ?? statusColors.unpaid}
                         />
+                      </td>
+                      {/* Payment Date */}
+                      <td data-label="Payment Date" style={{ whiteSpace: 'nowrap' }}>
+                        {reg.paymentDate ? formatShortDate(reg.paymentDate) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                      </td>
+                      {/* Amount Paid */}
+                      <td data-label="Amount Paid" style={{ whiteSpace: 'nowrap' }}>
+                        {reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                      </td>
+                      {/* Method */}
+                      <td data-label="Method" style={{ whiteSpace: 'nowrap' }}>
+                        {reg.paymentMethod ?? <span style={{ color: '#B7BFC4' }}>—</span>}
                       </td>
                       {/* Date */}
                       <td data-label="Registered" style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>

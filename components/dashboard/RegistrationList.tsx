@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { formatCurrency } from '@/lib/utils'
 import PaymentStatusSelect from './PaymentStatusSelect'
 import DeleteConfirmModal from './DeleteConfirmModal'
+import ExportRegistrationsButton from './ExportRegistrationsButton'
 
 interface Registration {
   id: string
@@ -15,15 +16,44 @@ interface Registration {
   quantity: number
   totalAmount: number
   paymentStatus: string
+  paymentDate: Date | null
+  paymentAmount: number | null
+  paymentMethod: string | null
   createdAt: Date
   seminar: { id: string; title: string }
   ticketOption: { name: string }
+}
+
+const PAYMENT_STATUS_LABELS: Record<string, string> = {
+  unpaid: 'Unpaid',
+  paid: 'Paid',
+  refunded: 'Refunded',
+  failed: 'Failed',
+}
+
+function formatShortDate(date: Date | string): string {
+  return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 export default function RegistrationList({ registrations }: { registrations: Registration[] }) {
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<Registration | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [search, setSearch] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return registrations.filter((r) => {
+      const matchesSearch =
+        !q ||
+        `${r.firstName} ${r.lastName}`.toLowerCase().includes(q) ||
+        r.email.toLowerCase().includes(q) ||
+        r.seminar.title.toLowerCase().includes(q)
+      const matchesStatus = statusFilter === 'all' || r.paymentStatus === statusFilter
+      return matchesSearch && matchesStatus
+    })
+  }, [registrations, search, statusFilter])
 
   const handleDelete = async () => {
     if (!deleteTarget) return
@@ -40,30 +70,105 @@ export default function RegistrationList({ registrations }: { registrations: Reg
     }
   }
 
+  const exportHeaders = [
+    'Name',
+    'Email',
+    'Workshop',
+    'Ticket',
+    'Qty',
+    'Total',
+    'Payment Status',
+    'Payment Date',
+    'Amount Paid',
+    'Payment Method',
+    'Submitted',
+  ]
+
+  const exportRows = filtered.map((r) => [
+    `${r.firstName} ${r.lastName}`,
+    r.email,
+    r.seminar.title,
+    r.ticketOption.name,
+    r.quantity,
+    formatCurrency(r.totalAmount),
+    PAYMENT_STATUS_LABELS[r.paymentStatus] ?? r.paymentStatus,
+    r.paymentDate ? formatShortDate(r.paymentDate) : '',
+    r.paymentAmount != null ? formatCurrency(r.paymentAmount) : '',
+    r.paymentMethod ?? '',
+    formatShortDate(r.createdAt),
+  ])
+
   return (
     <>
+      {/* Toolbar */}
+      <div className="dash-toolbar">
+        <input
+          type="search"
+          placeholder="Search by name, email, or workshop…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="dash-input"
+          style={{ flex: '1 1 240px', minWidth: '180px' }}
+        />
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="dash-select">
+          <option value="all">All Payment Statuses</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="refunded">Refunded</option>
+          <option value="failed">Failed</option>
+        </select>
+        <span className="dash-toolbar-count">
+          {filtered.length} of {registrations.length}
+        </span>
+        <div style={{ marginLeft: 'auto' }}>
+          <ExportRegistrationsButton headers={exportHeaders} rows={exportRows} filenamePrefix="registrations-export" />
+        </div>
+      </div>
+
       <div className="dash-card">
-        {registrations.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="dash-empty">
-            <p className="title">No registrations yet.</p>
+            <p className="title">
+              {registrations.length === 0 ? 'No registrations yet.' : 'No registrations match your filters.'}
+            </p>
+            {registrations.length > 0 && (
+              <button
+                onClick={() => {
+                  setSearch('')
+                  setStatusFilter('all')
+                }}
+                className="dash-btn dash-btn-outline dash-btn-sm"
+              >
+                Clear filters
+              </button>
+            )}
           </div>
         ) : (
           <div className="dash-table-wrap">
-            <table className="dash-table" style={{ minWidth: '1000px' }}>
+            <table className="dash-table" style={{ minWidth: '1300px' }}>
               <thead>
                 <tr>
-                  {['Name', 'Email', 'Seminar', 'Ticket', 'Qty', 'Total', 'Payment', 'Submitted', 'Actions'].map((h) => (
+                  {[
+                    'Name',
+                    'Email',
+                    'Workshop',
+                    'Ticket',
+                    'Qty',
+                    'Total',
+                    'Payment Status',
+                    'Payment Date',
+                    'Amount Paid',
+                    'Method',
+                    'Submitted',
+                    'Actions',
+                  ].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
-                {registrations.map((r) => {
-                  const date = new Date(r.createdAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                    year: 'numeric',
-                  })
+                {filtered.map((r) => {
+                  const date = formatShortDate(r.createdAt)
                   return (
                     <tr key={r.id}>
                       <td data-label="Name" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
@@ -72,7 +177,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                       <td data-label="Email">
                         <a href={`mailto:${r.email}`} className="cell-link">{r.email}</a>
                       </td>
-                      <td data-label="Seminar">
+                      <td data-label="Workshop">
                         <Link href={`/dashboard/seminars/${r.seminar.id}/registrants`} className="cell-link">
                           {r.seminar.title}
                         </Link>
@@ -80,8 +185,17 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                       <td data-label="Ticket" style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
                       <td data-label="Qty" style={{ textAlign: 'center' }}>{r.quantity}</td>
                       <td data-label="Total" style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatCurrency(r.totalAmount)}</td>
-                      <td data-label="Payment">
-                        <PaymentStatusSelect registrationId={r.id} current={r.paymentStatus} colors={{ bg: '', color: '' }} />
+                      <td data-label="Payment Status">
+                        <PaymentStatusSelect registrationId={r.id} current={r.paymentStatus} />
+                      </td>
+                      <td data-label="Payment Date" style={{ whiteSpace: 'nowrap' }}>
+                        {r.paymentDate ? formatShortDate(r.paymentDate) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                      </td>
+                      <td data-label="Amount Paid" style={{ whiteSpace: 'nowrap' }}>
+                        {r.paymentAmount != null ? formatCurrency(r.paymentAmount) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                      </td>
+                      <td data-label="Method" style={{ whiteSpace: 'nowrap' }}>
+                        {r.paymentMethod ?? <span style={{ color: '#B7BFC4' }}>—</span>}
                       </td>
                       <td data-label="Submitted" style={{ fontSize: '12px', whiteSpace: 'nowrap' }}>{date}</td>
                       <td data-label="Actions">

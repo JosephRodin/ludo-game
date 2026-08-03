@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { mockPaymentDetails, type PaymentStatus } from '../lib/payment'
 
 const prisma = new PrismaClient()
 
@@ -159,39 +160,43 @@ async function main() {
     },
   })
 
-  await prisma.ticketOption.createMany({
-    data: [
-      {
-        seminarId: seminar1.id,
-        name: 'Full Certification Package',
-        description: 'Both weekends: complete Trager Level 3 course',
-        price: 995,
-        sortOrder: 0,
-      },
-      {
-        seminarId: seminar1.id,
-        name: 'Weekend 1 Only',
-        description: 'April 17–19 · 3-day session',
-        price: 550,
-        seatsAvailable: 3,
-        sortOrder: 1,
-      },
-      {
-        seminarId: seminar1.id,
-        name: 'Weekend 2 Only',
-        description: 'April 25–26 · 2-day session',
-        price: 495,
-        sortOrder: 2,
-      },
-      {
-        seminarId: seminar1.id,
-        name: 'Deposit to Reserve Seat',
-        description: 'Hold your spot; balance due 7 days before',
-        price: 150,
-        sortOrder: 3,
-      },
-    ],
-  })
+  // createMany has no natural unique key to upsert on, so guard on count —
+  // otherwise re-running the seed duplicates ticket options every time.
+  if ((await prisma.ticketOption.count({ where: { seminarId: seminar1.id } })) === 0) {
+    await prisma.ticketOption.createMany({
+      data: [
+        {
+          seminarId: seminar1.id,
+          name: 'Full Certification Package',
+          description: 'Both weekends: complete Trager Level 3 course',
+          price: 995,
+          sortOrder: 0,
+        },
+        {
+          seminarId: seminar1.id,
+          name: 'Weekend 1 Only',
+          description: 'April 17–19 · 3-day session',
+          price: 550,
+          seatsAvailable: 3,
+          sortOrder: 1,
+        },
+        {
+          seminarId: seminar1.id,
+          name: 'Weekend 2 Only',
+          description: 'April 25–26 · 2-day session',
+          price: 495,
+          sortOrder: 2,
+        },
+        {
+          seminarId: seminar1.id,
+          name: 'Deposit to Reserve Seat',
+          description: 'Hold your spot; balance due 7 days before',
+          price: 150,
+          sortOrder: 3,
+        },
+      ],
+    })
+  }
   console.log('✓ Seminar 1: Trager® Level 3')
 
   // Seminar 2: Trager® Level 1 Tri Cities
@@ -227,38 +232,40 @@ async function main() {
     },
   })
 
-  await prisma.ticketOption.createMany({
-    data: [
-      {
-        seminarId: seminar2.id,
-        name: 'Full Certification Package',
-        description: 'Both weekends: complete Level 1 course',
-        price: 1345,
-        sortOrder: 0,
-      },
-      {
-        seminarId: seminar2.id,
-        name: 'Weekend 1 Only',
-        description: 'May 29–31 · 3-day session',
-        price: 750,
-        sortOrder: 1,
-      },
-      {
-        seminarId: seminar2.id,
-        name: 'Weekend 2 Only',
-        description: 'June 26–28 · 3-day session',
-        price: 695,
-        sortOrder: 2,
-      },
-      {
-        seminarId: seminar2.id,
-        name: 'Deposit to Reserve Seat',
-        description: 'Hold your spot; balance due 7 days before',
-        price: 150,
-        sortOrder: 3,
-      },
-    ],
-  })
+  if ((await prisma.ticketOption.count({ where: { seminarId: seminar2.id } })) === 0) {
+    await prisma.ticketOption.createMany({
+      data: [
+        {
+          seminarId: seminar2.id,
+          name: 'Full Certification Package',
+          description: 'Both weekends: complete Level 1 course',
+          price: 1345,
+          sortOrder: 0,
+        },
+        {
+          seminarId: seminar2.id,
+          name: 'Weekend 1 Only',
+          description: 'May 29–31 · 3-day session',
+          price: 750,
+          sortOrder: 1,
+        },
+        {
+          seminarId: seminar2.id,
+          name: 'Weekend 2 Only',
+          description: 'June 26–28 · 3-day session',
+          price: 695,
+          sortOrder: 2,
+        },
+        {
+          seminarId: seminar2.id,
+          name: 'Deposit to Reserve Seat',
+          description: 'Hold your spot; balance due 7 days before',
+          price: 150,
+          sortOrder: 3,
+        },
+      ],
+    })
+  }
   console.log('✓ Seminar 2: Trager® Level 1, Tri Cities')
 
   // Seminar 3: Somatic Foundations
@@ -293,25 +300,193 @@ async function main() {
     },
   })
 
-  await prisma.ticketOption.createMany({
-    data: [
-      {
-        seminarId: seminar3.id,
-        name: '4-Day Workshop',
-        description: 'November 13–16 · Full immersive experience',
-        price: 495,
-        sortOrder: 0,
-      },
-      {
-        seminarId: seminar3.id,
-        name: '2-Day Workshop',
-        description: 'November 15–16 · Weekend session',
-        price: 350,
-        sortOrder: 1,
-      },
-    ],
-  })
+  if ((await prisma.ticketOption.count({ where: { seminarId: seminar3.id } })) === 0) {
+    await prisma.ticketOption.createMany({
+      data: [
+        {
+          seminarId: seminar3.id,
+          name: '4-Day Workshop',
+          description: 'November 13–16 · Full immersive experience',
+          price: 495,
+          sortOrder: 0,
+        },
+        {
+          seminarId: seminar3.id,
+          name: '2-Day Workshop',
+          description: 'November 15–16 · Weekend session',
+          price: 350,
+          sortOrder: 1,
+        },
+      ],
+    })
+  }
   console.log('✓ Seminar 3: Somatic Foundations')
+
+  // Registrations — mock/demo payment data (no live processor yet, see lib/payment.ts).
+  // Guarded on one of the seed emails so re-running the seed doesn't create
+  // duplicates; doesn't touch any pre-existing (e.g. real test) registrations.
+  const seedRegistrationsExist = await prisma.registration.findFirst({
+    where: { email: 'amanda.reyes@example.com' },
+  })
+  if (!seedRegistrationsExist) {
+    const [s1Tickets, s2Tickets, s3Tickets] = await Promise.all([
+      prisma.ticketOption.findMany({ where: { seminarId: seminar1.id }, orderBy: { sortOrder: 'asc' } }),
+      prisma.ticketOption.findMany({ where: { seminarId: seminar2.id }, orderBy: { sortOrder: 'asc' } }),
+      prisma.ticketOption.findMany({ where: { seminarId: seminar3.id }, orderBy: { sortOrder: 'asc' } }),
+    ])
+
+    const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000)
+
+    const registrationsData: {
+      seminarId: string
+      ticketOptionId: string
+      quantity: number
+      totalAmount: number
+      firstName: string
+      lastName: string
+      email: string
+      phone: string
+      licenseType?: string
+      stateLicense?: string
+      createdAt: Date
+      outcome: PaymentStatus
+    }[] = [
+      {
+        seminarId: seminar1.id,
+        ticketOptionId: s1Tickets[0].id,
+        quantity: 1,
+        totalAmount: s1Tickets[0].price,
+        firstName: 'Amanda',
+        lastName: 'Reyes',
+        email: 'amanda.reyes@example.com',
+        phone: '206-555-0142',
+        licenseType: 'LMT',
+        stateLicense: 'WA-MT60214',
+        createdAt: daysAgo(10),
+        outcome: 'paid',
+      },
+      {
+        // Edge case: missing/pending payment — never charged.
+        seminarId: seminar1.id,
+        ticketOptionId: s1Tickets[3].id,
+        quantity: 1,
+        totalAmount: s1Tickets[3].price,
+        firstName: 'Devon',
+        lastName: 'Kessler',
+        email: 'devon.kessler@example.com',
+        phone: '253-555-0198',
+        licenseType: 'PT',
+        createdAt: daysAgo(2),
+        outcome: 'unpaid',
+      },
+      {
+        seminarId: seminar1.id,
+        ticketOptionId: s1Tickets[1].id,
+        quantity: 2,
+        totalAmount: s1Tickets[1].price * 2,
+        firstName: 'Priya',
+        lastName: 'Natarajan',
+        email: 'priya.n@example.com',
+        phone: '425-555-0177',
+        licenseType: 'LMT',
+        stateLicense: 'WA-MT58821',
+        createdAt: daysAgo(20),
+        outcome: 'refunded',
+      },
+      {
+        seminarId: seminar2.id,
+        ticketOptionId: s2Tickets[0].id,
+        quantity: 1,
+        totalAmount: s2Tickets[0].price,
+        firstName: 'Marcus',
+        lastName: 'Whitfield',
+        email: 'marcus.whitfield@example.com',
+        phone: '509-555-0113',
+        licenseType: 'LMT',
+        stateLicense: 'WA-MT61190',
+        createdAt: daysAgo(15),
+        outcome: 'paid',
+      },
+      {
+        // Edge case: failed payment attempt — no amount collected.
+        seminarId: seminar2.id,
+        ticketOptionId: s2Tickets[2].id,
+        quantity: 1,
+        totalAmount: s2Tickets[2].price,
+        firstName: 'Elena',
+        lastName: 'Voss',
+        email: 'elena.voss@example.com',
+        phone: '509-555-0166',
+        createdAt: daysAgo(5),
+        outcome: 'failed',
+      },
+      {
+        seminarId: seminar2.id,
+        ticketOptionId: s2Tickets[3].id,
+        quantity: 1,
+        totalAmount: s2Tickets[3].price,
+        firstName: 'Jordan',
+        lastName: 'Blake',
+        email: 'jordan.blake@example.com',
+        phone: '360-555-0109',
+        licenseType: 'PT',
+        createdAt: daysAgo(1),
+        outcome: 'unpaid',
+      },
+      {
+        seminarId: seminar3.id,
+        ticketOptionId: s3Tickets[0].id,
+        quantity: 1,
+        totalAmount: s3Tickets[0].price,
+        firstName: 'Sofia',
+        lastName: 'Marchetti',
+        email: 'sofia.marchetti@example.com',
+        phone: '206-555-0184',
+        licenseType: 'LMT',
+        stateLicense: 'WA-MT59944',
+        createdAt: daysAgo(8),
+        outcome: 'paid',
+      },
+      {
+        seminarId: seminar3.id,
+        ticketOptionId: s3Tickets[1].id,
+        quantity: 3,
+        totalAmount: s3Tickets[1].price * 3,
+        firstName: 'Owen',
+        lastName: 'Park',
+        email: 'owen.park@example.com',
+        phone: '206-555-0155',
+        createdAt: daysAgo(3),
+        outcome: 'failed',
+      },
+    ]
+
+    for (const r of registrationsData) {
+      const payment = mockPaymentDetails(r.totalAmount, r.createdAt, r.outcome)
+      await prisma.registration.create({
+        data: {
+          seminarId: r.seminarId,
+          ticketOptionId: r.ticketOptionId,
+          quantity: r.quantity,
+          totalAmount: r.totalAmount,
+          firstName: r.firstName,
+          lastName: r.lastName,
+          email: r.email,
+          phone: r.phone,
+          licenseType: r.licenseType ?? null,
+          stateLicense: r.stateLicense ?? null,
+          createdAt: r.createdAt,
+          paymentStatus: payment.paymentStatus,
+          paymentDate: payment.paymentDate,
+          paymentAmount: payment.paymentAmount,
+          paymentMethod: payment.paymentMethod,
+        },
+      })
+    }
+    console.log(`✓ Registrations seeded (${registrationsData.length}) with mock payment data`)
+  } else {
+    console.log('✓ Registrations already exist — skipping (idempotent seed)')
+  }
 
   console.log('\n✅ Seeding complete!')
   console.log('\nAdmin credentials:')

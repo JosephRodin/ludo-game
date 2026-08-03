@@ -111,7 +111,15 @@ model Registration {
   licenseType  String?
   stateLicense String?
 
-  paymentStatus String @default("unpaid") // unpaid | paid | refunded
+  paymentStatus String @default("unpaid") // unpaid | paid | refunded | failed
+
+  // Payment detail fields. Populated with mock/demo data until a real payment
+  // processor (Stripe, Square, etc.) is wired in — see lib/payment.ts. A real
+  // integration should write into these same fields from its webhook /
+  // confirmation payload; no schema changes should be needed.
+  paymentDate   DateTime?
+  paymentAmount Float?
+  paymentMethod String?
 
   createdAt DateTime @default(now())
 }
