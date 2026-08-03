@@ -14,7 +14,7 @@ export default async function RegistrationsPage() {
     <div>
       <div className="dash-page-head">
         <h1>Registrations</h1>
-        <p>{registrations.length} registration{registrations.length !== 1 ? 's' : ''} across all seminars</p>
+        <p>{registrations.length} registration{registrations.length !== 1 ? 's' : ''} across all workshops</p>
       </div>
 
       <RegistrationList registrations={registrations} />

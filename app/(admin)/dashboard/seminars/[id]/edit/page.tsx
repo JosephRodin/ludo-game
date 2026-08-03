@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import SeminarForm from '@/components/dashboard/SeminarForm'
 
-export const metadata: Metadata = { title: 'Edit Seminar | Admin' }
+export const metadata: Metadata = { title: 'Edit Workshop | Admin' }
 
 interface Props {
   params: Promise<{ id: string }>
@@ -28,7 +28,7 @@ export default async function EditSeminarPage({ params }: Props) {
       {/* Breadcrumb */}
       <nav style={{ fontSize: '12px', color: '#53616B', marginBottom: '20px', letterSpacing: '0.04em' }}>
         <Link href="/dashboard/seminars" style={{ color: '#1E5F5F', textDecoration: 'none' }}>
-          Seminars
+          Workshops
         </Link>
         <span style={{ margin: '0 8px' }}>›</span>
         <span style={{ color: '#1E1E1E' }}>{seminar.title}</span>
@@ -37,7 +37,7 @@ export default async function EditSeminarPage({ params }: Props) {
       </nav>
 
       <div className="dash-page-head">
-        <h1>Edit Seminar</h1>
+        <h1>Edit Workshop</h1>
       </div>
 
       <SeminarForm

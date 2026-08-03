@@ -536,37 +536,32 @@
   border-block: 1px solid rgba(30, 95, 95, 0.08);
 }
 
-/* Upcoming Seminars (home) — dark editorial redesign per reference */
-.seminars-preview { background: #2F383F; }
-.seminars-preview .eyebrow { color: #D4C4A8; }
-.seminars-preview .eyebrow::before { background: #D4C4A8; }
-.seminars-preview .section-head h2 { color: #FFFCF6; font-style: italic; font-weight: 500; }
-.seminars-preview .section-head p { color: rgba(255, 252, 246, 0.6); }
+/* Upcoming Workshops (home) — condition-card style, matching Conditions Treated (manual therapy) */
+.seminars-preview { background: #E0D0B6; }
 
-.course-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+.course-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .course-card {
   display: flex;
   flex-direction: column;
-  background: #53616B;
-  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(255, 252, 246, 0.96), rgba(248, 243, 234, 0.9));
+  border: 1px solid rgba(30, 95, 95, 0.14);
+  border-radius: 26px;
   overflow: hidden;
-  box-shadow: none;
-  transition: transform 0.28s ease;
+  box-shadow: 0 22px 64px rgba(47, 56, 63, 0.1);
+  transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
-.course-card:hover { transform: translateY(-6px); }
-.course-media { position: relative; height: 240px; flex: 0 0 auto; overflow: hidden; }
+.course-card:hover { transform: translateY(-6px); box-shadow: 0 30px 82px rgba(30, 95, 95, 0.16); }
+.course-media { position: relative; height: 250px; flex: 0 0 auto; overflow: hidden; background: #194C46; }
 .course-media img { object-fit: cover; object-position: center; transition: transform 0.5s ease; }
 .course-card:hover .course-media img { transform: scale(1.05); }
-.course-body { padding: 20px 22px 24px; display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 10px; background: transparent; }
-.course-card .text-link {
-  margin-top: auto;
-  padding: 10px 20px;
-  border: 1px solid rgba(255, 252, 246, 0.32);
-  border-radius: 999px;
-  color: #FFFCF6;
-  transition: border-color 0.22s ease, background 0.22s ease;
+.course-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(25, 76, 70, 0.02), rgba(25, 76, 70, 0.5));
 }
-.course-card .text-link:hover { border-color: #FFFCF6; background: rgba(255, 252, 246, 0.08); }
+.course-body { padding: 24px; display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 10px; background: #153E36; }
+.course-card .text-link { margin-top: auto; color: #FFFCF6; }
 .meta-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 0; }
 .meta {
   display: inline-flex;
@@ -580,7 +575,7 @@
   font-weight: 700;
   letter-spacing: 0.04em;
 }
-.course-body h3 { font-family: var(--font-cormorant), Georgia, serif; font-size: 21px; line-height: 1.28; margin: 2px 0 0; color: #FFFCF6; font-weight: 600; font-style: normal; }
+.course-body h3 { font-size: clamp(22px, 3vw, 26px); line-height: 1.28; margin: 2px 0 0; color: #FFFCF6; }
 .price {
   margin-top: 12px;
   display: inline-flex;
@@ -736,6 +731,26 @@
 }
 .dot.active { background: #194C46; width: 20px; border-radius: 4px; }
 
+/* Student Voices (home) — dark treatment matching the Upcoming Workshops band */
+.testimonials-dark-band { background: #2F383F; }
+.testimonials-dark-band .eyebrow { color: #D4C4A8; }
+.testimonials-dark-band .eyebrow::before { background: #D4C4A8; }
+.testimonials-dark-band .section-head h2 { color: #FFFCF6; }
+.testimonials-dark-band .nav-btn { background: #53616B; border: 1px solid rgba(255, 252, 246, 0.18); }
+.testimonials-dark-band .nav-btn svg { stroke: #FFFCF6; }
+.testimonials-dark-band .quote-card {
+  background: #53616B;
+  border: 1px solid rgba(255, 252, 246, 0.16);
+  box-shadow: none;
+}
+.testimonials-dark-band .quote-card:hover { box-shadow: none; }
+.testimonials-dark-band .quote-card::after { color: rgba(255, 252, 246, 0.12); }
+.testimonials-dark-band .quote-card p { color: #FFFCF6; }
+.testimonials-dark-band .quote-card strong { color: #FFFCF6; }
+.testimonials-dark-band .quote-card span { color: rgba(255, 252, 246, 0.85); }
+.testimonials-dark-band .dot { background: rgba(212, 196, 168, 0.4); }
+.testimonials-dark-band .dot.active { background: #FFFCF6; }
+
 /* CTA band */
 .cta-band {
   display: grid;
@@ -753,6 +768,10 @@
 @media (max-width: 640px) {
   .cta-band { grid-template-columns: minmax(0, 1fr); text-align: center; }
 }
+
+/* Ready to begin? (home) — centered variant of the CTA band */
+.home-cta-band { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.home-cta-band p { margin-left: auto; margin-right: auto; }
 
 /* Buttons */
 .btn {
@@ -787,7 +806,7 @@
   border: 1px solid rgba(30, 95, 95, 0.22);
 }
 .btn.secondary:hover {
-  background: rgba(122, 158, 126, 0.16);
+  background: #EBEEE4;
   box-shadow: 0 16px 36px rgba(30, 95, 95, 0.12);
 }
 .cta-band .btn.secondary { background: rgba(255, 255, 255, 0.94); }

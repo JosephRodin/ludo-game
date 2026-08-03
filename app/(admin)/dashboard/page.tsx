@@ -62,10 +62,10 @@ export default async function DashboardPage() {
     subHighlight: boolean
   }[] = [
     {
-      label: 'Seminars',
+      label: 'Workshops',
       href: '/dashboard/seminars',
       count: stats.seminarCount,
-      unit: stats.seminarCount === 1 ? 'seminar' : 'seminars',
+      unit: stats.seminarCount === 1 ? 'workshop' : 'workshops',
       sub: `${stats.upcomingSeminarCount} upcoming · ${stats.pastSeminarCount} past`,
       subHighlight: false,
     },

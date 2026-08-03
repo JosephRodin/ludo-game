@@ -95,7 +95,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
       <div className="dash-card">
         {filtered.length === 0 ? (
           <div className="dash-empty">
-            <p className="title">No seminars match your filters.</p>
+            <p className="title">No workshops match your filters.</p>
             <button
               onClick={() => { setSearch(''); setStatusFilter('all'); setFromDate(''); setToDate('') }}
               className="dash-btn dash-btn-outline dash-btn-sm"

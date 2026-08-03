@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const dateStr = dates[0]
     ? ` · ${formatDate(dates[0].start)}${dates.length > 1 ? `–${formatDate(dates[dates.length - 1].end)}` : ''}`
     : ''
-  const description = `Register for ${seminar.title}${dateStr} in ${seminar.location}. Professional seminar training with ${seminar.instructor?.name ?? 'Joseph Rodin'}.`
+  const description = `Register for ${seminar.title}${dateStr} in ${seminar.location}. Professional workshop training with ${seminar.instructor?.name ?? 'Joseph Rodin'}.`
   return {
     title: `Register for ${seminar.title}`,
     description,
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: `/seminars/${slug}/register`,
       type: 'website',
-      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin, Seminar Registration' }],
+      images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin, Workshop Registration' }],
     },
     twitter: {
       card: 'summary_large_image',

@@ -145,7 +145,7 @@ export default function InstructorForm({ instructorId, initial }: InstructorForm
       {showDeleteConfirm && (
         <DeleteConfirmModal
           title="Delete this instructor?"
-          message="This cannot be undone. If this instructor still has seminars assigned, the deletion will be blocked until those seminars are reassigned."
+          message="This cannot be undone. If this instructor still has workshops assigned, the deletion will be blocked until those workshops are reassigned."
           onConfirm={handleDelete}
           onCancel={() => setShowDeleteConfirm(false)}
           confirming={submitting}

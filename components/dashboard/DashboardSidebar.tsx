@@ -6,7 +6,7 @@ import { useState } from 'react'
 
 const links = [
   { href: '/dashboard', label: 'Dashboard', exact: true },
-  { href: '/dashboard/seminars', label: 'Seminars' },
+  { href: '/dashboard/seminars', label: 'Workshops' },
   { href: '/dashboard/instructors', label: 'Instructors' },
   { href: '/dashboard/registrations', label: 'Registrations' },
   { href: '/dashboard/appointments', label: 'Appointments' },

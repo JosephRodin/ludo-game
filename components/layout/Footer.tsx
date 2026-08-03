@@ -10,7 +10,7 @@ export default function Footer() {
             LMHC · LMT
           </p>
           <p style={{ fontSize: '13px', lineHeight: 1.7, margin: 0 }}>
-            Integrative psychotherapy, somatic manual therapy, and professional seminar
+            Integrative psychotherapy, somatic manual therapy, and professional workshop
             training in Seattle, WA.
           </p>
         </div>

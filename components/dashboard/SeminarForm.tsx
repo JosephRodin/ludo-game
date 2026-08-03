@@ -283,7 +283,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
             onChange={handleChange}
           />
           <div style={{ fontSize: '12px', color: '#53616B', marginTop: '5px' }}>
-            Embeds on the public seminar detail page.
+            Embeds on the public workshop detail page.
             {videoDetected && (
               <span style={{ color: videoDetected.type === 'unknown' ? '#c0392b' : '#2e7d32', marginLeft: '6px' }}>
                 {videoDetected.type === 'unknown'
@@ -299,7 +299,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
         <h3 className="dash-form-section-title">Gallery Images</h3>
         <div style={{ fontSize: '12px', color: '#53616B', marginTop: '-8px', marginBottom: '16px' }}>
-          Shown as a three-image row on the seminar page, above &ldquo;About This Course&rdquo;. Leave slots empty to skip.
+          Shown as a three-image row on the workshop page, above &ldquo;About This Course&rdquo;. Leave slots empty to skip.
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }} className="gallery-grid">
           {[0, 1, 2].map((i) => (
@@ -428,7 +428,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       {/* Actions */}
       <div className="dash-form-actions" style={{ alignItems: 'center' }}>
         <button type="submit" disabled={submitting} className="dash-btn dash-btn-primary">
-          {submitting ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Seminar'}
+          {submitting ? 'Saving…' : isEdit ? 'Save Changes' : 'Create Workshop'}
         </button>
         <button type="button" onClick={() => router.back()} className="dash-btn dash-btn-outline">
           Cancel
@@ -440,7 +440,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
             className="dash-btn dash-btn-danger"
             style={{ marginLeft: 'auto' }}
           >
-            Delete Seminar
+            Delete Workshop
           </button>
         )}
       </div>
@@ -448,8 +448,8 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
       {/* Delete confirmation */}
       {showDeleteConfirm && (
         <DeleteConfirmModal
-          title="Delete this seminar?"
-          message="This will permanently delete the seminar and all its ticket options. Existing registrations will also be deleted. This cannot be undone."
+          title="Delete this workshop?"
+          message="This will permanently delete the workshop and all its ticket options. Existing registrations will also be deleted. This cannot be undone."
           onConfirm={handleDelete}
           onCancel={() => setShowDeleteConfirm(false)}
           confirming={submitting}

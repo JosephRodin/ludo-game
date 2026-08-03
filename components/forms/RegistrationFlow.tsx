@@ -129,7 +129,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           </p>
           <div style={{ borderTop: '1px solid rgba(30,95,95,.14)', paddingTop: '18px', textAlign: 'left' }}>
             {[
-              ['Seminar', seminar.title],
+              ['Workshop', seminar.title],
               ['Dates', dateDisplay],
               ['Location', seminar.location],
               ['Ticket', selectedTicket?.name ?? ''],
@@ -157,7 +157,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
       <div className="reg-header">
         <div className="reg-header-inner">
           <Link href={`/seminars/${seminar.slug}`} className="back-link">
-            ← Back to Seminar Details
+            ← Back to Workshop Details
           </Link>
           <h1 style={{ marginBottom: '8px' }}>Complete Your Registration</h1>
           <p>

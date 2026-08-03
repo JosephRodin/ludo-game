@@ -5,12 +5,12 @@ import ContactForm from '@/components/forms/ContactForm'
 export const metadata: Metadata = {
   title: 'Contact',
   description:
-    'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming seminars. Responds within two business days.',
+    'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming workshops. Responds within two business days.',
   alternates: { canonical: '/contact' },
   openGraph: {
     title: 'Contact | Joseph Rodin',
     description:
-      'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming seminars. Responds within two business days.',
+      'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming workshops. Responds within two business days.',
     url: '/contact',
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Contact Joseph Rodin' }],
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Contact | Joseph Rodin',
     description:
-      'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming seminars. Responds within two business days.',
+      'Get in touch with Joseph Rodin regarding psychotherapy, manual therapy, or upcoming workshops. Responds within two business days.',
     images: ['/og-image.jpg'],
   },
 }
@@ -36,7 +36,7 @@ export default function ContactPage() {
             <em style={{ '--i': 1 } as React.CSSProperties}>Joseph</em>
           </h1>
           <p className="seminar-ocean-lead">
-            For enquiries about psychotherapy, manual therapy, or upcoming seminars, Joseph
+            For enquiries about psychotherapy, manual therapy, or upcoming workshops, Joseph
             responds within two business days.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function ContactPage() {
               <h2>We&apos;d love to hear from you.</h2>
               <p style={{ marginTop: '16px', maxWidth: '620px' }}>
                 Whether you&apos;re exploring psychotherapy, looking to book a manual therapy
-                session, or have a question about an upcoming seminar, reach out using the
+                session, or have a question about an upcoming workshop, reach out using the
                 form or the contact details below.
               </p>
 

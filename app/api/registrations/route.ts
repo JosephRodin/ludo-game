@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
     const seminar = await prisma.seminar.findUnique({ where: { id: seminarId } })
     if (!seminar) {
-      return NextResponse.json({ error: 'Seminar not found' }, { status: 404 })
+      return NextResponse.json({ error: 'Workshop not found' }, { status: 404 })
     }
 
     const ticketOption = await prisma.ticketOption.findUnique({ where: { id: ticketOptionId } })

@@ -109,7 +109,7 @@ export default function AboutPage() {
                 one cohesive wellness philosophy.
               </p>
               <p>
-                Joseph has trained hundreds of practitioners through his seminars and continues
+                Joseph has trained hundreds of practitioners through his workshops and continues
                 to work one-on-one with clients in both his psychotherapy and manual therapy
                 practices.
               </p>
@@ -177,7 +177,7 @@ export default function AboutPage() {
                 Get in Touch
               </Link>
               <Link href="/seminars" className="btn secondary">
-                Explore Seminars
+                Explore Workshops
               </Link>
             </div>
           </div>

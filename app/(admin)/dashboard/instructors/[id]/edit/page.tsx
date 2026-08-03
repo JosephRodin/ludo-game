@@ -38,12 +38,12 @@ export default async function EditInstructorPage({ params }: Props) {
 
       <InstructorForm instructorId={instructor.id} initial={instructor} />
 
-      <h3 className="dash-form-section-title">Seminar History ({instructor.seminars.length})</h3>
+      <h3 className="dash-form-section-title">Workshop History ({instructor.seminars.length})</h3>
 
       <div className="dash-card">
         {instructor.seminars.length === 0 ? (
           <div className="dash-empty">
-            <p className="title">No seminars assigned yet.</p>
+            <p className="title">No workshops assigned yet.</p>
           </div>
         ) : (
           <div className="dash-table-wrap">

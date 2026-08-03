@@ -36,7 +36,7 @@ export default async function InstructorsPage() {
             <table className="dash-table">
               <thead>
                 <tr>
-                  {['', 'Name', 'Credentials', 'Email', 'Seminars', 'Actions'].map((h) => (
+                  {['', 'Name', 'Credentials', 'Email', 'Workshops', 'Actions'].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -72,7 +72,7 @@ export default async function InstructorsPage() {
                     </td>
                     <td data-label="Credentials">{inst.credentials ?? '-'}</td>
                     <td data-label="Email">{inst.email ?? '-'}</td>
-                    <td data-label="Seminars" style={{ textAlign: 'center' }}>{inst._count.seminars}</td>
+                    <td data-label="Workshops" style={{ textAlign: 'center' }}>{inst._count.seminars}</td>
                     <td data-label="Actions">
                       <Link href={`/dashboard/instructors/${inst.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
                         Edit

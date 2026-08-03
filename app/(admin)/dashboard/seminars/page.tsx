@@ -3,7 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import SeminarList from '@/components/dashboard/SeminarList'
 
-export const metadata: Metadata = { title: 'Seminars | Admin' }
+export const metadata: Metadata = { title: 'Workshops | Admin' }
 
 async function getSeminars() {
   return prisma.seminar.findMany({
@@ -20,13 +20,13 @@ export default async function SeminarsPage() {
       <div className="dash-page-head">
         <div className="dash-page-head-row">
           <div>
-            <h1>Seminars</h1>
+            <h1>Workshops</h1>
             <p>
-              {seminars.length} seminar{seminars.length !== 1 ? 's' : ''} total
+              {seminars.length} workshop{seminars.length !== 1 ? 's' : ''} total
             </p>
           </div>
           <Link href="/dashboard/seminars/new" className="dash-btn dash-btn-primary">
-            + Add Seminar
+            + Add Workshop
           </Link>
         </div>
       </div>

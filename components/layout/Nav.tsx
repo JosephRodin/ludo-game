@@ -8,7 +8,7 @@ const navLinks = [
   { href: '/', label: 'Home', match: (p: string) => p === '/' },
   {
     href: '/seminars',
-    label: 'Seminars',
+    label: 'Workshops',
     match: (p: string) => p.startsWith('/seminars'),
   },
   {

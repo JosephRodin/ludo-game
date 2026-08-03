@@ -10,12 +10,12 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
   description:
-    'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+    'Integrative psychotherapy, somatic manual therapy, and professional workshop training in Seattle, WA.',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
     description:
-      'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+      'Integrative psychotherapy, somatic manual therapy, and professional workshop training in Seattle, WA.',
     url: '/',
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin, LMHC, LMT' }],
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
     description:
-      'Integrative psychotherapy, somatic manual therapy, and professional seminar training in Seattle, WA.',
+      'Integrative psychotherapy, somatic manual therapy, and professional workshop training in Seattle, WA.',
     images: ['/og-image.jpg'],
   },
 }
@@ -59,12 +59,12 @@ export default async function HomePage() {
           </h1>
           <p className="seminar-ocean-lead">
             Joseph Rodin offers integrative psychotherapy, somatic manual therapy, and
-            professional training seminars for practitioners across the Pacific Northwest and
+            professional training workshops for practitioners across the Pacific Northwest and
             beyond.
           </p>
           <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 30 }}>
             <Link href="/seminars" className="btn">
-              Explore Seminars
+              Explore Workshops
             </Link>
             <Link href="/contact" className="btn secondary">
               Work with Joseph
@@ -73,7 +73,7 @@ export default async function HomePage() {
           <nav className="ocean-service-nav" aria-label="Primary services">
             <Link href="/psychotherapy">Psychotherapy</Link>
             <span aria-hidden="true">·</span>
-            <Link href="/seminars">Seminars</Link>
+            <Link href="/seminars">Workshops</Link>
             <span aria-hidden="true">·</span>
             <Link href="/manual-therapy">Manual Therapy</Link>
           </nav>
@@ -111,7 +111,7 @@ export default async function HomePage() {
             />
             <PathCard
               number="02"
-              title="Seminars"
+              title="Workshops"
               description="Professional training in Trager® work, somatic movement, and neuromuscular bodywork for massage therapists, physical therapists, and movement educators."
               linkLabel="Browse Courses"
               href="/seminars"
@@ -144,13 +144,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Upcoming Seminars Preview */}
+      {/* Upcoming Workshops Preview */}
       <div className="seminars-preview">
         <section className="section">
           <div className="section-inner">
             <div className="section-head reveal">
               <div className="head-copy">
-                <p className="eyebrow">Upcoming Seminars</p>
+                <p className="eyebrow">Upcoming Workshops</p>
                 <h2>Bodywork in Motion.</h2>
               </div>
               <p>
@@ -212,7 +212,7 @@ export default async function HomePage() {
 
             <div style={{ textAlign: 'center', marginTop: '40px' }}>
               <Link href="/seminars" className="btn secondary reveal">
-                View All Upcoming Seminars →
+                View All Upcoming Workshops →
               </Link>
             </div>
           </div>
@@ -238,7 +238,7 @@ export default async function HomePage() {
                 and bodywork education.
               </p>
               <p>
-                He has trained hundreds of practitioners through his seminars and continues to
+                He has trained hundreds of practitioners through his workshops and continues to
                 work one-on-one with clients in both his therapy and manual therapy practices.
               </p>
               <Link href="/about" className="btn secondary">
@@ -250,7 +250,7 @@ export default async function HomePage() {
       </section>
 
       {/* Testimonials */}
-      <section className="section">
+      <section className="section testimonials-dark-band">
         <div className="section-inner">
           <TestimonialCarousel testimonials={testimonials} />
         </div>
@@ -259,11 +259,11 @@ export default async function HomePage() {
       {/* CTA band */}
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="section-inner">
-          <div className="cta-band reveal">
+          <div className="cta-band home-cta-band reveal">
             <div>
               <h2>Ready to begin?</h2>
               <p>
-                For psychotherapy, manual therapy, or seminar questions, send a message and
+                For psychotherapy, manual therapy, or workshop questions, send a message and
                 Joseph will be in touch.
               </p>
             </div>

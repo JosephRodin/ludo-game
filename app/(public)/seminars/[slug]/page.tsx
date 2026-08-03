@@ -21,7 +21,7 @@ async function getSeminar(slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const seminar = await getSeminar(slug)
-  if (!seminar) return { title: 'Seminar Not Found' }
+  if (!seminar) return { title: 'Workshop Not Found' }
   const description = seminar.aboutCourse?.slice(0, 160) ?? undefined
   return {
     title: seminar.title,
@@ -70,7 +70,7 @@ export default async function SeminarDetailPage({ params }: Props) {
         <div className="section-inner">
           <div className="detail-shell reveal">
             <Link href="/seminars" className="back-link">
-              ← Back to Seminars
+              ← Back to Workshops
             </Link>
             {seminar.level && (
               <p className="eyebrow">

@@ -111,7 +111,7 @@ export default function ContactForm() {
           <option value="">Select a reason…</option>
           <option value="Psychotherapy">Psychotherapy</option>
           <option value="Manual Therapy">Manual Therapy</option>
-          <option value="Seminar Question">Seminar Question</option>
+          <option value="Workshop Question">Workshop Question</option>
           <option value="General">General</option>
         </select>
       </div>

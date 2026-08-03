@@ -63,7 +63,7 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   } catch (err: any) {
     if (err?.code === 'P2003') {
       return NextResponse.json(
-        { error: 'This instructor still has seminars assigned. Reassign or remove those seminars first.' },
+        { error: 'This instructor still has workshops assigned. Reassign or remove those workshops first.' },
         { status: 400 }
       )
     }
