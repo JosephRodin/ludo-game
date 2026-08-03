@@ -97,22 +97,22 @@ export default async function SeminarsPage({
 
   return (
     <>
-      {/* Hero — do not modify (video background, title, subtitle, description) */}
-      <section className="hero-ocean seminars-ocean-hero" aria-label="Seminars and courses introduction">
+      {/* Hero (video background, title, subtitle, description) */}
+      <section className="hero-ocean seminars-ocean-hero" aria-label="Workshops and courses introduction">
         <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
           {siteSettings.heroVideoUrl ? (
-            <PhotoSlot label="Seminar/workshop hero background video" src={siteSettings.heroVideoUrl} isVideo />
+            <PhotoSlot label="Workshop hero background video" src={siteSettings.heroVideoUrl} isVideo />
           ) : (
             <PhotoSlot
-              label="Seminar/workshop hero, group training in progress"
+              label="Workshop hero, group training in progress"
               src="/images/site/trager-bodywork.jpg"
             />
           )}
         </div>
         <div className="hero-ocean-content seminar-ocean-content reveal">
           <div className="ocean-kicker">Professional Training</div>
-          <h1 className="seminar-ocean-title" aria-label="Seminars and Courses">
-            <span style={{ '--i': 0 } as React.CSSProperties}>Seminars</span>
+          <h1 className="seminar-ocean-title" aria-label="Workshops and Courses">
+            <span style={{ '--i': 0 } as React.CSSProperties}>Workshops</span>
             <em style={{ '--i': 1 } as React.CSSProperties}>&amp;</em>
             <span style={{ '--i': 2 } as React.CSSProperties}>Courses</span>
           </h1>
@@ -124,7 +124,7 @@ export default async function SeminarsPage({
         </div>
         <div className="ocean-wave-line one" aria-hidden="true" />
         <div className="ocean-wave-line two" aria-hidden="true" />
-        <a className="hero-scroll-cue" href="#seminar-catalog" aria-label="Scroll to seminar catalog">
+        <a className="hero-scroll-cue" href="#seminar-catalog" aria-label="Scroll to workshop catalog">
           <span />
         </a>
       </section>
