@@ -1725,7 +1725,7 @@
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .about-ocean-title { gap: 0.08em; }
-.about-content-section { padding-top: 76px; padding-bottom: 58px; }
+.about-content-section { padding-top: 76px; padding-bottom: 58px; background: #E0D0B6; }
 
 /* About hero — card-style panel with portrait + copy, per design reference */
 .about-hero-ocean {
@@ -1896,8 +1896,8 @@
   align-items: center;
   gap: 20px;
   border-radius: 30px;
-  background: linear-gradient(135deg, #1E5F5F, #7A9E7E);
-  box-shadow: 0 22px 64px rgba(30, 95, 95, 0.18);
+  background: #2F383F;
+  box-shadow: 0 22px 64px rgba(47, 56, 63, 0.24);
 }
 .about-page-cta h2 { color: #fff; font-size: clamp(26px, 3.6vw, 40px); }
 .about-page-cta .hero-actions { justify-content: flex-end; }
