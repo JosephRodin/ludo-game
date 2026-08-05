@@ -822,8 +822,9 @@
   border: 1px solid rgba(30, 95, 95, 0.22);
 }
 .btn.secondary:hover {
-  background: #EBEEE4;
-  box-shadow: 0 16px 36px rgba(30, 95, 95, 0.12);
+  color: #fff;
+  background: linear-gradient(135deg, #194C46, #7A9E7E);
+  box-shadow: 0 22px 48px rgba(30, 95, 95, 0.26);
 }
 .cta-band .btn.secondary { background: rgba(255, 255, 255, 0.94); }
 
