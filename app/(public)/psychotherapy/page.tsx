@@ -39,18 +39,6 @@ const whoCards = [
     image: '/images/site/therapy-couples.jpg',
   },
   {
-    title: 'Trauma-Informed',
-    description:
-      'People seeking trauma-informed care grounded in somatic and body-based approaches.',
-    image: '/images/site/therapy-family.jpg',
-  },
-  {
-    title: 'Somatic, DBT & Mindfulness-Based',
-    description:
-      'Those exploring a deeper connection between body, mind, and emotional well-being.',
-    image: '/images/site/therapy-mindfulness-body-awareness.png',
-  },
-  {
     title: 'Professionals & Practitioners',
     description: 'Professionals and practitioners seeking integrative personal growth work.',
     image: '/images/site/therapy-group.jpg',
@@ -72,7 +60,7 @@ export default function PsychotherapyPage() {
           <div className="ocean-kicker">&quot;Living in Mindfulness&quot;</div>
           <h1 className="seminar-ocean-title therapy-ocean-title" aria-label="Psychotherapy">
             <span style={{ '--i': 0 } as React.CSSProperties}>Psycho</span>
-            <em style={{ '--i': 1 } as React.CSSProperties}>therapy</em>
+            <em style={{ '--i': 1, fontStyle: 'normal' } as React.CSSProperties}>therapy</em>
           </h1>
           <div className="ocean-credentials">Mindfulness-Based Psychotherapy · Seattle, WA &amp; Telehealth</div>
           <p className="seminar-ocean-lead">
@@ -103,7 +91,7 @@ export default function PsychotherapyPage() {
           <div className="section-head reveal">
             <div className="head-copy">
               <p className="eyebrow">Services</p>
-              <h2>Who Joseph works with.</h2>
+              <h2>Who this work is for.</h2>
             </div>
           </div>
           <div className="who-grid">
@@ -165,8 +153,8 @@ export default function PsychotherapyPage() {
             Begin your <em>journey</em>.
           </h2>
           <p>
-            Ready to schedule a session? Book directly through Zoho — pick a time that works for
-            you and Joseph will confirm the details.
+            Ready to schedule a session? Choose a time that works for you and we will confirm
+            the details.
           </p>
           <a className="psych-appointment-cta" href={ZOHO_BOOKING_URL} target="_blank" rel="noopener">
             Make an Appointment →

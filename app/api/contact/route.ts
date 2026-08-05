@@ -19,12 +19,12 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, phone, reason, message } = await req.json()
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Name, email and message are required' }, { status: 400 })
+    const { email, phone, message } = await req.json()
+    if (!email || !message) {
+      return NextResponse.json({ error: 'Email and message are required' }, { status: 400 })
     }
     await prisma.contactSubmission.create({
-      data: { name, email, phone: phone ?? null, reason: reason ?? null, message },
+      data: { name: email, email, phone: phone ?? null, message },
     })
     return NextResponse.json({ ok: true })
   } catch {

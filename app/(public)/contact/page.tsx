@@ -28,16 +28,14 @@ export default function ContactPage() {
   return (
     <>
       {/* Hero */}
-      <section className="hero-ocean psychotherapy-ocean-hero" aria-label="Contact introduction">
+      <section className="hero-ocean psychotherapy-ocean-hero contact-ocean-hero" aria-label="Contact introduction">
         <div className="hero-ocean-content seminar-ocean-content reveal">
           <div className="ocean-kicker">Get in Touch</div>
-          <h1 className="seminar-ocean-title therapy-ocean-title" aria-label="Contact Joseph">
+          <h1 className="seminar-ocean-title therapy-ocean-title" aria-label="Contact">
             <span style={{ '--i': 0 } as React.CSSProperties}>Contact</span>
-            <em style={{ '--i': 1 } as React.CSSProperties}>Joseph</em>
           </h1>
           <p className="seminar-ocean-lead">
-            For enquiries about psychotherapy, manual therapy, or upcoming workshops, Joseph
-            responds within two business days.
+            Inquire below about psychotherapy, manual therapy, or upcoming workshops.
           </p>
         </div>
         <div className="ocean-wave-line one" aria-hidden="true" />
@@ -50,7 +48,7 @@ export default function ContactPage() {
           <div className="contact-layout">
             {/* Info */}
             <div className="reveal">
-              <h2>We&apos;d love to hear from you.</h2>
+              <h2>I&apos;d Love to Hear From You</h2>
               <p style={{ marginTop: '16px', maxWidth: '620px' }}>
                 Whether you&apos;re exploring psychotherapy, looking to book a manual therapy
                 session, or have a question about an upcoming workshop, reach out using the
@@ -93,7 +91,10 @@ export default function ContactPage() {
                 <p className="eyebrow" style={{ marginBottom: '8px' }}>
                   Looking to book a session?
                 </p>
-                <p>For appointment requests, visit the dedicated booking forms on each service page.</p>
+                <p>
+                  Here are the quick links to book sessions for psychotherapy or manual therapy
+                  sessions.
+                </p>
                 <div className="btn-row">
                   <Link href="/psychotherapy" className="btn">
                     Book Psychotherapy

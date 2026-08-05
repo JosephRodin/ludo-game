@@ -76,11 +76,11 @@ export default function AboutPage() {
               LMHC · LMT · Certified Trager® Practitioner &amp; Instructor · Seattle, WA
             </div>
             <nav className="about-hero-nav" aria-label="About page sections">
-              <a href="#origin">Our Origin</a>
+              <a href="#origin">Origin</a>
               <span aria-hidden="true">|</span>
-              <a href="#mission">Our Mission</a>
+              <a href="#mission">Mission</a>
               <span aria-hidden="true">|</span>
-              <a href="#values">Our Values</a>
+              <a href="#values">Values</a>
             </nav>
           </div>
         </div>
@@ -91,10 +91,10 @@ export default function AboutPage() {
         <div className="section-inner">
           <article className="about-origin-card reveal" data-tilt>
             <div className="about-origin-media">
-              <PhotoSlot label="Joseph Rodin, practitioner at work" src="/images/site/about-origin-trager-session.jpg" />
+              <PhotoSlot label="Joseph Rodin, practitioner at work" src="/images/site/about-origin-hands-on-session.jpg" />
             </div>
             <div className="about-origin-copy">
-              <p className="eyebrow">Our Origin</p>
+              <p className="eyebrow">Origin</p>
               <h2>Healing happens when mind and body work in harmony.</h2>
               <p>
                 Joseph Rodin is a Licensed Mental Health Counselor (LMHC) and Licensed Massage
@@ -123,14 +123,13 @@ export default function AboutPage() {
         <div className="section-inner">
           <div className="about-promise-mission">
             <article className="about-statement-card about-quote-card reveal">
-              <p className="eyebrow">Our Promise</p>
               <p>
                 &quot;We meet you where you are, guide you toward where you want to be, and
                 support you in discovering the healing that already lives within you.&quot;
               </p>
             </article>
             <article className="about-statement-card reveal">
-              <p className="eyebrow">Our Mission</p>
+              <p className="eyebrow">Mission</p>
               <h2>Guide individuals toward deeper self-awareness and embodied presence.</h2>
               <p>
                 Through therapeutic practices that honor the body&apos;s wisdom, Joseph&apos;s
@@ -147,7 +146,7 @@ export default function AboutPage() {
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
-              <p className="eyebrow">Our Values</p>
+              <p className="eyebrow">Values</p>
               <h2>What guides this practice.</h2>
             </div>
           </div>

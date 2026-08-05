@@ -4,10 +4,8 @@ import { useState } from 'react'
 
 export default function ContactForm() {
   const [form, setForm] = useState({
-    name: '',
     email: '',
     phone: '',
-    reason: '',
     message: '',
   })
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
@@ -65,18 +63,6 @@ export default function ContactForm() {
   return (
     <form onSubmit={handleSubmit}>
       <div className="form-field" style={{ marginBottom: '16px' }}>
-        <label htmlFor="contact-name">Name <span style={{ color: '#1E5F5F' }}>*</span></label>
-        <input
-          id="contact-name"
-          name="name"
-          type="text"
-          placeholder="Your full name"
-          required
-          value={form.name}
-          onChange={handleChange}
-        />
-      </div>
-      <div className="form-field" style={{ marginBottom: '16px' }}>
         <label htmlFor="contact-email">Email Address <span style={{ color: '#1E5F5F' }}>*</span></label>
         <input
           id="contact-email"
@@ -98,22 +84,6 @@ export default function ContactForm() {
           value={form.phone}
           onChange={handleChange}
         />
-      </div>
-      <div className="form-field" style={{ marginBottom: '16px' }}>
-        <label htmlFor="contact-reason">Reason for Enquiry <span style={{ color: '#1E5F5F' }}>*</span></label>
-        <select
-          id="contact-reason"
-          name="reason"
-          required
-          value={form.reason}
-          onChange={handleChange}
-        >
-          <option value="">Select a reason…</option>
-          <option value="Psychotherapy">Psychotherapy</option>
-          <option value="Manual Therapy">Manual Therapy</option>
-          <option value="Workshop Question">Workshop Question</option>
-          <option value="General">General</option>
-        </select>
       </div>
       <div className="form-field" style={{ marginBottom: '20px' }}>
         <label htmlFor="contact-message">Message <span style={{ color: '#1E5F5F' }}>*</span></label>

@@ -200,7 +200,7 @@ export default async function SeminarsPage({
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
-              <p className="eyebrow">Our Instructors</p>
+              <p className="eyebrow">Collaborators</p>
               <h2>
                 Expert practitioners.
                 <br />
@@ -241,7 +241,7 @@ export default async function SeminarsPage({
           <div className="section-head reveal">
             <div className="head-copy">
               <p className="eyebrow">What Students Are Saying</p>
-              <h2>Hear from practitioners.</h2>
+              <h2>Here&apos;s what students have to say about attending our workshops.</h2>
             </div>
             <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
           </div>
@@ -259,7 +259,7 @@ export default async function SeminarsPage({
           <div className="signup-card reveal">
             <div className="signup-text">
               <p className="eyebrow">Stay in the Loop</p>
-              <h2>Add me to your list.</h2>
+              <h2>Join the workshop newsletter.</h2>
               <p>
                 Get notified when new workshops open for registration — no spam, just dates as
                 they&apos;re scheduled.

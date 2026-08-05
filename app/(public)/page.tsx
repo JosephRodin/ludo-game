@@ -71,9 +71,9 @@ export default async function HomePage() {
             </Link>
           </div>
           <nav className="ocean-service-nav" aria-label="Primary services">
-            <Link href="/psychotherapy">Psychotherapy</Link>
-            <span aria-hidden="true">·</span>
             <Link href="/seminars">Workshops</Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/psychotherapy">Psychotherapy</Link>
             <span aria-hidden="true">·</span>
             <Link href="/manual-therapy">Manual Therapy</Link>
           </nav>
@@ -257,7 +257,7 @@ export default async function HomePage() {
       </section>
 
       {/* CTA band */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section">
         <div className="section-inner">
           <div className="cta-band home-cta-narrow reveal">
             <div>

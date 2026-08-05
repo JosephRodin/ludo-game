@@ -66,10 +66,10 @@ export default function ManualTherapyPage() {
           <PhotoSlot label="Manual therapy hero, hands-on treatment setting" src="/images/site/manual-therapy-hero-2.png" />
         </div>
         <div className="hero-ocean-content seminar-ocean-content reveal">
-          <div className="ocean-kicker">&quot;Restore. Align. Heal.&quot;</div>
+          <div className="ocean-kicker">Restore. Align. Heal.</div>
           <h1 className="seminar-ocean-title therapy-ocean-title manual-ocean-title" aria-label="Manual Therapy">
             <span style={{ '--i': 0 } as React.CSSProperties}>Manual</span>
-            <em style={{ '--i': 1 } as React.CSSProperties}>Therapy</em>
+            <em style={{ '--i': 1, fontStyle: 'normal' } as React.CSSProperties}>Therapy</em>
           </h1>
           <div className="ocean-credentials">Structural Manual Therapy · Seattle, WA</div>
           <p className="seminar-ocean-lead">
