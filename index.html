@@ -3,35 +3,825 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello World</title>
+    <title>Ludo Game</title>
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
         body {
-            font-family: system-ui, sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
-            margin: 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
         }
-        .container {
-            text-align: center;
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        .header h1 {
+            color: #1e3c72;
+            font-size: 2rem;
+        }
+        .game-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .player-turn {
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        .player-turn.red { background: #ff4444; color: white; }
+        .player-turn.green { background: #44aa44; color: white; }
+        .player-turn.yellow { background: #ffdd00; color: #333; }
+        .player-turn.blue { background: #4488ff; color: white; }
+        .dice-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+            border: 3px solid #ddd;
+        }
+        .dice:hover:not(.disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .dice.rolling {
+            animation: roll 0.5s ease-in-out;
+        }
+        @keyframes roll {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(90deg) scale(1.1); }
+            50% { transform: rotate(180deg) scale(1); }
+            75% { transform: rotate(270deg) scale(1.1); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .dice.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .dice-dot {
+            width: 14px;
+            height: 14px;
+            background: #333;
+            border-radius: 50%;
+            margin: 3px;
+        }
+        .dice-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        .roll-btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.1s;
+        }
+        .roll-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .roll-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .board-container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            margin: 0 auto;
+        }
+        .board {
+            width: 100%;
+            height: 100%;
+            background: #f5f0e1;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.1);
+        }
+        .path-cell {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ddd;
+            font-size: 10px;
+            color: #666;
+        }
+        .path-cell.safe {
+            background: #fff3cd;
+        }
+        .path-cell.start {
+            background: #e8f5e9;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .path-cell.home {
+            background: #e3f2fd;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .path-cell.center {
+            background: #fce4ec;
+            border: 3px solid #e91e63;
+        }
+        .home-base {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .home-base.red { top: 0; left: 0; background: #ffebee; }
+        .home-base.green { top: 0; right: 0; background: #e8f5e9; }
+        .home-base.yellow { bottom: 0; right: 0; background: #fffde7; }
+        .home-base.blue { bottom: 0; left: 0; background: #e3f2fd; }
+        .home-quadrant {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        .home-quadrant.red-q { background: #ffcdd2; border-color: #ef5350; }
+        .home-quadrant.green-q { background: #c8e6c9; border-color: #66bb6a; }
+        .home-quadrant.yellow-q { background: #fff9c4; border-color: #ffeb3b; }
+        .home-quadrant.blue-q { background: #bbdefb; border-color: #42a5f5; }
+        .home-label {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        .home-label.red { color: #c62828; }
+        .home-label.green { color: #2e7d32; }
+        .home-label.yellow { color: #f57f17; }
+        .home-label.blue { color: #1565c0; }
+        .piece-slot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px dashed #aaa;
+            margin: 3px;
+            position: relative;
+            transition: all 0.2s;
+        }
+        .piece-slot.occupied {
+            border-style: solid;
+            border-width: 3px;
+        }
+        .piece {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        .piece:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            z-index: 20;
+        }
+        .piece.selected {
+            transform: translate(-50%, -50%) scale(1.25);
+            box-shadow: 0 0 0 4px rgba(255,255,255,0.8), 0 5px 20px rgba(0,0,0,0.5);
+            z-index: 30;
+        }
+        .piece.red { background: #ef5350; border-color: #c62828; }
+        .piece.green { background: #66bb6a; border-color: #2e7d32; }
+        .piece.yellow { background: #ffeb3b; border-color: #f57f17; }
+        .piece.blue { background: #42a5f5; border-color: #1565c0; }
+        .piece-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+        .piece.yellow .piece-number { color: #333; text-shadow: 1px 1px 2px rgba(255,255,255,0.8); }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
         }
-        h1 {
-            font-size: 4rem;
-            margin-bottom: 1rem;
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
         }
-        p {
-            font-size: 1.5rem;
-            opacity: 0.9;
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .winner-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .winner-modal.show {
+            display: flex;
+        }
+        .winner-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn {
+            from { transform: scale(0.5); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .winner-content h2 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+        .winner-content .winner-name {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .winner-content .winner-name.red { color: #ef5350; }
+        .winner-content .winner-name.green { color: #66bb6a; }
+        .winner-content .winner-name.yellow { color: #ffeb3b; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        .winner-content .winner-name.blue { color: #42a5f5; }
+        .players-info {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .player-info {
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        .player-info.red { background: #ffebee; }
+        .player-info.green { background: #e8f5e9; }
+        .player-info.yellow { background: #fffde7; }
+        .player-info.blue { background: #e3f2fd; }
+        .player-info .pieces-home { color: #ef5350; font-weight: bold; }
+        .player-info .pieces-out { color: #66bb6a; font-weight: bold; }
+        .player-info .pieces-finished { color: #42a5f5; font-weight: bold; }
+        @media (max-width: 650px) {
+            .board-container {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1;
+            }
+            .game-container {
+                padding: 15px;
+            }
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .players-info {
+                grid-template-columns: repeat(2, 1fr);
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Hello World!</h1>
-        <p>Welcome to your landing page</p>
+    <div class="game-container">
+        <div class="header">
+            <h1>🎲 Ludo Game</h1>
+            <div class="game-info">
+                <div class="players-info" id="playersInfo"></div>
+                <div class="dice-container">
+                    <div class="dice" id="dice">
+                        <div class="dice-dot" style="grid-column: 2; grid-row: 2;"></div>
+                    </div>
+                    <div class="dice-value" id="diceValue">-</div>
+                    <button class="roll-btn" id="rollBtn" onclick="rollDice()">Roll Dice</button>
+                </div>
+            </div>
+        </div>
+        <div class="board-container">
+            <div class="board" id="board"></div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="newGame()">New Game</button>
+            <button class="btn btn-secondary" onclick="toggleRules()">Rules</button>
+        </div>
     </div>
+
+    <div class="winner-modal" id="winnerModal">
+        <div class="winner-content">
+            <h2>🎉 Game Over!</h2>
+            <div class="winner-name" id="winnerName"></div>
+            <p id="winnerStats"></p>
+            <button class="btn btn-primary" onclick="newGame(); hideWinner()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const COLORS = ['red', 'green', 'yellow', 'blue'];
+        const COLOR_NAMES = { red: 'Red', green: 'Green', yellow: 'Yellow', blue: 'Blue' };
+        const START_POSITIONS = { red: 0, green: 13, yellow: 26, blue: 39 };
+        const HOME_PATH_STARTS = { red: 51, green: 57, yellow: 63, blue: 69 };
+        const BOARD_SIZE = 15;
+        const CELL_SIZE = 40;
+
+        let gameState = {
+            currentPlayer: 0,
+            diceValue: 0,
+            diceRolled: false,
+            mustRollAgain: false,
+            pieces: {},
+            winner: null,
+            gameStarted: false
+        };
+
+        const PATH_COORDS = [];
+        function generatePathCoords() {
+            for (let i = 0; i < 52; i++) {
+                let x, y;
+                if (i < 6) { x = 6 + i; y = 6; }
+                else if (i < 12) { x = 11; y = 6 + (i - 5); }
+                else if (i === 12) { x = 11; y = 7; }
+                else if (i < 19) { x = 11 - (i - 12); y = 7; }
+                else if (i < 25) { x = 5; y = 7 + (i - 18); }
+                else if (i === 25) { x = 5; y = 13; }
+                else if (i < 32) { x = 5 - (i - 25); y = 13; }
+                else if (i < 38) { x = 0; y = 13 - (i - 31); }
+                else if (i === 38) { x = 0; y = 7; }
+                else if (i < 45) { x = (i - 38); y = 7; }
+                else if (i < 51) { x = 7; y = 7 - (i - 44); }
+                else { x = 7; y = 0; }
+                PATH_COORDS[i] = { x, y };
+            }
+            for (let color of COLORS) {
+                for (let i = 0; i < 6; i++) {
+                    let hx, hy;
+                    const start = HOME_PATH_STARTS[color];
+                    if (color === 'red') { hx = 7; hy = 1 + i; }
+                    else if (color === 'green') { hx = 7 - i; hy = 7; }
+                    else if (color === 'yellow') { hx = 7; hy = 13 - i; }
+                    else { hx = 1 + i; hy = 7; }
+                    PATH_COORDS[start + i] = { x: hx, y: hy };
+                }
+            }
+            PATH_COORDS[57] = { x: 7, y: 7 };
+        }
+        generatePathCoords();
+
+        function initGame() {
+            gameState = {
+                currentPlayer: 0,
+                diceValue: 0,
+                diceRolled: false,
+                mustRollAgain: false,
+                pieces: {},
+                winner: null,
+                gameStarted: true
+            };
+            for (let color of COLORS) {
+                gameState.pieces[color] = [];
+                for (let i = 0; i < 4; i++) {
+                    gameState.pieces[color].push({
+                        id: `${color}-${i}`,
+                        position: -1,
+                        finished: false
+                    });
+                }
+            }
+            renderBoard();
+            updateUI();
+        }
+
+        function renderBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = '';
+
+            for (let i = 0; i < BOARD_SIZE; i++) {
+                for (let j = 0; j < BOARD_SIZE; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'path-cell';
+                    cell.style.left = (j * CELL_SIZE) + 'px';
+                    cell.style.top = (i * CELL_SIZE) + 'px';
+                    board.appendChild(cell);
+                }
+            }
+
+            for (let i = 0; i < 52; i++) {
+                const coord = PATH_COORDS[i];
+                if (!coord) continue;
+                const cell = document.createElement('div');
+                cell.className = 'path-cell';
+                cell.style.left = (coord.x * CELL_SIZE) + 'px';
+                cell.style.top = (coord.y * CELL_SIZE) + 'px';
+                cell.dataset.pos = i;
+                if ([0, 13, 26, 39].includes(i)) cell.classList.add('start');
+                if ([8, 12, 21, 25, 34, 38, 47, 51].includes(i)) cell.classList.add('safe');
+                board.appendChild(cell);
+            }
+
+            const centerCell = document.createElement('div');
+            centerCell.className = 'path-cell center';
+            centerCell.style.left = (7 * CELL_SIZE) + 'px';
+            centerCell.style.top = (7 * CELL_SIZE) + 'px';
+            centerCell.innerHTML = '🏁';
+            centerCell.style.fontSize = '24px';
+            board.appendChild(centerCell);
+
+            for (let color of COLORS) {
+                const base = document.createElement('div');
+                base.className = `home-base ${color}`;
+                const positions = getHomeBasePositions(color);
+                for (let quad = 0; quad < 4; quad++) {
+                    const quadrant = document.createElement('div');
+                    quadrant.className = `home-quadrant ${color}-q`;
+                    const label = document.createElement('div');
+                    label.className = `home-label ${color}`;
+                    label.textContent = COLOR_NAMES[color];
+                    quadrant.appendChild(label);
+                    for (let slot = 0; slot < 1; slot++) {
+                        const slotDiv = document.createElement('div');
+                        slotDiv.className = 'piece-slot';
+                        slotDiv.dataset.homeSlot = `${color}-${quad}`;
+                        quadrant.appendChild(slotDiv);
+                    }
+                    base.appendChild(quadrant);
+                }
+                board.appendChild(base);
+            }
+
+            renderPieces();
+        }
+
+        function getHomeBasePositions(color) {
+            const positions = [];
+            const baseCoords = {
+                red: [{x: 1, y: 1}, {x: 2, y: 1}, {x: 1, y: 2}, {x: 2, y: 2}],
+                green: [{x: 12, y: 1}, {x: 13, y: 1}, {x: 12, y: 2}, {x: 13, y: 2}],
+                yellow: [{x: 12, y: 12}, {x: 13, y: 12}, {x: 12, y: 13}, {x: 13, y: 13}],
+                blue: [{x: 1, y: 12}, {x: 2, y: 12}, {x: 1, y: 13}, {x: 2, y: 13}]
+            };
+            return baseCoords[color];
+        }
+
+        function renderPieces() {
+            document.querySelectorAll('.piece').forEach(p => p.remove());
+            const board = document.getElementById('board');
+
+            for (let color of COLORS) {
+                for (let piece of gameState.pieces[color]) {
+                    if (piece.finished) continue;
+                    const pieceEl = createPieceElement(piece, color);
+                    board.appendChild(pieceEl);
+                    positionPiece(pieceEl, piece, color);
+                }
+            }
+        }
+
+        function createPieceElement(piece, color) {
+            const el = document.createElement('div');
+            el.className = `piece ${color}`;
+            el.dataset.pieceId = piece.id;
+            el.innerHTML = `<span class="piece-number">${piece.id.split('-')[1]}</span>`;
+            el.onclick = () => selectPiece(piece.id);
+            return el;
+        }
+
+        function positionPiece(el, piece, color) {
+            let x, y;
+            if (piece.position === -1) {
+                const homePos = getHomeBasePositions(color)[piece.id.split('-')[1]];
+                x = homePos.x * CELL_SIZE + CELL_SIZE / 2;
+                y = homePos.y * CELL_SIZE + CELL_SIZE / 2;
+            } else if (piece.position >= 52) {
+                const homeIndex = piece.position - 52;
+                const start = HOME_PATH_STARTS[color];
+                const coord = PATH_COORDS[start + homeIndex];
+                x = coord.x * CELL_SIZE + CELL_SIZE / 2;
+                y = coord.y * CELL_SIZE + CELL_SIZE / 2;
+            } else {
+                const coord = PATH_COORDS[piece.position];
+                x = coord.x * CELL_SIZE + CELL_SIZE / 2;
+                y = coord.y * CELL_SIZE + CELL_SIZE / 2;
+            }
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+        }
+
+        let selectedPieceId = null;
+
+        function selectPiece(pieceId) {
+            if (gameState.winner || !gameState.diceRolled || gameState.mustRollAgain) return;
+            const [color] = pieceId.split('-');
+            if (color !== COLORS[gameState.currentPlayer]) return;
+
+            const piece = gameState.pieces[color].find(p => p.id === pieceId);
+            if (!piece || piece.finished) return;
+
+            const canMove = canPieceMove(piece);
+            if (!canMove) return;
+
+            document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
+            document.querySelector(`[data-piece-id="${pieceId}"]`)?.classList.add('selected');
+            selectedPieceId = pieceId;
+            highlightValidMoves(piece);
+        }
+
+        function canPieceMove(piece) {
+            if (piece.position === -1) return gameState.diceValue === 6;
+            if (piece.position >= 52) return false;
+            if (piece.position + gameState.diceValue > 57) return false;
+            return true;
+        }
+
+        function highlightValidMoves(piece) {
+            document.querySelectorAll('.path-cell').forEach(c => c.classList.remove('valid-move'));
+            if (piece.position === -1) {
+                const startPos = START_POSITIONS[piece.id.split('-')[0]];
+                document.querySelector(`[data-pos="${startPos}"]`)?.classList.add('valid-move');
+            } else {
+                const newPos = piece.position + gameState.diceValue;
+                if (newPos <= 57) {
+                    if (newPos < 52) {
+                        document.querySelector(`[data-pos="${newPos}"]`)?.classList.add('valid-move');
+                    } else {
+                        const color = piece.id.split('-')[0];
+                        const homeIdx = newPos - 52;
+                        const coord = PATH_COORDS[HOME_PATH_STARTS[color] + homeIdx];
+                        document.querySelector(`[style*="left: ${coord.x * CELL_SIZE}px"][style*="top: ${coord.y * CELL_SIZE}px"]`)?.classList.add('valid-move');
+                    }
+                }
+            }
+        }
+
+        function movePiece(pieceId) {
+            const [color] = pieceId.split('-');
+            const piece = gameState.pieces[color].find(p => p.id === pieceId);
+            if (!piece) return;
+
+            if (piece.position === -1) {
+                piece.position = START_POSITIONS[color];
+            } else {
+                const newPos = piece.position + gameState.diceValue;
+                if (newPos >= 52) {
+                    piece.position = 52 + (newPos - 52);
+                } else {
+                    piece.position = newPos;
+                }
+            }
+
+            checkCapture(piece);
+            checkWin(color);
+            renderPieces();
+            selectedPieceId = null;
+            document.querySelectorAll('.path-cell').forEach(c => c.classList.remove('valid-move'));
+
+            if (gameState.diceValue === 6 && !gameState.winner) {
+                gameState.mustRollAgain = true;
+            } else {
+                nextTurn();
+            }
+            updateUI();
+        }
+
+        function checkCapture(piece) {
+            if (piece.position === -1 || piece.position >= 52) return;
+            const safeSpots = [0, 8, 13, 21, 26, 34, 39, 47];
+            if (safeSpots.includes(piece.position)) return;
+
+            for (let color of COLORS) {
+                if (color === piece.id.split('-')[0]) continue;
+                for (let other of gameState.pieces[color]) {
+                    if (other.position === piece.position && other.position !== -1 && other.position < 52) {
+                        other.position = -1;
+                    }
+                }
+            }
+        }
+
+        function checkWin(color) {
+            const allFinished = gameState.pieces[color].every(p => p.finished || p.position >= 57);
+            if (allFinished) {
+                for (let p of gameState.pieces[color]) p.finished = true;
+                gameState.winner = color;
+                showWinner(color);
+            }
+        }
+
+        function showWinner(color) {
+            const modal = document.getElementById('winnerModal');
+            document.getElementById('winnerName').textContent = COLOR_NAMES[color] + ' Wins!';
+            document.getElementById('winnerName').className = `winner-name ${color}`;
+            document.getElementById('winnerStats').textContent = 'Congratulations!';
+            modal.classList.add('show');
+        }
+
+        function hideWinner() {
+            document.getElementById('winnerModal').classList.remove('show');
+        }
+
+        function nextTurn() {
+            gameState.currentPlayer = (gameState.currentPlayer + 1) % 4;
+            gameState.diceRolled = false;
+            gameState.mustRollAgain = false;
+            gameState.diceValue = 0;
+        }
+
+        function rollDice() {
+            if (gameState.winner || gameState.diceRolled) return;
+            const btn = document.getElementById('rollBtn');
+            const dice = document.getElementById('dice');
+            btn.disabled = true;
+            dice.classList.add('rolling');
+
+            setTimeout(() => {
+                gameState.diceValue = Math.floor(Math.random() * 6) + 1;
+                gameState.diceRolled = true;
+                updateDiceDisplay();
+                dice.classList.remove('rolling');
+                btn.disabled = false;
+                checkAutoMove();
+            }, 500);
+        }
+
+        function checkAutoMove() {
+            const color = COLORS[gameState.currentPlayer];
+            const movablePieces = gameState.pieces[color].filter(p => !p.finished && canPieceMove(p));
+            if (movablePieces.length === 1) {
+                setTimeout(() => movePiece(movablePieces[0].id), 300);
+            } else if (movablePieces.length === 0 && gameState.diceValue !== 6) {
+                setTimeout(() => nextTurn(), 500);
+                setTimeout(() => updateUI(), 600);
+            }
+        }
+
+        function updateDiceDisplay() {
+            const dice = document.getElementById('dice');
+            const valueEl = document.getElementById('diceValue');
+            dice.innerHTML = '';
+            const patterns = {
+                1: [[1,1]],
+                2: [[0,0],[2,2]],
+                3: [[0,0],[1,1],[2,2]],
+                4: [[0,0],[0,2],[2,0],[2,2]],
+                5: [[0,0],[0,2],[1,1],[2,0],[2,2]],
+                6: [[0,0],[0,2],[1,0],[1,2],[2,0],[2,2]]
+            };
+            dice.style.display = 'grid';
+            dice.style.gridTemplateColumns = 'repeat(3, 1fr)';
+            dice.style.gridTemplateRows = 'repeat(3, 1fr)';
+            patterns[gameState.diceValue].forEach(([r, c]) => {
+                const dot = document.createElement('div');
+                dot.className = 'dice-dot';
+                dot.style.gridColumn = c + 1;
+                dot.style.gridRow = r + 1;
+                dice.appendChild(dot);
+            });
+            valueEl.textContent = gameState.diceValue;
+        }
+
+        function updateUI() {
+            const color = COLORS[gameState.currentPlayer];
+            document.querySelectorAll('.player-turn').forEach(el => el.className = 'player-turn');
+            const turnEl = document.querySelector('.player-turn');
+            if (turnEl) turnEl.classList.add(color);
+            turnEl.textContent = `${COLOR_NAMES[color]}'s Turn`;
+
+            updatePlayersInfo();
+        }
+
+        function updatePlayersInfo() {
+            const container = document.getElementById('playersInfo');
+            container.innerHTML = '';
+            for (let color of COLORS) {
+                const pieces = gameState.pieces[color];
+                const home = pieces.filter(p => p.position === -1).length;
+                const out = pieces.filter(p => p.position > -1 && p.position < 52).length;
+                const finished = pieces.filter(p => p.finished || p.position >= 57).length;
+                const div = document.createElement('div');
+                div.className = `player-info ${color}`;
+                div.innerHTML = `
+                    <strong>${COLOR_NAMES[color]}</strong><br>
+                    <span class="pieces-home">🏠 ${home}</span> | 
+                    <span class="pieces-out">🎯 ${out}</span> | 
+                    <span class="pieces-finished">✅ ${finished}</span>
+                `;
+                container.appendChild(div);
+            }
+        }
+
+        function newGame() {
+            initGame();
+            hideWinner();
+        }
+
+        function toggleRules() {
+            alert(`Ludo Rules:
+• Roll 6 to move a piece out of home
+• Move pieces clockwise around the board
+• Land on opponent to send them home
+• Safe spots (starred) protect from capture
+• Exact roll needed to enter home column
+• First to get all 4 pieces home wins!
+• Rolling 6 gives an extra turn`);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (selectedPieceId && !e.target.closest('.piece') && !e.target.closest('.valid-move')) {
+                document.querySelectorAll('.piece').forEach(p => p.classList.remove('selected'));
+                document.querySelectorAll('.path-cell').forEach(c => c.classList.remove('valid-move'));
+                selectedPieceId = null;
+            }
+            if (e.target.classList.contains('valid-move') && selectedPieceId) {
+                movePiece(selectedPieceId);
+            }
+        });
+
+        initGame();
+    </script>
 </body>
 </html>
