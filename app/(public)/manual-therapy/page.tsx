@@ -71,7 +71,7 @@ export default function ManualTherapyPage() {
             <span style={{ '--i': 0 } as React.CSSProperties}>Manual</span>
             <em style={{ '--i': 1, fontStyle: 'normal' } as React.CSSProperties}>Therapy</em>
           </h1>
-          <div className="ocean-credentials">Somatic · Manual Therapy · Seattle, WA</div>
+          <div className="ocean-credentials">Structural · Somatic · Manual Therapy · Seattle, WA</div>
           <p className="seminar-ocean-lead">
             Hands-on therapeutic work addressing the body as a whole system, for lasting
             relief and vitality.

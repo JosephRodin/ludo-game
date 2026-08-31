@@ -94,9 +94,7 @@ export default function PaymentStatusSelect({ registrationId, current }: Props) 
       {error && (
         <span
           style={{
-            position: 'absolute',
-            top: '100%',
-            left: 0,
+            display: 'block',
             fontSize: '10px',
             color: '#c0392b',
             whiteSpace: 'nowrap',

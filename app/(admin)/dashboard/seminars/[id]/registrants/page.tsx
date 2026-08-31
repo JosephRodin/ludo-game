@@ -114,11 +114,11 @@ export default async function RegistrantsPage({ params }: Props) {
 
           {/* Stats + export */}
           <div style={{ display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center' }}>
+            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center', minWidth: '160px' }}>
               <div className="dash-stat-value" style={{ fontSize: '28px' }}>{registrations.length}</div>
               <div className="dash-stat-label" style={{ marginBottom: 0 }}>Registrations</div>
             </div>
-            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center' }}>
+            <div className="dash-stat-card" style={{ padding: '18px 24px', textAlign: 'center', minWidth: '160px' }}>
               <div className="dash-stat-value" style={{ fontSize: '28px' }}>{formatCurrency(totalRevenue)}</div>
               <div className="dash-stat-label" style={{ marginBottom: 0 }}>Paid Revenue</div>
             </div>

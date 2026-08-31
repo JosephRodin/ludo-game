@@ -22,7 +22,7 @@ export default function DeleteConfirmModal({
       <div className="dash-modal">
         <h3>{title}</h3>
         <p>{message}</p>
-        <div style={{ display: 'flex', gap: '12px' }}>
+        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
           <button
             onClick={onConfirm}
             disabled={confirming}

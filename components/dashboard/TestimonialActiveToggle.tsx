@@ -55,7 +55,7 @@ export default function TestimonialActiveToggle({ testimonialId, current }: Prop
         <option value="inactive">Inactive</option>
       </select>
       {error && (
-        <span style={{ position: 'absolute', top: '100%', left: 0, fontSize: '10px', color: '#c0392b', whiteSpace: 'nowrap', marginTop: '2px' }}>
+        <span style={{ display: 'block', fontSize: '10px', color: '#c0392b', whiteSpace: 'nowrap', marginTop: '2px' }}>
           Save failed
         </span>
       )}

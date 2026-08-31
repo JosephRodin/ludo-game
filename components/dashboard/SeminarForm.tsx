@@ -350,6 +350,7 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
         {tickets.map((t, i) => (
           <div
             key={i}
+            className="ticket-row"
             style={{
               border: '1px solid rgba(30, 95, 95, 0.14)',
               borderRadius: '16px',
@@ -461,11 +462,13 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
           .dates-grid { grid-template-columns: 1fr 1fr !important; }
           .tickets-grid { grid-template-columns: 1fr 1fr !important; }
           .gallery-grid { grid-template-columns: 1fr 1fr !important; }
+          .dates-grid > button { justify-self: start; }
         }
         @media (max-width: 480px) {
           .dates-grid { grid-template-columns: 1fr !important; }
           .tickets-grid { grid-template-columns: 1fr !important; }
           .gallery-grid { grid-template-columns: 1fr !important; }
+          .ticket-row { padding-top: 52px !important; }
         }
       `}</style>
     </form>
