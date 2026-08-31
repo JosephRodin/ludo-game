@@ -13,10 +13,13 @@ interface InstructorFormProps {
     bio?: string | null
     email?: string | null
     credentials?: string | null
+    sortOrder?: number
   }
+  /** For a new instructor: the next available display order (current count + 1). */
+  nextOrder?: number
 }
 
-export default function InstructorForm({ instructorId, initial }: InstructorFormProps) {
+export default function InstructorForm({ instructorId, initial, nextOrder }: InstructorFormProps) {
   const router = useRouter()
   const isEdit = !!instructorId
 
@@ -26,6 +29,7 @@ export default function InstructorForm({ instructorId, initial }: InstructorForm
     bio: initial?.bio ?? '',
     email: initial?.email ?? '',
     credentials: initial?.credentials ?? '',
+    sortOrder: String(initial?.sortOrder ?? nextOrder ?? 1),
   })
 
   const [submitting, setSubmitting] = useState(false)
@@ -111,9 +115,26 @@ export default function InstructorForm({ instructorId, initial }: InstructorForm
           </div>
         </div>
 
-        <div className="form-field">
+        <div className="form-field" style={{ marginBottom: '20px' }}>
           <label>Bio</label>
           <textarea name="bio" placeholder="Short bio for public instructor cards" value={form.bio} onChange={handleChange} style={{ minHeight: '120px' }} />
+        </div>
+
+        <div className="form-field" style={{ maxWidth: '220px' }}>
+          <label>Display Order</label>
+          <input
+            name="sortOrder"
+            type="number"
+            min={1}
+            step={1}
+            value={form.sortOrder}
+            onChange={handleChange}
+          />
+          <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>
+            Controls where this instructor appears on the public site (1 = first). New instructors
+            are added to the end automatically; change this to move them, and everyone else will
+            shift to make room. Not shown to visitors.
+          </p>
         </div>
       </div>
 

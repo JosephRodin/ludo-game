@@ -36,7 +36,7 @@ export default async function InstructorsPage() {
             <table className="dash-table">
               <thead>
                 <tr>
-                  {['', 'Name', 'Credentials', 'Email', 'Workshops', 'Actions'].map((h) => (
+                  {['', 'Order', 'Name', 'Credentials', 'Email', 'Workshops', 'Actions'].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -67,6 +67,7 @@ export default async function InstructorsPage() {
                         )}
                       </div>
                     </td>
+                    <td data-label="Order" style={{ textAlign: 'center' }}>{inst.sortOrder}</td>
                     <td data-label="Name">
                       <div className="primary-cell">{inst.name}</div>
                     </td>

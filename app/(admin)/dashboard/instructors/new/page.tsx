@@ -1,10 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import prisma from '@/lib/prisma'
 import InstructorForm from '@/components/dashboard/InstructorForm'
 
 export const metadata: Metadata = { title: 'Add Instructor | Admin' }
 
-export default function NewInstructorPage() {
+export default async function NewInstructorPage() {
+  const total = await prisma.instructor.count()
+
   return (
     <div>
       {/* Breadcrumb */}
@@ -20,7 +23,7 @@ export default function NewInstructorPage() {
         <h1>Add New Instructor</h1>
       </div>
 
-      <InstructorForm />
+      <InstructorForm nextOrder={total + 1} />
     </div>
   )
 }
