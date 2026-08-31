@@ -49,8 +49,8 @@ const specialties = [
     image: '/images/site/condition-tmj-disorder.png',
   },
   {
-    name: 'Structural Imbalance',
-    slug: 'structural-imbalance',
+    name: 'Somatic and Personal Integration',
+    slug: 'somatic-and-personal-integration',
     description:
       'Postural and movement patterns that create uneven load through the body, addressed through a combination of soft-tissue work and movement re-education.',
     image: '/images/site/condition-structural-imbalance.png',
@@ -71,7 +71,7 @@ export default function ManualTherapyPage() {
             <span style={{ '--i': 0 } as React.CSSProperties}>Manual</span>
             <em style={{ '--i': 1, fontStyle: 'normal' } as React.CSSProperties}>Therapy</em>
           </h1>
-          <div className="ocean-credentials">Structural Manual Therapy · Seattle, WA</div>
+          <div className="ocean-credentials">Somatic · Manual Therapy · Seattle, WA</div>
           <p className="seminar-ocean-lead">
             Hands-on therapeutic work addressing the body as a whole system, for lasting
             relief and vitality.

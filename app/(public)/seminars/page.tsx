@@ -3,6 +3,7 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate, isSeminarUpcoming } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import HeroVideoWithSound from '@/components/ui/HeroVideoWithSound'
 import EmailSignupForm from '@/components/ui/EmailSignupForm'
 
 export const metadata: Metadata = {
@@ -99,16 +100,16 @@ export default async function SeminarsPage({
     <>
       {/* Hero (video background, title, subtitle, description) */}
       <section className="hero-ocean seminars-ocean-hero" aria-label="Workshops and courses introduction">
-        <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
-          {siteSettings.heroVideoUrl ? (
-            <PhotoSlot label="Workshop hero background video" src={siteSettings.heroVideoUrl} isVideo />
-          ) : (
+        {siteSettings.heroVideoUrl ? (
+          <HeroVideoWithSound label="Workshop hero background video" src={siteSettings.heroVideoUrl} />
+        ) : (
+          <div style={{ position: 'absolute', inset: 0, zIndex: -3 }}>
             <PhotoSlot
               label="Workshop hero, group training in progress"
               src="/images/site/trager-bodywork.jpg"
             />
-          )}
-        </div>
+          </div>
+        )}
         <div className="hero-ocean-content seminar-ocean-content reveal">
           <div className="ocean-kicker">Professional Training</div>
           <h1 className="seminar-ocean-title" aria-label="Workshops and Courses">
@@ -225,7 +226,7 @@ export default async function SeminarsPage({
               <h2>Ready to choose a course?</h2>
               <p>
                 Have a question about workshops or certification pathways? Send a message and
-                Joseph will be in touch.
+                we will be in touch.
               </p>
             </div>
             <Link href="/contact" className="btn secondary">

@@ -86,7 +86,7 @@ export default async function HomePage() {
       </section>
 
       {/* Three Paths */}
-      <section className="section" id="practice-paths">
+      <section className="section pathways-dark-band" id="practice-paths">
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">

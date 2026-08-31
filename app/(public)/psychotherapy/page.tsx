@@ -39,8 +39,9 @@ const whoCards = [
     image: '/images/site/therapy-couples.jpg',
   },
   {
-    title: 'Professionals & Practitioners',
-    description: 'Professionals and practitioners seeking integrative personal growth work.',
+    title: 'Groups',
+    description:
+      'Mindfulness personal growth and professional development groups for the general public and professionals.',
     image: '/images/site/therapy-group.jpg',
   },
 ]
@@ -91,7 +92,7 @@ export default function PsychotherapyPage() {
           <div className="section-head reveal">
             <div className="head-copy">
               <p className="eyebrow">Services</p>
-              <h2>Who this work is for.</h2>
+              <h2>Whom this work serves.</h2>
             </div>
           </div>
           <div className="who-grid">
