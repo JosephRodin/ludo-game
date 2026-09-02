@@ -7,7 +7,12 @@ export const metadata: Metadata = { title: 'Registrations | Admin' }
 export default async function RegistrationsPage() {
   const registrations = await prisma.registration.findMany({
     orderBy: { createdAt: 'desc' },
-    include: { seminar: { select: { id: true, title: true } }, ticketOption: true },
+    include: {
+      seminar: {
+        select: { id: true, title: true, datesJson: true, instructor: { select: { name: true } } },
+      },
+      ticketOption: true,
+    },
   })
 
   return (

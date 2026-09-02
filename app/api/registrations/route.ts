@@ -14,11 +14,26 @@ export async function POST(req: NextRequest) {
       lastName,
       email,
       phone,
+      address,
+      city,
+      state,
+      zip,
       licenseType,
       stateLicense,
     } = body
 
-    if (!seminarId || !ticketOptionId || !firstName || !lastName || !email || !phone) {
+    if (
+      !seminarId ||
+      !ticketOptionId ||
+      !firstName ||
+      !lastName ||
+      !email ||
+      !phone ||
+      !address ||
+      !city ||
+      !state ||
+      !zip
+    ) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
@@ -42,6 +57,10 @@ export async function POST(req: NextRequest) {
         lastName,
         email,
         phone,
+        address,
+        city,
+        state,
+        zip,
         licenseType: licenseType ?? null,
         stateLicense: stateLicense ?? null,
         paymentStatus: 'unpaid',

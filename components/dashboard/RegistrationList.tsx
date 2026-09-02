@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, parseDates, formatDate } from '@/lib/utils'
 import PaymentStatusSelect from './PaymentStatusSelect'
 import DeleteConfirmModal from './DeleteConfirmModal'
 import ExportRegistrationsButton from './ExportRegistrationsButton'
@@ -13,6 +13,11 @@ interface Registration {
   firstName: string
   lastName: string
   email: string
+  phone: string
+  address: string
+  city: string
+  state: string
+  zip: string
   quantity: number
   totalAmount: number
   paymentStatus: string
@@ -20,7 +25,12 @@ interface Registration {
   paymentAmount: number | null
   paymentMethod: string | null
   createdAt: Date
-  seminar: { id: string; title: string }
+  seminar: {
+    id: string
+    title: string
+    datesJson: string
+    instructor: { name: string } | null
+  }
   ticketOption: { name: string }
 }
 
@@ -33,6 +43,12 @@ const PAYMENT_STATUS_LABELS: Record<string, string> = {
 
 function formatShortDate(date: Date | string): string {
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+}
+
+function workshopDateDisplay(datesJson: string): string {
+  const dates = parseDates(datesJson)
+  if (!dates[0]) return ''
+  return `${formatDate(dates[0].start)}${dates.length > 1 ? ` – ${formatDate(dates[dates.length - 1].end)}` : ''}`
 }
 
 export default function RegistrationList({ registrations }: { registrations: Registration[] }) {
@@ -49,7 +65,9 @@ export default function RegistrationList({ registrations }: { registrations: Reg
         !q ||
         `${r.firstName} ${r.lastName}`.toLowerCase().includes(q) ||
         r.email.toLowerCase().includes(q) ||
-        r.seminar.title.toLowerCase().includes(q)
+        r.phone.toLowerCase().includes(q) ||
+        r.seminar.title.toLowerCase().includes(q) ||
+        (r.seminar.instructor?.name ?? '').toLowerCase().includes(q)
       const matchesStatus = statusFilter === 'all' || r.paymentStatus === statusFilter
       return matchesSearch && matchesStatus
     })
@@ -71,9 +89,17 @@ export default function RegistrationList({ registrations }: { registrations: Reg
   }
 
   const exportHeaders = [
-    'Name',
+    'First Name',
+    'Last Name',
     'Email',
+    'Cell Phone',
+    'Address',
+    'City',
+    'State',
+    'Zip',
     'Workshop',
+    'Workshop Date',
+    'Instructor',
     'Ticket',
     'Qty',
     'Total',
@@ -85,9 +111,17 @@ export default function RegistrationList({ registrations }: { registrations: Reg
   ]
 
   const exportRows = filtered.map((r) => [
-    `${r.firstName} ${r.lastName}`,
+    r.firstName,
+    r.lastName,
     r.email,
+    r.phone,
+    r.address,
+    r.city,
+    r.state,
+    r.zip,
     r.seminar.title,
+    workshopDateDisplay(r.seminar.datesJson),
+    r.seminar.instructor?.name ?? '',
     r.ticketOption.name,
     r.quantity,
     formatCurrency(r.totalAmount),
@@ -145,13 +179,16 @@ export default function RegistrationList({ registrations }: { registrations: Reg
           </div>
         ) : (
           <div className="dash-table-wrap">
-            <table className="dash-table" style={{ minWidth: '1300px' }}>
+            <table className="dash-table" style={{ minWidth: '1650px' }}>
               <thead>
                 <tr>
                   {[
                     'Name',
                     'Email',
+                    'Phone',
                     'Workshop',
+                    'Date',
+                    'Instructor',
                     'Ticket',
                     'Qty',
                     'Total',
@@ -177,10 +214,17 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                       <td data-label="Email">
                         <a href={`mailto:${r.email}`} className="cell-link">{r.email}</a>
                       </td>
+                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{r.phone}</td>
                       <td data-label="Workshop">
                         <Link href={`/dashboard/seminars/${r.seminar.id}/registrants`} className="cell-link">
                           {r.seminar.title}
                         </Link>
+                      </td>
+                      <td data-label="Date" style={{ whiteSpace: 'nowrap', fontSize: '12px' }}>
+                        {workshopDateDisplay(r.seminar.datesJson) || <span style={{ color: '#B7BFC4' }}>—</span>}
+                      </td>
+                      <td data-label="Instructor" style={{ whiteSpace: 'nowrap' }}>
+                        {r.seminar.instructor?.name ?? <span style={{ color: '#B7BFC4' }}>—</span>}
                       </td>
                       <td data-label="Ticket" style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
                       <td data-label="Qty" style={{ textAlign: 'center' }}>{r.quantity}</td>

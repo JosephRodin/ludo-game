@@ -58,9 +58,17 @@ export default async function RegistrantsPage({ params }: Props) {
   }
 
   const exportHeaders = [
-    'Name',
+    'First Name',
+    'Last Name',
     'Email',
-    'Phone',
+    'Cell Phone',
+    'Address',
+    'City',
+    'State',
+    'Zip',
+    'Workshop',
+    'Workshop Date',
+    'Instructor',
     'License',
     'Ticket',
     'Qty',
@@ -73,9 +81,17 @@ export default async function RegistrantsPage({ params }: Props) {
   ]
 
   const exportRows = registrations.map((reg) => [
-    `${reg.firstName} ${reg.lastName}`,
+    reg.firstName,
+    reg.lastName,
     reg.email,
     reg.phone ?? '',
+    reg.address ?? '',
+    reg.city ?? '',
+    reg.state ?? '',
+    reg.zip ?? '',
+    seminar.title,
+    dateDisplay,
+    seminar.instructor?.name ?? '',
     [reg.licenseType, reg.stateLicense].filter(Boolean).join(' '),
     reg.ticketOption.name,
     reg.quantity,
@@ -140,13 +156,14 @@ export default async function RegistrantsPage({ params }: Props) {
           </div>
         ) : (
           <div className="dash-table-wrap">
-            <table className="dash-table" style={{ minWidth: '1200px' }}>
+            <table className="dash-table" style={{ minWidth: '1400px' }}>
               <thead>
                 <tr>
                   {[
                     'Name',
                     'Email',
                     'Phone',
+                    'Address',
                     'License',
                     'Ticket',
                     'Qty',
@@ -181,6 +198,19 @@ export default async function RegistrantsPage({ params }: Props) {
                       </td>
                       {/* Phone */}
                       <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '-'}</td>
+                      {/* Address */}
+                      <td data-label="Address" style={{ whiteSpace: 'nowrap' }}>
+                        {reg.address ? (
+                          <div>
+                            <div>{reg.address}</div>
+                            <div style={{ color: '#8a9299', fontSize: '11px' }}>
+                              {reg.city}, {reg.state} {reg.zip}
+                            </div>
+                          </div>
+                        ) : (
+                          '-'
+                        )}
+                      </td>
                       {/* License */}
                       <td data-label="License">
                         {reg.licenseType ? (

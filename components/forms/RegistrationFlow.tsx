@@ -40,6 +40,10 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
     lastName: '',
     email: '',
     phone: '',
+    address: '',
+    city: '',
+    state: '',
+    zip: '',
     licenseType: '',
     stateLicense: '',
   })
@@ -200,8 +204,26 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   <input id="reg-email" name="email" type="email" placeholder="sarah@example.com" required value={info.email} onChange={handleInfoChange} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-phone">Phone Number <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <label htmlFor="reg-phone">Cell Phone Number <span style={{ color: '#1E5F5F' }}>*</span></label>
                   <input id="reg-phone" name="phone" type="tel" placeholder="(555) 000-0000" required value={info.phone} onChange={handleInfoChange} />
+                </div>
+              </div>
+              <div className="form-field" style={{ marginBottom: '16px' }}>
+                <label htmlFor="reg-address">Address <span style={{ color: '#1E5F5F' }}>*</span></label>
+                <input id="reg-address" name="address" type="text" placeholder="123 Main St" required value={info.address} onChange={handleInfoChange} />
+              </div>
+              <div className="form-grid-2" style={{ marginBottom: '16px' }}>
+                <div className="form-field">
+                  <label htmlFor="reg-city">City <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <input id="reg-city" name="city" type="text" placeholder="e.g. Seattle" required value={info.city} onChange={handleInfoChange} />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="reg-state">State <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <input id="reg-state" name="state" type="text" placeholder="e.g. WA" required value={info.state} onChange={handleInfoChange} />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="reg-zip">Zip Code <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <input id="reg-zip" name="zip" type="text" placeholder="e.g. 98101" required value={info.zip} onChange={handleInfoChange} />
                 </div>
                 <div className="form-field">
                   <label htmlFor="reg-licenseType">License / Credential Type</label>
@@ -228,7 +250,17 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               <button
                 className="btn-teal"
                 onClick={() => {
-                  if (!info.firstName || !info.lastName || !info.email || !info.phone) return
+                  if (
+                    !info.firstName ||
+                    !info.lastName ||
+                    !info.email ||
+                    !info.phone ||
+                    !info.address ||
+                    !info.city ||
+                    !info.state ||
+                    !info.zip
+                  )
+                    return
                   setStep(2)
                 }}
                 style={{ marginTop: '8px' }}
