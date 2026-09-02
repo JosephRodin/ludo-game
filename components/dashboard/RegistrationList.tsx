@@ -51,12 +51,15 @@ function workshopDateDisplay(datesJson: string): string {
   return `${formatDate(dates[0].start)}${dates.length > 1 ? ` – ${formatDate(dates[dates.length - 1].end)}` : ''}`
 }
 
+const PAGE_SIZE = 10
+
 export default function RegistrationList({ registrations }: { registrations: Registration[] }) {
   const router = useRouter()
   const [deleteTarget, setDeleteTarget] = useState<Registration | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [page, setPage] = useState(1)
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -72,6 +75,13 @@ export default function RegistrationList({ registrations }: { registrations: Reg
       return matchesSearch && matchesStatus
     })
   }, [registrations, search, statusFilter])
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pageStart = (currentPage - 1) * PAGE_SIZE
+  const paginated = filtered.slice(pageStart, pageStart + PAGE_SIZE)
+
+  const goToPage = (p: number) => setPage(Math.min(Math.max(1, p), totalPages))
 
   const handleDelete = async () => {
     if (!deleteTarget) return
@@ -140,11 +150,21 @@ export default function RegistrationList({ registrations }: { registrations: Reg
           type="search"
           placeholder="Search by name, email, or workshop…"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value)
+            setPage(1)
+          }}
           className="dash-input"
           style={{ flex: '1 1 240px', minWidth: '180px' }}
         />
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="dash-select">
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value)
+            setPage(1)
+          }}
+          className="dash-select"
+        >
           <option value="all">All Payment Statuses</option>
           <option value="paid">Paid</option>
           <option value="unpaid">Unpaid</option>
@@ -152,7 +172,9 @@ export default function RegistrationList({ registrations }: { registrations: Reg
           <option value="failed">Failed</option>
         </select>
         <span className="dash-toolbar-count">
-          {filtered.length} of {registrations.length}
+          {filtered.length === 0
+            ? `0 of ${registrations.length}`
+            : `${pageStart + 1}–${Math.min(pageStart + PAGE_SIZE, filtered.length)} of ${filtered.length}`}
         </span>
         <div style={{ marginLeft: 'auto' }}>
           <ExportRegistrationsButton headers={exportHeaders} rows={exportRows} filenamePrefix="registrations-export" />
@@ -204,7 +226,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((r) => {
+                {paginated.map((r) => {
                   const date = formatShortDate(r.createdAt)
                   return (
                     <tr key={r.id}>
@@ -252,6 +274,36 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+        {filtered.length > PAGE_SIZE && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '12px',
+              padding: '16px',
+              borderTop: '1px solid rgba(30,95,95,.1)',
+            }}
+          >
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="dash-btn dash-btn-outline dash-btn-sm"
+            >
+              ← Prev
+            </button>
+            <span style={{ fontSize: '12px', color: '#53616B' }}>
+              Page {currentPage} of {totalPages}
+            </span>
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="dash-btn dash-btn-outline dash-btn-sm"
+            >
+              Next →
+            </button>
           </div>
         )}
       </div>
