@@ -277,16 +277,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
           </div>
         )}
         {filtered.length > PAGE_SIZE && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '12px',
-              padding: '16px',
-              borderTop: '1px solid rgba(30,95,95,.1)',
-            }}
-          >
+          <div className="dash-pagination">
             <button
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
@@ -294,7 +285,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
             >
               ← Prev
             </button>
-            <span style={{ fontSize: '12px', color: '#53616B' }}>
+            <span className="dash-pagination-info">
               Page {currentPage} of {totalPages}
             </span>
             <button

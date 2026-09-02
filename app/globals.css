@@ -2542,6 +2542,22 @@
 .dash-table .primary-cell { font-family: var(--font-display), serif; font-size: 16px; font-weight: 600; color: #1E1E1E; }
 .dash-table a.cell-link { color: #1E5F5F; text-decoration: none; font-weight: 600; }
 .dash-table a.cell-link:hover { text-decoration: underline; }
+
+.dash-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+  border-top: 1px solid rgba(30, 95, 95, 0.1);
+}
+.dash-pagination-info { font-size: 12px; color: #53616B; white-space: nowrap; }
+@media (max-width: 480px) {
+  .dash-pagination { flex-direction: column; }
+  .dash-pagination .dash-btn { width: 100%; justify-content: center; }
+  .dash-pagination-info { order: -1; }
+}
 .dash-line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .dash-line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
