@@ -67,14 +67,32 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
 
   const totalAmount = selectedTicket ? selectedTicket.price * quantity : 0
 
+  // Max lengths are enforced here (post-filter) rather than via the input's
+  // `maxLength` attribute, which truncates the raw pre-filter value — a
+  // pasted/autofilled string mixing letters and digits (e.g. "abc2065550142")
+  // could otherwise lose trailing digits before the letters are stripped.
+  const NUMERIC_ONLY_INFO_FIELDS: Record<string, number> = { phone: 15, zip: 10 }
+  const NUMERIC_ONLY_PAYMENT_FIELDS: Record<string, number> = { cardNumber: 16, cvc: 4 }
+
   const handleInfoChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) => {
-    setInfo((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+    const { name, value } = e.target
+    const maxLen = NUMERIC_ONLY_INFO_FIELDS[name]
+    const nextValue = maxLen ? value.replace(/\D/g, '').slice(0, maxLen) : value
+    setInfo((prev) => ({ ...prev, [name]: nextValue }))
   }
 
   const handlePaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPayment((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+    const { name, value } = e.target
+    let nextValue = value
+    const maxLen = NUMERIC_ONLY_PAYMENT_FIELDS[name]
+    if (maxLen) {
+      nextValue = value.replace(/\D/g, '').slice(0, maxLen)
+    } else if (name === 'expiry') {
+      nextValue = value.replace(/[^\d\s/]/g, '').slice(0, 7)
+    }
+    setPayment((prev) => ({ ...prev, [name]: nextValue }))
   }
 
   const handleCompleteRegistration = async () => {
@@ -205,7 +223,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                 </div>
                 <div className="form-field">
                   <label htmlFor="reg-phone">Cell Phone Number <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-phone" name="phone" type="tel" placeholder="(555) 000-0000" required value={info.phone} onChange={handleInfoChange} />
+                  <input id="reg-phone" name="phone" type="tel" inputMode="numeric" pattern="[0-9]*" placeholder="5550000000" required value={info.phone} onChange={handleInfoChange} />
                 </div>
               </div>
               <div className="form-field" style={{ marginBottom: '16px' }}>
@@ -223,7 +241,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                 </div>
                 <div className="form-field">
                   <label htmlFor="reg-zip">Zip Code <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-zip" name="zip" type="text" placeholder="e.g. 98101" required value={info.zip} onChange={handleInfoChange} />
+                  <input id="reg-zip" name="zip" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="e.g. 98101" required value={info.zip} onChange={handleInfoChange} />
                 </div>
                 <div className="form-field">
                   <label htmlFor="reg-licenseType">License / Credential Type</label>
@@ -359,10 +377,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                     id="reg-cardNumber"
                     name="cardNumber"
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     placeholder="•••• •••• •••• ••••"
                     value={payment.cardNumber}
                     onChange={handlePaymentChange}
-                    maxLength={19}
                   />
                 </div>
               </div>
@@ -373,10 +392,10 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                     id="reg-expiry"
                     name="expiry"
                     type="text"
+                    inputMode="numeric"
                     placeholder="MM / YY"
                     value={payment.expiry}
                     onChange={handlePaymentChange}
-                    maxLength={7}
                   />
                 </div>
                 <div className="form-field">
@@ -385,10 +404,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                     id="reg-cvc"
                     name="cvc"
                     type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     placeholder="•••"
                     value={payment.cvc}
                     onChange={handlePaymentChange}
-                    maxLength={4}
                   />
                 </div>
               </div>

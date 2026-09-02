@@ -37,6 +37,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
     }
 
+    if (!/^\d+$/.test(phone) || !/^\d+$/.test(zip)) {
+      return NextResponse.json(
+        { error: 'Phone and zip must contain numbers only' },
+        { status: 400 }
+      )
+    }
+
     const seminar = await prisma.seminar.findUnique({ where: { id: seminarId } })
     if (!seminar) {
       return NextResponse.json({ error: 'Workshop not found' }, { status: 404 })
