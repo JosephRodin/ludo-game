@@ -107,7 +107,9 @@
     background: #F5EDE0;
     padding: 11px 14px;
     font-family: 'Montserrat', sans-serif;
-    font-size: 14px;
+    /* 16px, not 14px: iOS Safari auto-zooms the page on focus for any input
+       under 16px, which is jarring on the guest/registration forms on phones. */
+    font-size: 16px;
     color: #3D4852;
     outline: none;
     transition: border-color 0.2s;
@@ -1327,6 +1329,9 @@
 .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 @media (max-width: 1024px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 800px) { .video-grid { grid-template-columns: minmax(0, 1fr); } }
+.video-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 22px; }
+@media (max-width: 1024px) { .video-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .video-grid-4 { grid-template-columns: minmax(0, 1fr); } }
 .video-card {
   background: #FFFCF6;
   border-radius: 14px;
@@ -1339,9 +1344,92 @@
 .video-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; }
 .video-thumb img,
 .video-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+/* Hide the browser's own big play button so only our styled .play-btn shows over the poster. */
+.video-thumb video::-webkit-media-controls-start-playback-button { display: none !important; }
 .video-thumb .photo-slot { transition: transform 0.4s ease; }
 .video-card:hover .video-thumb img,
 .video-card:hover .video-thumb .photo-slot { transform: scale(1.05); }
+/* Fullscreen playback (mobile/tablet browsers fullscreen the <video> element
+   itself via the Fullscreen API when the controls' expand button is tapped).
+   The thumbnail's `object-fit: cover` above is correct for the 16:10 card
+   crop, but the same rule was leaking into fullscreen and cropping the
+   video there too. Reset to `contain` + no transform/zoom/aspect-ratio so
+   the complete original frame is visible, letterboxed in black, in both
+   portrait and landscape.
+
+   Targeted via the `.testimonial-video` class on the <video> itself (set in
+   VideoTestimonialCard), not a `video` type selector or a selector list —
+   empirically, this build's CSS pipeline silently drops any rule combining
+   the `video` type selector (or a comma-grouped selector list) with the
+   vendor-prefixed `:-webkit-full-screen` / `:-moz-full-screen` pseudo-
+   classes, while a single class selector + pseudo compiles fine. Each
+   pseudo-class therefore gets its own standalone, class-scoped rule. */
+.testimonial-video:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  aspect-ratio: auto;
+  background: #000;
+  transform: none;
+  transition: none;
+}
+.testimonial-video:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+  transform: none;
+  transition: none;
+}
+.testimonial-video:-moz-full-screen {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  aspect-ratio: auto;
+  background: #000;
+  transform: none;
+  transition: none;
+}
+/* Defensive fallback in case a given browser fullscreens the wrapper div
+   instead of the <video> element. */
+.video-thumb:fullscreen {
+  aspect-ratio: auto;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-thumb:-webkit-full-screen {
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-thumb:-moz-full-screen {
+  aspect-ratio: auto;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .play-btn {
   position: absolute;
   top: 50%;
@@ -1350,6 +1438,9 @@
   width: 56px;
   height: 56px;
   border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   background: rgba(255, 255, 255, 0.92);
   display: flex;
   align-items: center;

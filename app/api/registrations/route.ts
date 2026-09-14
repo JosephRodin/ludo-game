@@ -20,6 +20,7 @@ export async function POST(req: NextRequest) {
       zip,
       licenseType,
       stateLicense,
+      guests,
     } = body
 
     if (
@@ -44,6 +45,25 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    const MAX_QUANTITY = 4
+    const qty = quantity ?? 1
+    if (qty < 1 || qty > MAX_QUANTITY) {
+      return NextResponse.json({ error: `Quantity must be between 1 and ${MAX_QUANTITY}` }, { status: 400 })
+    }
+
+    const guestList = Array.isArray(guests) ? guests : []
+    if (guestList.length !== qty - 1) {
+      return NextResponse.json({ error: 'Guest details are required for each additional attendee' }, { status: 400 })
+    }
+    for (const guest of guestList) {
+      if (!guest?.firstName || !guest?.lastName || !guest?.email || !guest?.phone) {
+        return NextResponse.json({ error: 'Missing required guest fields' }, { status: 400 })
+      }
+      if (!/^\d+$/.test(guest.phone)) {
+        return NextResponse.json({ error: 'Guest phone must contain numbers only' }, { status: 400 })
+      }
+    }
+
     const seminar = await prisma.seminar.findUnique({ where: { id: seminarId } })
     if (!seminar) {
       return NextResponse.json({ error: 'Workshop not found' }, { status: 404 })
@@ -58,8 +78,8 @@ export async function POST(req: NextRequest) {
       data: {
         seminarId,
         ticketOptionId,
-        quantity: quantity ?? 1,
-        totalAmount: totalAmount ?? ticketOption.price * (quantity ?? 1),
+        quantity: qty,
+        totalAmount: totalAmount ?? ticketOption.price * qty,
         firstName,
         lastName,
         email,
@@ -71,6 +91,16 @@ export async function POST(req: NextRequest) {
         licenseType: licenseType ?? null,
         stateLicense: stateLicense ?? null,
         paymentStatus: 'unpaid',
+        guests: {
+          create: guestList.map((g) => ({
+            firstName: g.firstName,
+            lastName: g.lastName,
+            email: g.email,
+            phone: g.phone,
+            licenseType: g.licenseType ?? null,
+            stateLicense: g.stateLicense ?? null,
+          })),
+        },
       },
     })
 

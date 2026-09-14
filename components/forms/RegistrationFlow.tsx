@@ -28,6 +28,35 @@ interface RegistrationFlowProps {
 
 type Step = 1 | 2 | 3 | 4
 
+const errorInputStyle: React.CSSProperties = { borderColor: '#c0392b' }
+
+const MAX_QUANTITY = 4
+
+interface GuestInfo {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  licenseType: string
+  stateLicense: string
+}
+
+const emptyGuest: GuestInfo = {
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+  licenseType: '',
+  stateLicense: '',
+}
+
+const REQUIRED_GUEST_FIELDS: { key: keyof GuestInfo; label: string }[] = [
+  { key: 'firstName', label: 'First Name' },
+  { key: 'lastName', label: 'Last Name' },
+  { key: 'email', label: 'Email Address' },
+  { key: 'phone', label: 'Phone Number' },
+]
+
 export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   const dates = parseDates(seminar.datesJson)
   const dateDisplay = dates[0]
@@ -50,7 +79,8 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   const [selectedTicketId, setSelectedTicketId] = useState(
     seminar.ticketOptions[0]?.id ?? ''
   )
-  const [quantity, setQuantity] = useState(1)
+  const [guests, setGuests] = useState<GuestInfo[]>([])
+  const [guestErrors, setGuestErrors] = useState<Record<number, Record<string, boolean>>>({})
   const [payment, setPayment] = useState({
     nameOnCard: '',
     cardNumber: '',
@@ -60,12 +90,74 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   const [confirmationNumber, setConfirmationNumber] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
+  const [step1Errors, setStep1Errors] = useState<Record<string, boolean>>({})
+
+  const REQUIRED_STEP1_FIELDS: { key: keyof typeof info; label: string }[] = [
+    { key: 'firstName', label: 'First Name' },
+    { key: 'lastName', label: 'Last Name' },
+    { key: 'email', label: 'Email Address' },
+    { key: 'phone', label: 'Cell Phone Number' },
+    { key: 'address', label: 'Address' },
+    { key: 'city', label: 'City' },
+    { key: 'state', label: 'State' },
+    { key: 'zip', label: 'Zip Code' },
+  ]
 
   const selectedTicket =
     seminar.ticketOptions.find((t) => t.id === selectedTicketId) ??
     seminar.ticketOptions[0]
 
+  // One ticket per attendee: the purchaser plus every guest they've added.
+  const quantity = guests.length + 1
+
   const totalAmount = selectedTicket ? selectedTicket.price * quantity : 0
+
+  const canAddGuest = guests.length < MAX_QUANTITY - 1
+
+  const addGuest = () => {
+    if (!canAddGuest) return
+    setGuests((prev) => [...prev, { ...emptyGuest }])
+  }
+
+  const removeGuest = (index: number) => {
+    setGuests((prev) => prev.filter((_, i) => i !== index))
+    setGuestErrors((prev) => {
+      const next: Record<number, Record<string, boolean>> = {}
+      Object.keys(prev).forEach((k) => {
+        const idx = Number(k)
+        if (idx < index) next[idx] = prev[idx]
+        else if (idx > index) next[idx - 1] = prev[idx]
+      })
+      return next
+    })
+  }
+
+  const handleGuestChange = (index: number, e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value } = e.target
+    const nextValue = name === 'phone' ? value.replace(/\D/g, '').slice(0, 15) : value
+    setGuests((prev) => prev.map((g, i) => (i === index ? { ...g, [name]: nextValue } : g)))
+    if (guestErrors[index]?.[name] && nextValue) {
+      setGuestErrors((prev) => {
+        const next = { ...prev, [index]: { ...prev[index] } }
+        delete next[index][name]
+        if (Object.keys(next[index]).length === 0) delete next[index]
+        return next
+      })
+    }
+  }
+
+  const validateGuests = (): boolean => {
+    const errors: Record<number, Record<string, boolean>> = {}
+    guests.forEach((guest, index) => {
+      REQUIRED_GUEST_FIELDS.forEach((f) => {
+        if (!guest[f.key]) {
+          errors[index] = { ...(errors[index] ?? {}), [f.key]: true }
+        }
+      })
+    })
+    setGuestErrors(errors)
+    return Object.keys(errors).length === 0
+  }
 
   // Max lengths are enforced here (post-filter) rather than via the input's
   // `maxLength` attribute, which truncates the raw pre-filter value — a
@@ -81,6 +173,13 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
     const maxLen = NUMERIC_ONLY_INFO_FIELDS[name]
     const nextValue = maxLen ? value.replace(/\D/g, '').slice(0, maxLen) : value
     setInfo((prev) => ({ ...prev, [name]: nextValue }))
+    if (step1Errors[name] && nextValue) {
+      setStep1Errors((prev) => {
+        const next = { ...prev }
+        delete next[name]
+        return next
+      })
+    }
   }
 
   const handlePaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,6 +207,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           quantity,
           totalAmount,
           ...info,
+          guests,
         }),
       })
       if (!res.ok) {
@@ -208,40 +308,44 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           {step === 1 && (
             <div className="therapy-form-card reg-panel">
               <h3>Your Information</h3>
+              <p style={{ fontSize: '12px', marginBottom: '16px', color: '#53616B' }}>Guest 1 (primary registrant)</p>
               <div className="form-grid-2" style={{ marginBottom: '16px' }}>
                 <div className="form-field">
-                  <label htmlFor="reg-firstName">First Name <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-firstName" name="firstName" type="text" placeholder="e.g. Sarah" required value={info.firstName} onChange={handleInfoChange} />
+                  <label htmlFor="reg-firstName">First Name <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-firstName" name="firstName" type="text" placeholder="e.g. Sarah" required value={info.firstName} onChange={handleInfoChange} style={step1Errors.firstName ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-lastName">Last Name <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-lastName" name="lastName" type="text" placeholder="e.g. Mitchell" required value={info.lastName} onChange={handleInfoChange} />
+                  <label htmlFor="reg-lastName">Last Name <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-lastName" name="lastName" type="text" placeholder="e.g. Mitchell" required value={info.lastName} onChange={handleInfoChange} style={step1Errors.lastName ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-email">Email Address <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-email" name="email" type="email" placeholder="sarah@example.com" required value={info.email} onChange={handleInfoChange} />
+                  <label htmlFor="reg-email">Email Address <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-email" name="email" type="email" placeholder="sarah@example.com" required value={info.email} onChange={handleInfoChange} style={step1Errors.email ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-phone">Cell Phone Number <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-phone" name="phone" type="tel" inputMode="numeric" pattern="[0-9]*" placeholder="5550000000" required value={info.phone} onChange={handleInfoChange} />
+                  <label htmlFor="reg-phone">Cell Phone Number <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-phone" name="phone" type="tel" inputMode="numeric" pattern="[0-9]*" placeholder="5550000000" required value={info.phone} onChange={handleInfoChange} style={step1Errors.phone ? errorInputStyle : undefined} />
+                  {step1Errors.phone && (
+                    <p style={{ color: '#c0392b', fontSize: '12px', marginTop: '4px' }}>Phone number is mandatory.</p>
+                  )}
                 </div>
               </div>
               <div className="form-field" style={{ marginBottom: '16px' }}>
-                <label htmlFor="reg-address">Address <span style={{ color: '#1E5F5F' }}>*</span></label>
-                <input id="reg-address" name="address" type="text" placeholder="123 Main St" required value={info.address} onChange={handleInfoChange} />
+                <label htmlFor="reg-address">Address <span style={{ color: '#c0392b' }}>*</span></label>
+                <input id="reg-address" name="address" type="text" placeholder="123 Main St" required value={info.address} onChange={handleInfoChange} style={step1Errors.address ? errorInputStyle : undefined} />
               </div>
               <div className="form-grid-2" style={{ marginBottom: '16px' }}>
                 <div className="form-field">
-                  <label htmlFor="reg-city">City <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-city" name="city" type="text" placeholder="e.g. Seattle" required value={info.city} onChange={handleInfoChange} />
+                  <label htmlFor="reg-city">City <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-city" name="city" type="text" placeholder="e.g. Seattle" required value={info.city} onChange={handleInfoChange} style={step1Errors.city ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-state">State <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-state" name="state" type="text" placeholder="e.g. WA" required value={info.state} onChange={handleInfoChange} />
+                  <label htmlFor="reg-state">State <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-state" name="state" type="text" placeholder="e.g. WA" required value={info.state} onChange={handleInfoChange} style={step1Errors.state ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-zip">Zip Code <span style={{ color: '#1E5F5F' }}>*</span></label>
-                  <input id="reg-zip" name="zip" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="e.g. 98101" required value={info.zip} onChange={handleInfoChange} />
+                  <label htmlFor="reg-zip">Zip Code <span style={{ color: '#c0392b' }}>*</span></label>
+                  <input id="reg-zip" name="zip" type="text" inputMode="numeric" pattern="[0-9]*" placeholder="e.g. 98101" required value={info.zip} onChange={handleInfoChange} style={step1Errors.zip ? errorInputStyle : undefined} />
                 </div>
                 <div className="form-field">
                   <label htmlFor="reg-licenseType">License / Credential Type</label>
@@ -265,20 +369,168 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   </select>
                 </div>
               </div>
+              {/* Additional guests — added directly below the primary registrant's details, in the
+                  same form/step. Each guest gets their own contact info so they can each receive
+                  their own confirmation, reminders, and CE updates, and be identified individually
+                  in the CRM. */}
+              <div style={{ marginTop: '28px' }}>
+                <div style={{ height: '1px', background: 'rgba(30,95,95,.14)', margin: '0 0 20px' }} />
+                <h3 style={{ marginBottom: '4px' }}>Additional Guests</h3>
+                <p style={{ fontSize: '12px', marginBottom: '16px' }}>
+                  Registering with colleagues? Add each guest&apos;s own contact info below.
+                </p>
+
+                {guests.map((guest, index) => (
+                  <div
+                    key={index}
+                    className="reg-panel"
+                    style={{
+                      marginBottom: '16px',
+                      paddingBottom: '16px',
+                      borderBottom: '1px solid rgba(30,95,95,.14)',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                      <div style={{ fontSize: '13px', fontWeight: 700, color: '#3D4852' }}>
+                        Guest {index + 2}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeGuest(index)}
+                        className="btn-outline-teal"
+                        style={{ padding: '4px 12px', fontSize: '11px' }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                    <div className="form-grid-2">
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-firstName`}>First Name <span style={{ color: '#c0392b' }}>*</span></label>
+                        <input
+                          id={`guest-${index}-firstName`}
+                          name="firstName"
+                          type="text"
+                          placeholder="e.g. Alex"
+                          value={guest.firstName}
+                          onChange={(e) => handleGuestChange(index, e)}
+                          style={guestErrors[index]?.firstName ? errorInputStyle : undefined}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-lastName`}>Last Name <span style={{ color: '#c0392b' }}>*</span></label>
+                        <input
+                          id={`guest-${index}-lastName`}
+                          name="lastName"
+                          type="text"
+                          placeholder="e.g. Rivera"
+                          value={guest.lastName}
+                          onChange={(e) => handleGuestChange(index, e)}
+                          style={guestErrors[index]?.lastName ? errorInputStyle : undefined}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-email`}>Email Address <span style={{ color: '#c0392b' }}>*</span></label>
+                        <input
+                          id={`guest-${index}-email`}
+                          name="email"
+                          type="email"
+                          placeholder="alex@example.com"
+                          value={guest.email}
+                          onChange={(e) => handleGuestChange(index, e)}
+                          style={guestErrors[index]?.email ? errorInputStyle : undefined}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-phone`}>Phone Number <span style={{ color: '#c0392b' }}>*</span></label>
+                        <input
+                          id={`guest-${index}-phone`}
+                          name="phone"
+                          type="tel"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          placeholder="5550000000"
+                          value={guest.phone}
+                          onChange={(e) => handleGuestChange(index, e)}
+                          style={guestErrors[index]?.phone ? errorInputStyle : undefined}
+                        />
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-licenseType`}>License / Credential Type</label>
+                        <select
+                          id={`guest-${index}-licenseType`}
+                          name="licenseType"
+                          value={guest.licenseType}
+                          onChange={(e) => handleGuestChange(index, e)}
+                        >
+                          <option value="">Select…</option>
+                          <option value="LMP">LMP: Licensed Massage Practitioner</option>
+                          <option value="PT">PT: Physical Therapist</option>
+                          <option value="LMHC">LMHC: Licensed Mental Health Counselor</option>
+                          <option value="Other Licensed">Other Licensed Healthcare Provider</option>
+                          <option value="Student">Student / Not Yet Licensed</option>
+                        </select>
+                      </div>
+                      <div className="form-field">
+                        <label htmlFor={`guest-${index}-stateLicense`}>State of License</label>
+                        <select
+                          id={`guest-${index}-stateLicense`}
+                          name="stateLicense"
+                          value={guest.stateLicense}
+                          onChange={(e) => handleGuestChange(index, e)}
+                        >
+                          <option value="">Select…</option>
+                          <option value="WA">Washington (WA)</option>
+                          <option value="OR">Oregon (OR)</option>
+                          <option value="CA">California (CA)</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={addGuest}
+                  disabled={!canAddGuest}
+                  className="btn-outline-teal"
+                  style={{ padding: '10px 20px', fontSize: '13px' }}
+                >
+                  + Add Another Guest
+                </button>
+                <p style={{ fontSize: '11px', color: '#53616B', marginTop: '8px' }}>
+                  {canAddGuest
+                    ? `Up to ${MAX_QUANTITY} attendees per registration.`
+                    : `You've reached the maximum of ${MAX_QUANTITY} attendees per registration.`}
+                </p>
+              </div>
+
+              {(Object.keys(step1Errors).length > 0 || Object.keys(guestErrors).length > 0) && (
+                <p style={{ color: '#c0392b', fontSize: '13px', margin: '16px 0 12px' }}>
+                  {Object.keys(step1Errors).length > 0 && (
+                    <>
+                      Please fill in the following required field
+                      {Object.keys(step1Errors).length > 1 ? 's' : ''}:{' '}
+                      {REQUIRED_STEP1_FIELDS.filter((f) => step1Errors[f.key])
+                        .map((f) => f.label)
+                        .join(', ')}
+                      .{' '}
+                    </>
+                  )}
+                  {Object.keys(guestErrors).length > 0 && 'Please fill in all required guest fields before continuing.'}
+                </p>
+              )}
               <button
                 className="btn-teal"
                 onClick={() => {
-                  if (
-                    !info.firstName ||
-                    !info.lastName ||
-                    !info.email ||
-                    !info.phone ||
-                    !info.address ||
-                    !info.city ||
-                    !info.state ||
-                    !info.zip
-                  )
-                    return
+                  const missing = REQUIRED_STEP1_FIELDS.filter((f) => !info[f.key])
+                  const guestsValid = validateGuests()
+                  if (missing.length > 0) {
+                    setStep1Errors(Object.fromEntries(missing.map((f) => [f.key, true])))
+                  } else {
+                    setStep1Errors({})
+                  }
+                  if (missing.length > 0 || !guestsValid) return
                   setStep(2)
                 }}
                 style={{ marginTop: '8px' }}
@@ -293,56 +545,60 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
             <div className="therapy-form-card reg-panel">
               <h3>Ticket Selection</h3>
               <p style={{ fontSize: '12px', marginBottom: '16px' }}>
-                {seminar.title} · {dateDisplay} · {seminar.location}
+                {seminar.title} · {dateDisplay} · {seminar.location} · {quantity} attendee{quantity > 1 ? 's' : ''}
               </p>
-              {seminar.ticketOptions.map((ticket) => (
-                <div key={ticket.id} onClick={() => setSelectedTicketId(ticket.id)} className="reg-ticket-row">
-                  <div>
-                    <div style={{ fontSize: '14px', fontWeight: 700, color: '#3D4852', marginBottom: '2px' }}>
-                      <input
-                        type="radio"
-                        name="ticket-select"
-                        checked={selectedTicketId === ticket.id}
-                        onChange={() => setSelectedTicketId(ticket.id)}
-                        style={{ marginRight: '8px' }}
-                      />
-                      {ticket.name}
-                    </div>
-                    {ticket.description && (
-                      <div style={{ fontSize: '12px', paddingLeft: '20px' }}>{ticket.description}</div>
-                    )}
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                    {selectedTicketId === ticket.id && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setQuantity(Math.max(1, quantity - 1)) }}
-                          className="reg-qty-btn"
-                        >
-                          −
-                        </button>
-                        <span style={{ fontSize: '14px', fontWeight: 700, color: '#1E1E1E', minWidth: '20px', textAlign: 'center' }}>
-                          {quantity}
-                        </span>
-                        <button
-                          onClick={(e) => { e.stopPropagation(); setQuantity(quantity + 1) }}
-                          className="reg-qty-btn"
-                        >
-                          +
-                        </button>
+              {seminar.ticketOptions.map((ticket) => {
+                const notEnoughSeats = ticket.seatsAvailable != null && ticket.seatsAvailable < quantity
+                return (
+                  <div
+                    key={ticket.id}
+                    onClick={() => !notEnoughSeats && setSelectedTicketId(ticket.id)}
+                    className="reg-ticket-row"
+                    style={notEnoughSeats ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+                  >
+                    <div>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#3D4852', marginBottom: '2px' }}>
+                        <input
+                          type="radio"
+                          name="ticket-select"
+                          checked={selectedTicketId === ticket.id}
+                          onChange={() => setSelectedTicketId(ticket.id)}
+                          disabled={notEnoughSeats}
+                          style={{ marginRight: '8px' }}
+                        />
+                        {ticket.name}
                       </div>
-                    )}
-                    <div style={{ fontSize: '16px', fontWeight: 700, color: '#1E5F5F', minWidth: '60px', textAlign: 'right' }}>
-                      {formatCurrency(ticket.price)}
+                      {ticket.description && (
+                        <div style={{ fontSize: '12px', paddingLeft: '20px' }}>{ticket.description}</div>
+                      )}
+                      {notEnoughSeats && (
+                        <div style={{ fontSize: '11px', paddingLeft: '20px', color: '#c0392b' }}>
+                          Only {ticket.seatsAvailable} seat{ticket.seatsAvailable === 1 ? '' : 's'} available — not enough for your group of {quantity}.
+                        </div>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                      <div style={{ fontSize: '16px', fontWeight: 700, color: '#1E5F5F', minWidth: '60px', textAlign: 'right' }}>
+                        {formatCurrency(ticket.price)}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
+              <p style={{ fontSize: '11px', color: '#53616B', marginTop: '8px' }}>
+                {quantity} ticket{quantity > 1 ? 's' : ''} will be reserved — one for you and one for each guest
+                added on the previous step.
+              </p>
+
               <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
                 <button className="btn-outline-teal" onClick={() => setStep(1)} style={{ padding: '12px 24px' }}>
                   ← Back
                 </button>
-                <button className="btn-teal" onClick={() => setStep(3)} disabled={!selectedTicketId}>
+                <button
+                  className="btn-teal"
+                  onClick={() => setStep(3)}
+                  disabled={!selectedTicketId || (selectedTicket?.seatsAvailable ?? Infinity) < quantity}
+                >
                   Continue to Payment →
                 </button>
               </div>
@@ -359,7 +615,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               </div>
               <div style={{ marginBottom: '16px' }}>
                 <div className="form-field">
-                  <label htmlFor="reg-nameOnCard">Name on Card <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <label htmlFor="reg-nameOnCard">Name on Card <span style={{ color: '#c0392b' }}>*</span></label>
                   <input
                     id="reg-nameOnCard"
                     name="nameOnCard"
@@ -372,7 +628,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               </div>
               <div style={{ marginBottom: '16px' }}>
                 <div className="form-field">
-                  <label htmlFor="reg-cardNumber">Card Number <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <label htmlFor="reg-cardNumber">Card Number <span style={{ color: '#c0392b' }}>*</span></label>
                   <input
                     id="reg-cardNumber"
                     name="cardNumber"
@@ -387,7 +643,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               </div>
               <div className="form-grid-2" style={{ marginBottom: '24px' }}>
                 <div className="form-field">
-                  <label htmlFor="reg-expiry">Expiry <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <label htmlFor="reg-expiry">Expiry <span style={{ color: '#c0392b' }}>*</span></label>
                   <input
                     id="reg-expiry"
                     name="expiry"
@@ -399,7 +655,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="reg-cvc">CVC <span style={{ color: '#1E5F5F' }}>*</span></label>
+                  <label htmlFor="reg-cvc">CVC <span style={{ color: '#c0392b' }}>*</span></label>
                   <input
                     id="reg-cvc"
                     name="cvc"

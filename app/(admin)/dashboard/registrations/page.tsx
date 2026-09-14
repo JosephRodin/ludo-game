@@ -12,6 +12,7 @@ export default async function RegistrationsPage() {
         select: { id: true, title: true, datesJson: true, instructor: { select: { name: true } } },
       },
       ticketOption: true,
+      guests: true,
     },
   })
 

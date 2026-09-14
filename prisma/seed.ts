@@ -114,6 +114,46 @@ async function main() {
   }
   console.log('✓ Testimonials seeded (7)')
 
+  // Condition pages (Manual Therapy "Conditions Treated" grid + detail pages)
+  const conditionPages = [
+    {
+      name: 'Chronic Pain',
+      slug: 'chronic-pain',
+      description:
+        "Persistent muscular and structural pain patterns that haven't responded to conventional treatment, addressed through neuromuscular re-education and skilled touch.",
+      imageUrl: '/images/site/condition-chronic-pain.png',
+      sortOrder: 0,
+    },
+    {
+      name: 'Headaches & Migraines',
+      slug: 'headaches-migraines',
+      description:
+        'Tension-related headaches and cervicogenic patterns arising from postural holding, jaw tension, and restricted movement in the neck and upper back.',
+      imageUrl: '/images/site/condition-headaches-migraines.png',
+      sortOrder: 1,
+    },
+    {
+      name: 'TMJ Disorder',
+      slug: 'tmj-disorder',
+      description:
+        'Jaw pain, clicking, and restricted movement associated with temporomandibular joint dysfunction, treated through intraoral and extraoral manual techniques.',
+      imageUrl: '/images/site/condition-tmj-disorder.png',
+      sortOrder: 2,
+    },
+    {
+      name: 'Somatic and Personal Integration',
+      slug: 'somatic-and-personal-integration',
+      description:
+        'Postural and movement patterns that create uneven load through the body, addressed through a combination of soft-tissue work and movement re-education.',
+      imageUrl: '/images/site/condition-structural-imbalance.png',
+      sortOrder: 3,
+    },
+  ]
+  for (const c of conditionPages) {
+    await prisma.conditionPage.upsert({ where: { slug: c.slug }, update: {}, create: c })
+  }
+  console.log('✓ Condition pages seeded (4)')
+
   // Site settings (singleton)
   await prisma.siteSettings.upsert({
     where: { id: 'singleton' },

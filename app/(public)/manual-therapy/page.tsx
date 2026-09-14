@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import prisma from '@/lib/prisma'
 
 // TODO: replace with Joseph's real Zoho Bookings URL before launch.
 const ZOHO_BOOKING_URL = 'https://booking.zohobookings.com/portal/josephrodin'
@@ -26,38 +28,9 @@ export const metadata: Metadata = {
   },
 }
 
-const specialties = [
-  {
-    name: 'Chronic Pain',
-    slug: 'chronic-pain',
-    description:
-      "Persistent muscular and structural pain patterns that haven't responded to conventional treatment, addressed through neuromuscular re-education and skilled touch.",
-    image: '/images/site/condition-chronic-pain.png',
-  },
-  {
-    name: 'Headaches & Migraines',
-    slug: 'headaches-migraines',
-    description:
-      'Tension-related headaches and cervicogenic patterns arising from postural holding, jaw tension, and restricted movement in the neck and upper back.',
-    image: '/images/site/condition-headaches-migraines.png',
-  },
-  {
-    name: 'TMJ Disorder',
-    slug: 'tmj-disorder',
-    description:
-      'Jaw pain, clicking, and restricted movement associated with temporomandibular joint dysfunction, treated through intraoral and extraoral manual techniques.',
-    image: '/images/site/condition-tmj-disorder.png',
-  },
-  {
-    name: 'Somatic and Personal Integration',
-    slug: 'somatic-and-personal-integration',
-    description:
-      'Postural and movement patterns that create uneven load through the body, addressed through a combination of soft-tissue work and movement re-education.',
-    image: '/images/site/condition-structural-imbalance.png',
-  },
-]
+export default async function ManualTherapyPage() {
+  const conditions = await prisma.conditionPage.findMany({ orderBy: { sortOrder: 'asc' } })
 
-export default function ManualTherapyPage() {
   return (
     <>
       {/* Hero */}
@@ -106,18 +79,17 @@ export default function ManualTherapyPage() {
             </div>
           </div>
           <div className="specialty-grid">
-            {specialties.map((c) => (
-              <article key={c.name} className="specialty-card reveal" data-tilt>
+            {conditions.map((c) => (
+              <article key={c.id} className="specialty-card reveal" data-tilt>
                 <div className="specialty-image">
-                  <PhotoSlot label={c.name} src={c.image} />
+                  <PhotoSlot label={c.name} src={c.imageUrl ?? undefined} />
                 </div>
                 <div className="specialty-body">
                   <h3>{c.name}</h3>
                   <p>{c.description}</p>
-                  {/* Placeholder destination pending decision: dedicated detail page vs. inline expansion. */}
-                  <a href={`#${c.slug}`} className="text-link">
+                  <Link href={`/manual-therapy/conditions/${c.slug}`} className="text-link">
                     Learn More <span>→</span>
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}

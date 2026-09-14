@@ -20,9 +20,29 @@ interface DateEntry {
   end: string
 }
 
+interface TemplateOption {
+  id: string
+  name: string
+  level: string | null
+  category: string | null
+  location: string | null
+  coverImageUrl: string | null
+  videoUrl: string | null
+  aboutCourse: string | null
+  schedule: string | null
+  whatToBring: string | null
+  whatToWear: string | null
+  cancellationPolicy: string | null
+  ceInfo: string | null
+  galleryImagesJson: string
+  ticketOptionsJson: string
+}
+
 interface SeminarFormProps {
   seminarId?: string
   instructors: Array<{ id: string; name: string }>
+  templates?: TemplateOption[]
+  initialTemplateId?: string
   initial?: {
     title?: string
     slug?: string
@@ -45,9 +65,42 @@ interface SeminarFormProps {
   }
 }
 
-export default function SeminarForm({ seminarId, instructors, initial }: SeminarFormProps) {
+export default function SeminarForm({ seminarId, instructors, templates = [], initialTemplateId, initial }: SeminarFormProps) {
   const router = useRouter()
   const isEdit = !!seminarId
+
+  const templateToApply = !isEdit && initialTemplateId ? templates.find((t) => t.id === initialTemplateId) : undefined
+
+  const parseJsonArray = (json: string | null | undefined): unknown[] => {
+    try {
+      const arr = JSON.parse(json ?? '[]')
+      return Array.isArray(arr) ? arr : []
+    } catch {
+      return []
+    }
+  }
+
+  const templateGallery = (t: TemplateOption): string[] => {
+    const g = parseJsonArray(t.galleryImagesJson) as string[]
+    return [g[0] ?? '', g[1] ?? '', g[2] ?? '']
+  }
+
+  const templateTickets = (t: TemplateOption): TicketOption[] => {
+    const arr = parseJsonArray(t.ticketOptionsJson) as Array<{
+      name: string
+      description?: string | null
+      price: number
+      seatsAvailable?: number | null
+    }>
+    return arr.length > 0
+      ? arr.map((tk) => ({
+          name: tk.name,
+          description: tk.description ?? '',
+          price: String(tk.price),
+          seatsAvailable: tk.seatsAvailable != null ? String(tk.seatsAvailable) : '',
+        }))
+      : [{ name: '', description: '', price: '', seatsAvailable: '' }]
+  }
 
   const parsedDates: DateEntry[] = (() => {
     try {
@@ -57,21 +110,23 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
     }
   })()
 
+  const [selectedTemplateId, setSelectedTemplateId] = useState(initialTemplateId ?? '')
+
   const [form, setForm] = useState({
-    title: initial?.title ?? '',
+    title: initial?.title ?? (templateToApply ? templateToApply.name : ''),
     status: initial?.status ?? 'draft',
-    level: initial?.level ?? '',
-    category: initial?.category ?? '',
-    location: initial?.location ?? '',
+    level: initial?.level ?? templateToApply?.level ?? '',
+    category: initial?.category ?? templateToApply?.category ?? '',
+    location: initial?.location ?? templateToApply?.location ?? '',
     instructorId: initial?.instructorId ?? '',
-    coverImageUrl: initial?.coverImageUrl ?? '',
-    videoUrl: initial?.videoUrl ?? '',
-    aboutCourse: initial?.aboutCourse ?? '',
-    schedule: initial?.schedule ?? '',
-    whatToBring: initial?.whatToBring ?? '',
-    whatToWear: initial?.whatToWear ?? '',
-    cancellationPolicy: initial?.cancellationPolicy ?? '',
-    ceInfo: initial?.ceInfo ?? '',
+    coverImageUrl: initial?.coverImageUrl ?? templateToApply?.coverImageUrl ?? '',
+    videoUrl: initial?.videoUrl ?? templateToApply?.videoUrl ?? '',
+    aboutCourse: initial?.aboutCourse ?? templateToApply?.aboutCourse ?? '',
+    schedule: initial?.schedule ?? templateToApply?.schedule ?? '',
+    whatToBring: initial?.whatToBring ?? templateToApply?.whatToBring ?? '',
+    whatToWear: initial?.whatToWear ?? templateToApply?.whatToWear ?? '',
+    cancellationPolicy: initial?.cancellationPolicy ?? templateToApply?.cancellationPolicy ?? '',
+    ceInfo: initial?.ceInfo ?? templateToApply?.ceInfo ?? '',
   })
 
   const videoDetected = form.videoUrl ? parseVideoEmbed(form.videoUrl) : null
@@ -85,11 +140,13 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
     }
   })()
 
-  const [galleryImages, setGalleryImages] = useState<string[]>([
-    parsedGallery[0] ?? '',
-    parsedGallery[1] ?? '',
-    parsedGallery[2] ?? '',
-  ])
+  const [galleryImages, setGalleryImages] = useState<string[]>(
+    initial?.galleryImagesJson
+      ? [parsedGallery[0] ?? '', parsedGallery[1] ?? '', parsedGallery[2] ?? '']
+      : templateToApply
+        ? templateGallery(templateToApply)
+        : ['', '', '']
+  )
 
   const [dates, setDates] = useState<DateEntry[]>(
     parsedDates.length > 0
@@ -105,7 +162,9 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
           price: String(t.price),
           seatsAvailable: t.seatsAvailable != null ? String(t.seatsAvailable) : '',
         }))
-      : [{ name: '', description: '', price: '', seatsAvailable: '' }]
+      : templateToApply
+        ? templateTickets(templateToApply)
+        : [{ name: '', description: '', price: '', seatsAvailable: '' }]
   )
 
   const [submitting, setSubmitting] = useState(false)
@@ -116,6 +175,29 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
+  }
+
+  const applyTemplate = (templateId: string) => {
+    setSelectedTemplateId(templateId)
+    const t = templates.find((tpl) => tpl.id === templateId)
+    if (!t) return
+    setForm((prev) => ({
+      ...prev,
+      title: t.name,
+      level: t.level ?? '',
+      category: t.category ?? '',
+      location: t.location ?? '',
+      coverImageUrl: t.coverImageUrl ?? '',
+      videoUrl: t.videoUrl ?? '',
+      aboutCourse: t.aboutCourse ?? '',
+      schedule: t.schedule ?? '',
+      whatToBring: t.whatToBring ?? '',
+      whatToWear: t.whatToWear ?? '',
+      cancellationPolicy: t.cancellationPolicy ?? '',
+      ceInfo: t.ceInfo ?? '',
+    }))
+    setGalleryImages(templateGallery(t))
+    setTickets(templateTickets(t))
   }
 
   const addDate = () =>
@@ -190,6 +272,28 @@ export default function SeminarForm({ seminarId, instructors, initial }: Seminar
 
   return (
     <form onSubmit={handleSubmit} className="dash-form" style={{ maxWidth: '860px' }}>
+      {/* Start from a template */}
+      {!isEdit && templates.length > 0 && (
+        <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+          <h3 className="dash-form-section-title">Start from a Template</h3>
+          <div style={{ fontSize: '12px', color: '#53616B', marginTop: '-8px', marginBottom: '16px' }}>
+            Pre-fills the content below from a saved template (e.g. Trager Level 1). You can still
+            edit anything before creating the workshop.
+          </div>
+          <div className="form-field">
+            <label>Template</label>
+            <select value={selectedTemplateId} onChange={(e) => applyTemplate(e.target.value)}>
+              <option value="">Start blank…</option>
+              {templates.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
+
       {/* Core fields */}
       <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
         <h3 className="dash-form-section-title">Basic Information</h3>

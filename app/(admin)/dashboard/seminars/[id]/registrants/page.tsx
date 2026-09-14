@@ -1,10 +1,12 @@
 import type { Metadata } from 'next'
+import { Fragment } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PaymentStatusSelect from '@/components/dashboard/PaymentStatusSelect'
 import ExportRegistrationsButton from '@/components/dashboard/ExportRegistrationsButton'
+import GuestRow from '@/components/dashboard/GuestRow'
 
 export const metadata: Metadata = { title: 'Registrants | Admin' }
 
@@ -31,7 +33,7 @@ export default async function RegistrantsPage({ params }: Props) {
     include: {
       registrations: {
         orderBy: { createdAt: 'desc' },
-        include: { ticketOption: true },
+        include: { ticketOption: true, guests: true },
       },
       instructor: true,
     },
@@ -57,6 +59,9 @@ export default async function RegistrantsPage({ params }: Props) {
     failed: { bg: '#F6D9D3', color: '#a83a26' },
   }
 
+  // Max additional guests a single registration can have (MAX_QUANTITY - 1 in RegistrationFlow.tsx).
+  const MAX_GUEST_COLUMNS = 3
+
   const exportHeaders = [
     'First Name',
     'Last Name',
@@ -78,6 +83,12 @@ export default async function RegistrantsPage({ params }: Props) {
     'Amount Paid',
     'Payment Method',
     'Registered',
+    ...Array.from({ length: MAX_GUEST_COLUMNS }, (_, i) => [
+      `Guest ${i + 2} Name`,
+      `Guest ${i + 2} Email`,
+      `Guest ${i + 2} Phone`,
+      `Guest ${i + 2} License`,
+    ]).flat(),
   ]
 
   const exportRows = registrations.map((reg) => [
@@ -101,6 +112,15 @@ export default async function RegistrantsPage({ params }: Props) {
     reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : '',
     reg.paymentMethod ?? '',
     formatShortDate(reg.createdAt),
+    ...Array.from({ length: MAX_GUEST_COLUMNS }, (_, i) => {
+      const guest = reg.guests[i]
+      return [
+        guest ? `${guest.firstName} ${guest.lastName}` : '',
+        guest?.email ?? '',
+        guest?.phone ?? '',
+        guest ? [guest.licenseType, guest.stateLicense].filter(Boolean).join(' ') : '',
+      ]
+    }).flat(),
   ])
 
   return (
@@ -156,7 +176,7 @@ export default async function RegistrantsPage({ params }: Props) {
           </div>
         ) : (
           <div className="dash-table-wrap">
-            <table className="dash-table" style={{ minWidth: '1400px' }}>
+            <table className="dash-table" style={{ minWidth: '1550px' }}>
               <thead>
                 <tr>
                   {[
@@ -173,6 +193,7 @@ export default async function RegistrantsPage({ params }: Props) {
                     'Amount Paid',
                     'Method',
                     'Registered',
+                    'Actions',
                   ].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
@@ -183,78 +204,85 @@ export default async function RegistrantsPage({ params }: Props) {
                   const registeredDate = formatShortDate(reg.createdAt)
 
                   return (
-                    <tr key={reg.id}>
-                      {/* Name */}
-                      <td data-label="Name">
-                        <div className="primary-cell" style={{ fontSize: '14px' }}>
-                          {reg.firstName} {reg.lastName}
-                        </div>
-                      </td>
-                      {/* Email */}
-                      <td data-label="Email">
-                        <a href={`mailto:${reg.email}`} className="cell-link">
-                          {reg.email}
-                        </a>
-                      </td>
-                      {/* Phone */}
-                      <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '-'}</td>
-                      {/* Address */}
-                      <td data-label="Address" style={{ whiteSpace: 'nowrap' }}>
-                        {reg.address ? (
-                          <div>
-                            <div>{reg.address}</div>
-                            <div style={{ color: '#8a9299', fontSize: '11px' }}>
-                              {reg.city}, {reg.state} {reg.zip}
+                    <Fragment key={reg.id}>
+                      <tr>
+                        {/* Name */}
+                        <td data-label="Name">
+                          <div className="primary-cell" style={{ fontSize: '14px' }}>
+                            {reg.firstName} {reg.lastName}
+                          </div>
+                        </td>
+                        {/* Email */}
+                        <td data-label="Email">
+                          <a href={`mailto:${reg.email}`} className="cell-link">
+                            {reg.email}
+                          </a>
+                        </td>
+                        {/* Phone */}
+                        <td data-label="Phone" style={{ whiteSpace: 'nowrap' }}>{reg.phone ?? '-'}</td>
+                        {/* Address */}
+                        <td data-label="Address" style={{ whiteSpace: 'nowrap' }}>
+                          {reg.address ? (
+                            <div>
+                              <div>{reg.address}</div>
+                              <div style={{ color: '#8a9299', fontSize: '11px' }}>
+                                {reg.city}, {reg.state} {reg.zip}
+                              </div>
                             </div>
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                      {/* License */}
-                      <td data-label="License">
-                        {reg.licenseType ? (
-                          <div>
-                            <div>{reg.licenseType}</div>
-                            {reg.stateLicense && (
-                              <div style={{ color: '#8a9299', fontSize: '11px' }}>{reg.stateLicense}</div>
-                            )}
-                          </div>
-                        ) : (
-                          '-'
-                        )}
-                      </td>
-                      {/* Ticket */}
-                      <td data-label="Ticket" style={{ maxWidth: '180px' }}>{reg.ticketOption.name}</td>
-                      {/* Qty */}
-                      <td data-label="Qty" style={{ textAlign: 'center' }}>{reg.quantity}</td>
-                      {/* Amount */}
-                      <td data-label="Amount" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
-                        {formatCurrency(reg.totalAmount)}
-                      </td>
-                      {/* Payment Status — interactive client component */}
-                      <td data-label="Payment Status">
-                        <PaymentStatusSelect
-                          registrationId={reg.id}
-                          current={reg.paymentStatus}
-                          colors={statusColors[reg.paymentStatus] ?? statusColors.unpaid}
-                        />
-                      </td>
-                      {/* Payment Date */}
-                      <td data-label="Payment Date" style={{ whiteSpace: 'nowrap' }}>
-                        {reg.paymentDate ? formatShortDate(reg.paymentDate) : <span style={{ color: '#B7BFC4' }}>—</span>}
-                      </td>
-                      {/* Amount Paid */}
-                      <td data-label="Amount Paid" style={{ whiteSpace: 'nowrap' }}>
-                        {reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : <span style={{ color: '#B7BFC4' }}>—</span>}
-                      </td>
-                      {/* Method */}
-                      <td data-label="Method" style={{ whiteSpace: 'nowrap' }}>
-                        {reg.paymentMethod ?? <span style={{ color: '#B7BFC4' }}>—</span>}
-                      </td>
-                      {/* Date */}
-                      <td data-label="Registered" style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>
-                    </tr>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                        {/* License */}
+                        <td data-label="License">
+                          {reg.licenseType ? (
+                            <div>
+                              <div>{reg.licenseType}</div>
+                              {reg.stateLicense && (
+                                <div style={{ color: '#8a9299', fontSize: '11px' }}>{reg.stateLicense}</div>
+                              )}
+                            </div>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                        {/* Ticket */}
+                        <td data-label="Ticket" style={{ maxWidth: '180px' }}>{reg.ticketOption.name}</td>
+                        {/* Qty */}
+                        <td data-label="Qty" style={{ textAlign: 'center' }}>{reg.quantity}</td>
+                        {/* Amount */}
+                        <td data-label="Amount" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
+                          {formatCurrency(reg.totalAmount)}
+                        </td>
+                        {/* Payment Status — interactive client component */}
+                        <td data-label="Payment Status">
+                          <PaymentStatusSelect
+                            registrationId={reg.id}
+                            current={reg.paymentStatus}
+                            colors={statusColors[reg.paymentStatus] ?? statusColors.unpaid}
+                          />
+                        </td>
+                        {/* Payment Date */}
+                        <td data-label="Payment Date" style={{ whiteSpace: 'nowrap' }}>
+                          {reg.paymentDate ? formatShortDate(reg.paymentDate) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                        </td>
+                        {/* Amount Paid */}
+                        <td data-label="Amount Paid" style={{ whiteSpace: 'nowrap' }}>
+                          {reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : <span style={{ color: '#B7BFC4' }}>—</span>}
+                        </td>
+                        {/* Method */}
+                        <td data-label="Method" style={{ whiteSpace: 'nowrap' }}>
+                          {reg.paymentMethod ?? <span style={{ color: '#B7BFC4' }}>—</span>}
+                        </td>
+                        {/* Date */}
+                        <td data-label="Registered" style={{ whiteSpace: 'nowrap' }}>{registeredDate}</td>
+                        {/* Actions — nothing for the primary registrant row yet */}
+                        <td data-label="Actions"></td>
+                      </tr>
+                      {reg.guests.map((guest, i) => (
+                        <GuestRow key={guest.id} guest={guest} label={`Guest ${i + 2}`} variant="registrants" />
+                      ))}
+                    </Fragment>
                   )
                 })}
               </tbody>

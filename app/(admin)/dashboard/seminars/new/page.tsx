@@ -5,8 +5,16 @@ import SeminarForm from '@/components/dashboard/SeminarForm'
 
 export const metadata: Metadata = { title: 'Add Workshop | Admin' }
 
-export default async function NewSeminarPage() {
-  const instructors = await prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } })
+interface Props {
+  searchParams: Promise<{ template?: string }>
+}
+
+export default async function NewSeminarPage({ searchParams }: Props) {
+  const { template } = await searchParams
+  const [instructors, templates] = await Promise.all([
+    prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' }, select: { id: true, name: true } }),
+    prisma.seminarTemplate.findMany({ orderBy: { name: 'asc' } }),
+  ])
 
   return (
     <div>
@@ -23,7 +31,7 @@ export default async function NewSeminarPage() {
         <h1>Add New Workshop</h1>
       </div>
 
-      <SeminarForm instructors={instructors} />
+      <SeminarForm instructors={instructors} templates={templates} initialTemplateId={template} />
     </div>
   )
 }

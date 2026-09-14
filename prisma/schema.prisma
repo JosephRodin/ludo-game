@@ -49,6 +49,37 @@ model Seminar {
   registrations Registration[]
 }
 
+// Reusable content blueprint (e.g. "Trager Level 1", "Somatic Foundations") an
+// admin can start a new Seminar from instead of re-entering the same course
+// content each time. Deliberately omits dates/status/instructor — those are
+// what actually differ between offerings of the same class.
+model SeminarTemplate {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  level    String?
+  category String? // trager | somatic | other
+  location String?
+
+  coverImageUrl String?
+  videoUrl      String?
+
+  aboutCourse        String?
+  schedule           String?
+  whatToBring        String?
+  whatToWear         String?
+  cancellationPolicy String?
+  ceInfo             String?
+
+  // JSON array of image URL strings
+  galleryImagesJson String @default("[]")
+
+  // JSON: [{"name":"Full Certification Package","description":"...","price":995,"seatsAvailable":null}, ...]
+  ticketOptionsJson String @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model Instructor {
   id          String   @id @default(cuid())
   name        String   @unique
@@ -78,6 +109,31 @@ model SiteSettings {
   id           String   @id @default("singleton")
   heroVideoUrl String?
   updatedAt    DateTime @updatedAt
+}
+
+// A "Conditions Treated" card on the Manual Therapy page plus its own detail
+// page at /manual-therapy/conditions/[slug]. The detail page is unlisted
+// (noindex, not in the sitemap) until an admin fills it in — see the four
+// section fields below, each an optional title/body pair.
+model ConditionPage {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String // short summary — shown on the grid card and used as the page's meta description
+  imageUrl    String?
+  sortOrder   Int     @default(0)
+
+  section1Title String?
+  section1Body  String?
+  section2Title String?
+  section2Body  String?
+  section3Title String?
+  section3Body  String?
+  section4Title String?
+  section4Body  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model TicketOption {
@@ -124,6 +180,27 @@ model Registration {
   paymentDate   DateTime?
   paymentAmount Float?
   paymentMethod String?
+
+  createdAt DateTime @default(now())
+
+  guests Guest[]
+}
+
+// Individual attendee details for a registration with quantity > 1 (e.g. a
+// registrant bringing colleagues). Each guest gets their own contact info so
+// the CRM can identify and reach every attendee individually, rather than
+// everyone sharing the purchaser's email/phone.
+model Guest {
+  id             String       @id @default(cuid())
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  firstName    String
+  lastName     String
+  email        String
+  phone        String
+  licenseType  String?
+  stateLicense String?
 
   createdAt DateTime @default(now())
 }

@@ -5,6 +5,7 @@ import { parseDates, formatCurrency, formatDate, isSeminarUpcoming } from '@/lib
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import HeroVideoWithSound from '@/components/ui/HeroVideoWithSound'
 import EmailSignupForm from '@/components/ui/EmailSignupForm'
+import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
 
 export const metadata: Metadata = {
   title: 'Workshops & Courses',
@@ -47,6 +48,14 @@ type StudentVideo = {
   label: string
 }
 
+// Poster JPGs live in a `posters/` subfolder alongside the source video, one per
+// video, named the same (see scripts/generate-video-posters.mjs).
+function posterFor(src: string): string {
+  const parts = src.split('/')
+  const filename = parts.pop() ?? ''
+  return [...parts, 'posters', filename.replace(/\.mp4$/i, '.jpg')].join('/')
+}
+
 // Local files for now — gitignored (too large for git). See
 // public/videos/testimonials/README.md for what needs to happen before deploy.
 const STUDENT_VIDEOS: StudentVideo[] = [
@@ -56,6 +65,15 @@ const STUDENT_VIDEOS: StudentVideo[] = [
     src: '/videos/testimonials/what-inspired-me-to-take-trager-certification-training.mp4',
     label: 'What Inspired Me to Take Trager® Certification Training',
   },
+]
+
+// Second row — testimonials from students of the Introduction to Trager 1-day
+// classes (currently the only 1-day format offered).
+const MORE_STUDENT_VIDEOS: StudentVideo[] = [
+  { src: '/videos/testimonials/testimonial-04.mp4', label: 'Value of the Format?' },
+  { src: '/videos/testimonials/testimonial-05.mp4', label: 'Beyond Career Longevity' },
+  { src: '/videos/testimonials/testimonial-06.mp4', label: 'Is the Training Supportive?' },
+  { src: '/videos/testimonials/testimonial-07.mp4', label: 'Student Testimonial' },
 ]
 
 async function getSeminars(category?: string) {
@@ -248,7 +266,12 @@ export default async function SeminarsPage({
           </div>
           <div className="video-grid">
             {STUDENT_VIDEOS.map((v) => (
-              <VideoTestimonialCard key={v.src} video={v} />
+              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
+            ))}
+          </div>
+          <div className="video-grid video-grid-4">
+            {MORE_STUDENT_VIDEOS.map((v) => (
+              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
             ))}
           </div>
         </div>
@@ -300,19 +323,6 @@ function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
         </div>
       </div>
     </Link>
-  )
-}
-
-function VideoTestimonialCard({ video }: { video: StudentVideo }) {
-  return (
-    <div className="video-card">
-      <div className="video-thumb">
-        <video src={video.src} controls preload="metadata" aria-label={video.label} />
-      </div>
-      <div className="video-body">
-        <h3 className="video-title">{video.label}</h3>
-      </div>
-    </div>
   )
 }
 

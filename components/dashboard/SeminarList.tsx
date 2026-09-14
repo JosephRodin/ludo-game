@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
+import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { parseDates, formatDate, getSeminarLastEndDate, isSeminarUpcoming } from '@/lib/utils'
 import { isWithinDateRange } from '@/lib/dateFilter'
@@ -30,11 +31,43 @@ const STATUS_LABELS: Record<string, string> = {
 }
 
 export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
+  const router = useRouter()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest')
   const [fromDate, setFromDate] = useState('')
   const [toDate, setToDate] = useState('')
+  const [cloningId, setCloningId] = useState<string | null>(null)
+  const [cloneError, setCloneError] = useState<string | null>(null)
+  const [savingTemplateId, setSavingTemplateId] = useState<string | null>(null)
+
+  const handleClone = async (seminarId: string) => {
+    setCloningId(seminarId)
+    setCloneError(null)
+    try {
+      const res = await fetch(`/api/seminars/${seminarId}/clone`, { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to clone workshop')
+      router.push(`/dashboard/seminars/${data.seminar.id}/edit`)
+    } catch (err) {
+      setCloneError(err instanceof Error ? err.message : 'Failed to clone workshop')
+      setCloningId(null)
+    }
+  }
+
+  const handleSaveAsTemplate = async (seminarId: string) => {
+    setSavingTemplateId(seminarId)
+    setCloneError(null)
+    try {
+      const res = await fetch(`/api/seminars/${seminarId}/save-as-template`, { method: 'POST' })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error ?? 'Failed to save as template')
+      router.push(`/dashboard/templates/${data.template.id}/edit`)
+    } catch (err) {
+      setCloneError(err instanceof Error ? err.message : 'Failed to save as template')
+      setSavingTemplateId(null)
+    }
+  }
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -58,6 +91,21 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
 
   return (
     <>
+      {cloneError && (
+        <p
+          style={{
+            color: '#a83a26',
+            fontSize: '13px',
+            marginBottom: '16px',
+            padding: '10px 14px',
+            background: '#F6D9D3',
+            border: '1px solid rgba(168, 58, 38, 0.25)',
+            borderRadius: '14px',
+          }}
+        >
+          {cloneError}
+        </p>
+      )}
       {/* Toolbar */}
       <div className="dash-toolbar">
         <input
@@ -143,10 +191,26 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                         </Link>
                       </td>
                       <td data-label="Actions">
-                        <div style={{ display: 'flex', gap: '8px' }}>
+                        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                           <Link href={`/dashboard/seminars/${seminar.id}/edit`} className="dash-btn dash-btn-outline dash-btn-sm">
                             Edit
                           </Link>
+                          <button
+                            onClick={() => handleClone(seminar.id)}
+                            disabled={cloningId === seminar.id}
+                            className="dash-btn dash-btn-outline dash-btn-sm"
+                            title="Create a draft copy of this workshop to reuse its content"
+                          >
+                            {cloningId === seminar.id ? 'Cloning…' : 'Clone'}
+                          </button>
+                          <button
+                            onClick={() => handleSaveAsTemplate(seminar.id)}
+                            disabled={savingTemplateId === seminar.id}
+                            className="dash-btn dash-btn-outline dash-btn-sm"
+                            title="Save this workshop's content as a reusable template"
+                          >
+                            {savingTemplateId === seminar.id ? 'Saving…' : 'Save as Template'}
+                          </button>
                           <Link href={`/dashboard/seminars/${seminar.id}/registrants`} className="dash-btn dash-btn-ghost dash-btn-sm">
                             Registrants
                           </Link>
