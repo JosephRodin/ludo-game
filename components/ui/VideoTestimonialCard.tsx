@@ -40,6 +40,12 @@ export default function VideoTestimonialCard({ src, poster, label }: VideoTestim
   return (
     <div className="video-card">
       <div className="video-thumb">
+        {/* Real <img> fallback behind the video, always painted regardless of
+            the video element's own state. Safari (unlike Chrome/Firefox)
+            leaves the <video> box blank instead of falling back to the
+            `poster` attribute when the video source fails to load, so
+            without this the thumbnail is invisible in Safari specifically. */}
+        <img className="video-poster-fallback" src={poster} alt="" aria-hidden="true" />
         <video
           ref={videoRef}
           className="testimonial-video"
