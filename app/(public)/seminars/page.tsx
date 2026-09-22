@@ -48,21 +48,23 @@ type StudentVideo = {
   label: string
 }
 
-// Poster JPGs live in a `posters/` subfolder alongside the source video, one per
-// video, named the same (see scripts/generate-video-posters.mjs).
+// Poster JPGs are small enough to live in git (public/videos/testimonials/posters/,
+// one per video, named the same — see scripts/generate-video-posters.mjs) even
+// though the source videos themselves are hosted elsewhere (see below).
 function posterFor(src: string): string {
-  const parts = src.split('/')
-  const filename = parts.pop() ?? ''
-  return [...parts, 'posters', filename.replace(/\.mp4$/i, '.jpg')].join('/')
+  const filename = src.split('/').pop() ?? ''
+  return `/videos/testimonials/posters/${filename.replace(/\.mp4$/i, '.jpg')}`
 }
 
-// Local files for now — gitignored (too large for git). See
-// public/videos/testimonials/README.md for what needs to happen before deploy.
+// The source videos are too large for git (32MB-160MB each) so they're hosted
+// on Vercel Blob instead — see public/videos/testimonials/README.md.
+const BLOB_BASE = 'https://dpebvqfyr2z1tfoz.public.blob.vercel-storage.com/testimonials'
+
 const STUDENT_VIDEOS: StudentVideo[] = [
-  { src: '/videos/testimonials/benefits-of-trager-certification.mp4', label: 'Benefits of Trager® Certification' },
-  { src: '/videos/testimonials/how-trager-transformed-my-massage.mp4', label: 'How Trager® Transformed My Massage' },
+  { src: `${BLOB_BASE}/benefits-of-trager-certification.mp4`, label: 'Benefits of Trager® Certification' },
+  { src: `${BLOB_BASE}/how-trager-transformed-my-massage.mp4`, label: 'How Trager® Transformed My Massage' },
   {
-    src: '/videos/testimonials/what-inspired-me-to-take-trager-certification-training.mp4',
+    src: `${BLOB_BASE}/what-inspired-me-to-take-trager-certification-training.mp4`,
     label: 'What Inspired Me to Take Trager® Certification Training',
   },
 ]
@@ -70,10 +72,10 @@ const STUDENT_VIDEOS: StudentVideo[] = [
 // Second row — testimonials from students of the Introduction to Trager 1-day
 // classes (currently the only 1-day format offered).
 const MORE_STUDENT_VIDEOS: StudentVideo[] = [
-  { src: '/videos/testimonials/testimonial-04.mp4', label: 'Value of the Format?' },
-  { src: '/videos/testimonials/testimonial-05.mp4', label: 'Beyond Career Longevity' },
-  { src: '/videos/testimonials/testimonial-06.mp4', label: 'Is the Training Supportive?' },
-  { src: '/videos/testimonials/testimonial-07.mp4', label: 'Student Testimonial' },
+  { src: `${BLOB_BASE}/testimonial-04.mp4`, label: 'Value of the Format?' },
+  { src: `${BLOB_BASE}/testimonial-05.mp4`, label: 'Beyond Career Longevity' },
+  { src: `${BLOB_BASE}/testimonial-06.mp4`, label: 'Is the Training Supportive?' },
+  { src: `${BLOB_BASE}/testimonial-07.mp4`, label: 'Student Testimonial' },
 ]
 
 async function getSeminars(category?: string) {
