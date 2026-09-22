@@ -23,6 +23,13 @@ function pauseOtherVideos(current: HTMLVideoElement) {
 export default function VideoTestimonialCard({ src, poster, label }: VideoTestimonialCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
+  // The <video> element itself isn't mounted until the user presses play.
+  // Safari renders an opaque "media failed to load" glyph inside the video's
+  // own box on error — on top of any poster image or custom play button
+  // placed behind/beside it — so eagerly mounting a <video src> that hasn't
+  // loaded yet is what was hiding the thumbnail. Showing a plain <img> poster
+  // up front and only creating the <video> on click sidesteps that entirely.
+  const [activated, setActivated] = useState(false)
 
   useEffect(() => {
     const el = videoRef.current
@@ -31,36 +38,39 @@ export default function VideoTestimonialCard({ src, poster, label }: VideoTestim
     return () => {
       mountedVideos.delete(el)
     }
-  }, [])
+  }, [activated])
 
   const handlePlayClick = () => {
-    videoRef.current?.play()
+    if (activated) {
+      videoRef.current?.play()
+    } else {
+      setActivated(true)
+    }
   }
 
   return (
     <div className="video-card">
       <div className="video-thumb">
-        {/* Real <img> fallback behind the video, always painted regardless of
-            the video element's own state. Safari (unlike Chrome/Firefox)
-            leaves the <video> box blank instead of falling back to the
-            `poster` attribute when the video source fails to load, so
-            without this the thumbnail is invisible in Safari specifically. */}
-        <img className="video-poster-fallback" src={poster} alt="" aria-hidden="true" />
-        <video
-          ref={videoRef}
-          className="testimonial-video"
-          src={src}
-          poster={poster}
-          controls
-          playsInline
-          preload="metadata"
-          aria-label={label}
-          onPlay={(e) => {
-            setIsPlaying(true)
-            pauseOtherVideos(e.currentTarget)
-          }}
-          onPause={() => setIsPlaying(false)}
-        />
+        {activated ? (
+          <video
+            ref={videoRef}
+            className="testimonial-video"
+            src={src}
+            poster={poster}
+            controls
+            autoPlay
+            playsInline
+            preload="metadata"
+            aria-label={label}
+            onPlay={(e) => {
+              setIsPlaying(true)
+              pauseOtherVideos(e.currentTarget)
+            }}
+            onPause={() => setIsPlaying(false)}
+          />
+        ) : (
+          <img className="video-poster-fallback" src={poster} alt="" aria-hidden="true" />
+        )}
         {!isPlaying && (
           <button
             type="button"
