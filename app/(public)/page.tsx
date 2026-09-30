@@ -66,8 +66,12 @@ async function getUpcomingSeminars() {
 export default async function HomePage() {
   const [seminars, testimonials] = await Promise.all([
     getUpcomingSeminars(),
-    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, take: 3 }),
+    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
   ])
+
+  // Small print reads best short — show the 3 shortest quotes rather than the
+  // first 3 by sortOrder, so nothing gets cut off or crowds the line.
+  const shortTestimonials = [...testimonials].sort((a, b) => a.quote.length - b.quote.length).slice(0, 3)
 
   return (
     <>
@@ -235,21 +239,21 @@ export default async function HomePage() {
               })}
             </div>
 
-            {testimonials.length > 0 && (
+            <div style={{ textAlign: 'center', marginTop: '40px' }}>
+              <Link href="/workshops" className="btn secondary reveal">
+                View All Upcoming Workshops →
+              </Link>
+            </div>
+
+            {shortTestimonials.length > 0 && (
               <div className="home-quotes-note reveal">
-                {testimonials.map((t) => (
+                {shortTestimonials.map((t) => (
                   <p key={t.id}>
                     &quot;{t.quote}&quot; <span>— {t.name}{t.title ? `, ${t.title}` : ''}</span>
                   </p>
                 ))}
               </div>
             )}
-
-            <div style={{ textAlign: 'center', marginTop: '32px' }}>
-              <Link href="/workshops" className="btn secondary reveal">
-                View All Upcoming Workshops →
-              </Link>
-            </div>
           </div>
         </section>
       </div>

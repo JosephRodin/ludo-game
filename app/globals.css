@@ -574,11 +574,13 @@
 /* Upcoming Workshops (home) — condition-card style, matching Conditions Treated (manual therapy) */
 .seminars-preview { background: #E0D0B6; }
 
-/* Small-print written testimonials under the course list, styled after .who-note
-   (Psychotherapy's Services section) — a darker body color than .who-note uses
-   since this sits on the darker beige band instead of the lighter one. */
-.home-quotes-note { max-width: 720px; margin: 32px auto 0; text-align: center; }
-.home-quotes-note p { font-size: 13px; color: #3D4852; line-height: 1.7; margin: 0 0 10px; }
+/* Small-print written testimonials under the button, styled after .who-note
+   (Psychotherapy's Services section): same 14px / line-height 1.7 / 680px
+   max-width. Centered (unlike .who-note's left alignment) to sit under the
+   centered button; color is darker than .who-note's #53616B — that value
+   only clears ~4.4:1 against this band's darker beige, just under WCAG AA. */
+.home-quotes-note { max-width: 680px; margin: 28px auto 0; text-align: center; }
+.home-quotes-note p { font-size: 14px; color: #3D4852; line-height: 1.7; margin: 0 0 10px; }
 .home-quotes-note p:last-child { margin-bottom: 0; }
 .home-quotes-note span { color: #2F383F; font-weight: 700; }
 
