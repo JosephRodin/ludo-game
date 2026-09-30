@@ -574,6 +574,14 @@
 /* Upcoming Workshops (home) — condition-card style, matching Conditions Treated (manual therapy) */
 .seminars-preview { background: #E0D0B6; }
 
+/* Small-print written testimonials under the course list, styled after .who-note
+   (Psychotherapy's Services section) — a darker body color than .who-note uses
+   since this sits on the darker beige band instead of the lighter one. */
+.home-quotes-note { max-width: 720px; margin: 32px auto 0; text-align: center; }
+.home-quotes-note p { font-size: 13px; color: #3D4852; line-height: 1.7; margin: 0 0 10px; }
+.home-quotes-note p:last-child { margin-bottom: 0; }
+.home-quotes-note span { color: #2F383F; font-weight: 700; }
+
 .course-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .course-card {
   display: flex;
@@ -781,23 +789,6 @@
    .manual-conditions-band / .psych-services-band for the same token). */
 .pathways-dark-band { background: #F5EDE0; }
 
-/* Student Voices (home) — dark treatment matching the Upcoming Workshops band */
-.testimonials-dark-band { background: #2F383F; }
-.testimonials-dark-band .eyebrow { color: #D4C4A8; }
-.testimonials-dark-band .eyebrow::before { background: #D4C4A8; }
-.testimonials-dark-band .section-head h2 { color: #FFFCF6; }
-.testimonials-dark-band .nav-btn { background: #53616B; border: 1px solid rgba(255, 252, 246, 0.18); }
-.testimonials-dark-band .nav-btn svg { stroke: #FFFCF6; }
-.testimonials-dark-band .quote-card {
-  background: #53616B;
-  border: 1px solid rgba(255, 252, 246, 0.16);
-  box-shadow: none;
-}
-.testimonials-dark-band .quote-card:hover { box-shadow: none; }
-.testimonials-dark-band .quote-card::after { color: rgba(255, 252, 246, 0.12); }
-.testimonials-dark-band .quote-card p { color: #FFFCF6; }
-.testimonials-dark-band .quote-card strong { color: #FFFCF6; }
-.testimonials-dark-band .quote-card span { color: rgba(255, 252, 246, 0.85); }
 
 /* CTA band */
 .cta-band {
@@ -1331,9 +1322,9 @@
 .seminar-testimonials-band .section-head h2 { color: #FFFCF6; }
 .seminar-testimonials-band .section-head p { color: rgba(255, 252, 246, 0.65); }
 
-/* Home's second video-testimonial band — darker beige, matching the Upcoming
-   Workshops band above it (both reuse the site's "section b" token). */
-.home-video-testimonials-band { background: #E0D0B6; }
+/* Home's second video-testimonial band — same lighter beige as the Three
+   Pathways band ("section a" token). */
+.home-video-testimonials-band { background: #F5EDE0; }
 
 .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 @media (max-width: 1024px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

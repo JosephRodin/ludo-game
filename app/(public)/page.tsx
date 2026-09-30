@@ -3,7 +3,6 @@ import Link from 'next/link'
 import prisma from '@/lib/prisma'
 import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
-import TestimonialCarousel from '@/components/ui/TestimonialCarousel'
 import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
 
 export const dynamic = 'force-dynamic'
@@ -67,7 +66,7 @@ async function getUpcomingSeminars() {
 export default async function HomePage() {
   const [seminars, testimonials] = await Promise.all([
     getUpcomingSeminars(),
-    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
+    prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' }, take: 3 }),
   ])
 
   return (
@@ -236,7 +235,17 @@ export default async function HomePage() {
               })}
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '40px' }}>
+            {testimonials.length > 0 && (
+              <div className="home-quotes-note reveal">
+                {testimonials.map((t) => (
+                  <p key={t.id}>
+                    &quot;{t.quote}&quot; <span>— {t.name}{t.title ? `, ${t.title}` : ''}</span>
+                  </p>
+                ))}
+              </div>
+            )}
+
+            <div style={{ textAlign: 'center', marginTop: '32px' }}>
               <Link href="/workshops" className="btn secondary reveal">
                 View All Upcoming Workshops →
               </Link>
@@ -245,7 +254,7 @@ export default async function HomePage() {
         </section>
       </div>
 
-      {/* Video testimonials — darker beige, matching the Upcoming Workshops band above */}
+      {/* Video testimonials — same lighter beige as the Three Pathways band above */}
       <section className="section home-video-testimonials-band">
         <div className="section-inner">
           <div className="section-head reveal">
@@ -290,13 +299,6 @@ export default async function HomePage() {
               </Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="section testimonials-dark-band">
-        <div className="section-inner">
-          <TestimonialCarousel testimonials={testimonials} />
         </div>
       </section>
 
