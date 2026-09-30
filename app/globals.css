@@ -254,6 +254,7 @@
 .site-header.is-scrolled {
   padding-top: 8px;
   background: rgba(248, 243, 234, 0.84);
+  -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 1px 0 rgba(30, 95, 95, 0.08), 0 14px 40px rgba(47, 56, 63, 0.08);
 }
@@ -268,6 +269,7 @@
   border: 1px solid rgba(30, 95, 95, 0.17);
   border-radius: 999px;
   background: rgba(255, 252, 246, 0.85);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: 0 18px 56px rgba(47, 56, 63, 0.10);
 }
@@ -395,6 +397,7 @@
   border: 1px solid rgba(30, 95, 95, 0.16);
   border-radius: 26px;
   background: rgba(255, 252, 246, 0.98);
+  -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   box-shadow: 0 24px 60px rgba(47, 56, 63, 0.18);
 }
@@ -574,15 +577,73 @@
 /* Upcoming Workshops (home) — condition-card style, matching Conditions Treated (manual therapy) */
 .seminars-preview { background: #E0D0B6; }
 
-/* Small-print written testimonials under the button, styled after .who-note
-   (Psychotherapy's Services section): same 14px / line-height 1.7 / 680px
-   max-width. Centered (unlike .who-note's left alignment) to sit under the
-   centered button; color is darker than .who-note's #53616B — that value
-   only clears ~4.4:1 against this band's darker beige, just under WCAG AA. */
-.home-quotes-note { max-width: 680px; margin: 28px auto 0; text-align: center; }
-.home-quotes-note p { font-size: 14px; color: #3D4852; line-height: 1.7; margin: 0 0 10px; }
-.home-quotes-note p:last-child { margin-bottom: 0; }
-.home-quotes-note span { color: #2F383F; font-weight: 700; }
+/* Looping quote carousel under the button — a rounded card (same cream
+   gradient/border/shadow language as .course-card, this section's existing
+   card style) rather than floating text on the beige band. */
+.quote-carousel {
+  position: relative;
+  max-width: 880px;
+  margin: 40px auto 0;
+  padding: 44px 56px;
+  background: linear-gradient(145deg, rgba(255, 252, 246, 0.96), rgba(248, 243, 234, 0.9));
+  border: 1px solid rgba(30, 95, 95, 0.14);
+  border-radius: 28px;
+  box-shadow: 0 22px 64px rgba(47, 56, 63, 0.1);
+  touch-action: pan-y;
+}
+@media (max-width: 640px) {
+  .quote-carousel { padding: 32px 24px; }
+}
+.quote-carousel-track {
+  position: relative;
+  height: 140px;
+}
+@media (max-width: 768px) {
+  .quote-carousel-track { height: 200px; }
+}
+@media (max-width: 480px) {
+  /* Extra headroom: at this width the longest quotes (~150 characters) can wrap
+     to 5-6 lines, and some attributions wrap to 2 lines as well. */
+  .quote-carousel-track { height: 280px; }
+}
+.quote-carousel-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(14px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  pointer-events: none;
+}
+.quote-carousel-slide.is-active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+.quote-carousel-quote {
+  font-family: var(--font-display), serif;
+  font-size: 18px;
+  font-style: italic;
+  font-weight: 400;
+  color: #2F383F;
+  line-height: 1.6;
+  margin: 0 0 14px;
+}
+.quote-carousel-name { margin: 0; color: #53616B; font-weight: 400; font-size: 13px; }
+.quote-carousel-name strong { color: #1E5F5F; font-weight: 700; }
+.quote-carousel-sep { margin: 0 8px; color: #C8BDA5; }
+.quote-carousel-dots { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
+.quote-carousel-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  background: rgba(30, 95, 95, 0.25);
+  cursor: pointer;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+.quote-carousel-dot.is-active { width: 24px; background: #1E5F5F; }
 
 .course-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .course-card {
@@ -1094,6 +1155,7 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 252, 246, 0.4);
   background: rgba(20, 58, 58, 0.45);
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   color: #FFFCF6;
   display: flex;
@@ -2720,7 +2782,7 @@
 .dash-form-section-title { font-family: var(--font-display), serif; font-size: 19px; color: #1E1E1E; margin: 28px 0 14px; }
 .dash-form-section-title:first-child { margin-top: 0; }
 
-.dash-modal-backdrop { position: fixed; inset: 0; background: rgba(20, 30, 30, 0.45); backdrop-filter: blur(3px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.dash-modal-backdrop { position: fixed; inset: 0; background: rgba(20, 30, 30, 0.45); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .dash-modal { width: 100%; max-width: 420px; background: #FDFAF6; border-radius: 24px; padding: 28px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3); border: 1px solid rgba(30, 95, 95, 0.14); }
 .dash-modal h3 { font-family: var(--font-display), serif; font-size: 21px; color: #1E1E1E; margin-bottom: 10px; }
 .dash-modal p { font-size: 13px; color: #53616B; margin-bottom: 22px; }
