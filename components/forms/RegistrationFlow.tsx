@@ -265,7 +265,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               </div>
             ))}
           </div>
-          <Link href="/seminars" className="btn" style={{ marginTop: '26px', width: '100%' }}>
+          <Link href="/workshops" className="btn" style={{ marginTop: '26px', width: '100%' }}>
             Browse More Courses
           </Link>
         </div>
@@ -278,7 +278,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
       {/* Header */}
       <div className="reg-header">
         <div className="reg-header-inner">
-          <Link href={`/seminars/${seminar.slug}`} className="back-link">
+          <Link href={`/workshops/${seminar.slug}`} className="back-link">
             ← Back to Workshop Details
           </Link>
           <h1 style={{ marginBottom: '8px' }}>Complete Your Registration</h1>

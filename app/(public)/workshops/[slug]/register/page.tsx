@@ -27,11 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Register for ${seminar.title}`,
     description,
-    alternates: { canonical: `/seminars/${slug}/register` },
+    alternates: { canonical: `/workshops/${slug}/register` },
     openGraph: {
       title: `Register for ${seminar.title} | Joseph Rodin`,
       description,
-      url: `/seminars/${slug}/register`,
+      url: `/workshops/${slug}/register`,
       type: 'website',
       images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin, Workshop Registration' }],
     },

@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: seminar.title,
     description,
-    alternates: { canonical: `/seminars/${slug}` },
+    alternates: { canonical: `/workshops/${slug}` },
     openGraph: {
       title: `${seminar.title} | Joseph Rodin`,
       description,
-      url: `/seminars/${slug}`,
+      url: `/workshops/${slug}`,
       type: 'website',
       images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: seminar.title }],
     },
@@ -69,7 +69,7 @@ export default async function SeminarDetailPage({ params }: Props) {
       <section className="section detail-hero">
         <div className="section-inner">
           <div className="detail-shell reveal">
-            <Link href="/seminars" className="back-link">
+            <Link href="/workshops" className="back-link">
               ← Back to Workshops
             </Link>
             {seminar.level && (

@@ -63,7 +63,7 @@ export default async function HomePage() {
             beyond.
           </p>
           <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 30 }}>
-            <Link href="/seminars" className="btn">
+            <Link href="/workshops" className="btn">
               Explore Workshops
             </Link>
             <Link href="/contact" className="btn secondary">
@@ -71,7 +71,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <nav className="ocean-service-nav" aria-label="Primary services">
-            <Link href="/seminars">Workshops</Link>
+            <Link href="/workshops">Workshops</Link>
             <span aria-hidden="true">·</span>
             <Link href="/psychotherapy">Psychotherapy</Link>
             <span aria-hidden="true">·</span>
@@ -114,7 +114,7 @@ export default async function HomePage() {
               title="Workshops"
               description="Professional training in Trager® work, somatic movement, and neuromuscular bodywork for massage therapists, physical therapists, and movement educators."
               linkLabel="Browse Courses"
-              href="/seminars"
+              href="/workshops"
               image="/images/site/seminar-group-class-2.jpeg"
               icon={
                 <svg className="animated-icon" viewBox="0 0 48 48" aria-hidden="true">
@@ -201,7 +201,7 @@ export default async function HomePage() {
                         From <strong>{formatCurrency(seminar.priceFrom ?? 0)}</strong> · Up to{' '}
                         <strong>{formatCurrency(seminar.priceTo ?? 0)}</strong>
                       </p>
-                      <Link href={`/seminars/${seminar.slug}`} className="text-link">
+                      <Link href={`/workshops/${seminar.slug}`} className="text-link">
                         View Details <span>→</span>
                       </Link>
                     </div>
@@ -211,7 +211,7 @@ export default async function HomePage() {
             </div>
 
             <div style={{ textAlign: 'center', marginTop: '40px' }}>
-              <Link href="/seminars" className="btn secondary reveal">
+              <Link href="/workshops" className="btn secondary reveal">
                 View All Upcoming Workshops →
               </Link>
             </div>

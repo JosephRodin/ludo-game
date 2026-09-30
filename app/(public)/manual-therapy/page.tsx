@@ -98,7 +98,7 @@ export default async function ManualTherapyPage() {
       </section>
 
       {/* The Approach — moved underneath Specialties */}
-      <section className="section" id="approach">
+      <section className="section manual-approach-band" id="approach">
         <div className="section-inner">
           <article className="home-feature-course therapy-feature-course manual-feature-course reveal" data-tilt>
             <div className="home-feature-media">

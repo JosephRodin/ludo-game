@@ -116,7 +116,7 @@ export default function PsychotherapyPage() {
       </section>
 
       {/* The Approach — moved below Services */}
-      <section className="section" id="approach">
+      <section className="section psych-approach-band" id="approach">
         <div className="section-inner">
           <article className="home-feature-course therapy-feature-course reveal" data-tilt>
             <div className="home-feature-media">

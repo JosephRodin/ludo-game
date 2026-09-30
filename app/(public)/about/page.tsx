@@ -175,7 +175,7 @@ export default function AboutPage() {
               <Link href="/contact" className="btn">
                 Get in Touch
               </Link>
-              <Link href="/seminars" className="btn secondary">
+              <Link href="/workshops" className="btn secondary">
                 Explore Workshops
               </Link>
             </div>

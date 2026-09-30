@@ -11,12 +11,12 @@ export const metadata: Metadata = {
   title: 'Workshops & Courses',
   description:
     'Professional training in Trager® work, somatic movement, and neuromuscular bodywork for licensed practitioners across the Pacific Northwest.',
-  alternates: { canonical: '/seminars' },
+  alternates: { canonical: '/workshops' },
   openGraph: {
     title: 'Workshops & Courses | Joseph Rodin',
     description:
       'Professional training in Trager® work, somatic movement, and neuromuscular bodywork for licensed practitioners across the Pacific Northwest.',
-    url: '/seminars',
+    url: '/workshops',
     type: 'website',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'Joseph Rodin Workshops & Courses' }],
   },
@@ -156,7 +156,7 @@ export default async function SeminarsPage({
           {filters.map((f) => (
             <Link
               key={f.key}
-              href={f.key === 'all' ? '/seminars' : `/seminars?category=${f.key}`}
+              href={f.key === 'all' ? '/workshops' : `/workshops?category=${f.key}`}
               className={`workshop-filter-btn${category === f.key ? ' active' : ''}`}
             >
               {f.label}
@@ -216,8 +216,8 @@ export default async function SeminarsPage({
         </div>
       )}
 
-      {/* Instructors — unchanged */}
-      <section className="section">
+      {/* Instructors — darker beige band, matching Home's section-b slot */}
+      <section className="section workshops-instructors-band">
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
@@ -303,7 +303,7 @@ function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
   const dates = parseDates(seminar.datesJson)
   const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
   return (
-    <Link href={`/seminars/${seminar.slug}`} className="w-row reveal">
+    <Link href={`/workshops/${seminar.slug}`} className="w-row reveal">
       <div className="w-thumb">
         <PhotoSlot label={`${seminar.title} workshop`} src={seminar.coverImageUrl ?? undefined} />
         <span className="w-badge">{seminar.level || 'Open'}</span>

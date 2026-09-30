@@ -7,9 +7,9 @@ import { useEffect, useState } from 'react'
 const navLinks = [
   { href: '/', label: 'Home', match: (p: string) => p === '/' },
   {
-    href: '/seminars',
+    href: '/workshops',
     label: 'Workshops',
-    match: (p: string) => p.startsWith('/seminars'),
+    match: (p: string) => p.startsWith('/workshops'),
   },
   {
     href: '/psychotherapy',

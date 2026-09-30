@@ -54,7 +54,7 @@ export default function SeminarTicketPicker({
         <p style={{ fontSize: '13px', marginTop: '12px' }}>Contact us for pricing information.</p>
       )}
 
-      <Link href={`/seminars/${slug}/register`} className="btn" style={{ width: '100%', marginTop: '18px' }}>
+      <Link href={`/workshops/${slug}/register`} className="btn" style={{ width: '100%', marginTop: '18px' }}>
         Register Now →
       </Link>
       <p style={{ fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>

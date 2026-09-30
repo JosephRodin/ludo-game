@@ -540,12 +540,11 @@
 .card p { font-size: 14px; color: rgba(255, 252, 246, 0.82); line-height: 1.7; margin-bottom: 22px; }
 .card .text-link { margin-top: auto; color: #FFFCF6; }
 
-/* Per-card footer theming: Psychotherapy (sand), Seminars (sage), Manual Therapy (charcoal) */
-.card-grid .card:nth-child(1) .card-body { background: #E0D0B6; }
-.card-grid .card:nth-child(1) .card-number { color: rgba(47, 56, 63, 0.14); }
-.card-grid .card:nth-child(1) h3 { color: #2F383F; }
-.card-grid .card:nth-child(1) p { color: rgba(47, 56, 63, 0.78); }
-.card-grid .card:nth-child(1) .text-link { color: #2F383F; }
+/* Per-card footer theming: Psychotherapy (teal), Seminars (sage), Manual Therapy (charcoal).
+   Card 1 used a light sand body when the section behind it was dark; now that the
+   section is light beige, it uses brand teal (with the shared white text defaults
+   below) so it stays legible instead of blending into the section background. */
+.card-grid .card:nth-child(1) .card-body { background: #1E5F5F; }
 
 .card-grid .card:nth-child(2) .card-body { background: #5A755C; }
 
@@ -777,11 +776,10 @@
 }
 .dot.active::before { background: #FFFCF6; width: 20px; border-radius: 4px; }
 
-/* Three Pathways (home) — dark treatment matching the Student Voices band */
-.pathways-dark-band { background: #2F383F; }
-.pathways-dark-band .eyebrow { color: #D4C4A8; }
-.pathways-dark-band .eyebrow::before { background: #D4C4A8; }
-.pathways-dark-band .section-head h2 { color: #FFFCF6; }
+/* Three Pathways (home) — light beige treatment, matching the site-wide
+   convention of keeping dark bands near the bottom of the page (see
+   .manual-conditions-band / .psych-services-band for the same token). */
+.pathways-dark-band { background: #F5EDE0; }
 
 /* Student Voices (home) — dark treatment matching the Upcoming Workshops band */
 .testimonials-dark-band { background: #2F383F; }
@@ -1218,8 +1216,13 @@
 }
 
 /* Workshop filter band (moved out of the hero) */
+/* Solid brand teal — the same flat green used site-wide for solid UI surfaces
+   (.btn gradient start, .skip-to-main, nav active states, etc). */
 .workshop-filter-band { background: #1E5F5F; padding: 28px 24px; }
 @media (max-width: 640px) { .workshop-filter-band { padding: 20px; } }
+
+/* Instructors band, matching Home's section-b (darker beige) slot. */
+.workshops-instructors-band { background: #E0D0B6; }
 .workshop-filter-buttons {
   display: flex;
   gap: 12px;
@@ -1231,9 +1234,9 @@
 .workshop-filter-btn {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: transparent;
+  color: #FFFCF6;
+  border: 1px solid rgba(255, 252, 246, 0.45);
   border-radius: 999px;
   padding: 12px 24px;
   font-size: 13px;
@@ -1242,8 +1245,9 @@
   text-decoration: none;
   transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
-.workshop-filter-btn:hover { background: rgba(255, 255, 255, 0.24); border-color: rgba(255, 255, 255, 0.45); transform: translateY(-1px); }
-.workshop-filter-btn.active { background: #fff; color: #194C46; border-color: #fff; }
+.workshop-filter-btn:hover { background: rgba(255, 252, 246, 0.12); border-color: #FFFCF6; transform: translateY(-1px); }
+.workshop-filter-btn:focus-visible { outline: 2px solid #FFFCF6; outline-offset: 2px; }
+.workshop-filter-btn.active { background: #FFFCF6; color: #194C46; border-color: #FFFCF6; }
 
 /* Workshop split cards (image left, content right) */
 .workshop-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
@@ -1746,7 +1750,9 @@
 @media (max-width: 640px) { .therapy-feature-course .home-feature-media { min-height: 280px; } }
 
 /* Who Joseph works with — image-top cards, psychotherapy page only */
-.psych-services-band { background: #E0D0B6; }
+.psych-services-band { background: #F5EDE0; }
+/* Section that follows Services, matching Home's section-b (darker beige) slot. */
+.psych-approach-band { background: #E0D0B6; }
 .who-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 28px; align-items: stretch; }
 @media (max-width: 760px) { .who-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 460px) { .who-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -1755,10 +1761,13 @@
   flex-direction: column;
   border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  /* Stronger border/shadow than the original — the card is solid white and needs more
+     definition now that it sits on the lighter beige band instead of the darker one. */
+  border: 1px solid rgba(30, 95, 95, 0.18);
+  box-shadow: 0 6px 18px rgba(47, 56, 63, 0.14);
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-.who-card:hover { box-shadow: 0 16px 30px rgba(0, 0, 0, 0.14); transform: translateY(-4px); }
+.who-card:hover { box-shadow: 0 16px 30px rgba(0, 0, 0, 0.2); transform: translateY(-4px); }
 .who-thumb { aspect-ratio: 4 / 3; overflow: hidden; flex: none; }
 .who-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
 .who-thumb .photo-slot { transition: transform 0.35s ease; }
@@ -1795,19 +1804,23 @@
 .psych-appointment-fine { margin-top: 18px; font-size: 12px; color: rgba(255, 255, 255, 0.5); }
 @media (max-width: 640px) { .psych-appointment { padding: 56px 20px; } }
 
-.manual-conditions-band { background: #E0D0B6; }
+.manual-conditions-band { background: #F5EDE0; }
+/* Section that follows Conditions Treated, matching Home's section-b (darker beige) slot. */
+.manual-approach-band { background: #E0D0B6; }
 .specialty-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
 .specialty-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(30, 95, 95, 0.14);
+  /* Stronger border/shadow than the original — the card frame is near-white and needs
+     more definition now that it sits on the lighter beige band instead of the darker one. */
+  border: 1px solid rgba(30, 95, 95, 0.3);
   border-radius: 26px;
   background: linear-gradient(145deg, rgba(255, 252, 246, 0.96), rgba(248, 243, 234, 0.9));
-  box-shadow: 0 22px 64px rgba(47, 56, 63, 0.1);
+  box-shadow: 0 22px 64px rgba(47, 56, 63, 0.18);
   transition: transform 0.24s ease, box-shadow 0.24s ease;
 }
-.specialty-card:hover { transform: translateY(-6px); box-shadow: 0 30px 82px rgba(30, 95, 95, 0.16); }
+.specialty-card:hover { transform: translateY(-6px); box-shadow: 0 30px 82px rgba(30, 95, 95, 0.24); }
 .specialty-image { position: relative; height: 250px; flex: 0 0 auto; overflow: hidden; background: #194C46; }
 .specialty-image img { object-fit: cover; object-position: center; transition: transform 0.62s ease; }
 .specialty-card:hover .specialty-image img { transform: scale(1.045); }
