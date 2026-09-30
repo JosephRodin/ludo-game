@@ -69,15 +69,6 @@ const STUDENT_VIDEOS: StudentVideo[] = [
   },
 ]
 
-// Second row — testimonials from students of the Introduction to Trager 1-day
-// classes (currently the only 1-day format offered).
-const MORE_STUDENT_VIDEOS: StudentVideo[] = [
-  { src: `${BLOB_BASE}/testimonial-04.mp4`, label: 'Value of the Format?' },
-  { src: `${BLOB_BASE}/testimonial-05.mp4`, label: 'Beyond Career Longevity' },
-  { src: `${BLOB_BASE}/testimonial-06.mp4`, label: 'Is the Training Supportive?' },
-  { src: `${BLOB_BASE}/testimonial-07.mp4`, label: 'Student Testimonial' },
-]
-
 async function getSeminars(category?: string) {
   const where: Record<string, unknown> = { status: 'published' }
   if (category && category !== 'all') {
@@ -268,11 +259,6 @@ export default async function SeminarsPage({
           </div>
           <div className="video-grid">
             {STUDENT_VIDEOS.map((v) => (
-              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
-            ))}
-          </div>
-          <div className="video-grid video-grid-4">
-            {MORE_STUDENT_VIDEOS.map((v) => (
               <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
             ))}
           </div>
