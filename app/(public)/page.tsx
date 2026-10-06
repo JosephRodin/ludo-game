@@ -272,7 +272,7 @@ export default async function HomePage() {
             <div className="portrait">
               <PhotoSlot
                 label="Joseph Rodin, LMHC LMT, practitioner at work"
-                src="/images/site/joseph-headshot.jpeg"
+                src="/images/site/joseph-headshot-new.jpg"
               />
             </div>
             <div className="about-copy">
