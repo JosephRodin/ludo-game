@@ -2012,7 +2012,11 @@
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .about-ocean-title { gap: 0.08em; }
-.about-content-section { padding-top: 76px; padding-bottom: 58px; background: #E0D0B6; }
+/* About page: below the hero the bands alternate light beige, dark beige, light beige, dark beige (same two tones as Home). */
+.about-content-section { padding-top: 76px; padding-bottom: 58px; background: #F5EDE0; }
+.about-mission-band { background: #E0D0B6; }
+.about-values-band { background: #F5EDE0; }
+.about-cta-band { background: #E0D0B6; }
 
 /* About hero — card-style panel with portrait + copy, per design reference */
 .about-hero-ocean {

@@ -119,7 +119,7 @@ export default function AboutPage() {
       </section>
 
       {/* Our Mission */}
-      <section className="section" id="mission">
+      <section className="section about-mission-band" id="mission">
         <div className="section-inner">
           <div className="about-promise-mission">
             <article className="about-statement-card about-quote-card reveal">
@@ -142,7 +142,7 @@ export default function AboutPage() {
       </section>
 
       {/* Our Values */}
-      <section className="section" id="values">
+      <section className="section about-values-band" id="values">
         <div className="section-inner">
           <div className="section-head reveal">
             <div className="head-copy">
@@ -165,7 +165,7 @@ export default function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section about-cta-band">
         <div className="section-inner">
           <div className="about-page-cta reveal">
             <div>
