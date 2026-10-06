@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/session'
+import { sanitizeCustomSectionsJson } from '@/lib/customSections'
+import { syncTicketOptions, TicketRemovalError } from '@/lib/ticketOptions'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -37,6 +39,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       whatToWear,
       cancellationPolicy,
       ceInfo,
+      organizer,
+      classCategories,
+      customSectionsJson,
       galleryImagesJson,
       ticketOptions,
     } = body
@@ -49,46 +54,44 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const priceFrom = prices.length > 0 ? Math.min(...prices) : null
     const priceTo = prices.length > 0 ? Math.max(...prices) : null
 
-    // Delete existing ticket options and recreate
-    await prisma.ticketOption.deleteMany({ where: { seminarId: id } })
-
-    const seminar = await prisma.seminar.update({
-      where: { id },
-      data: {
-        title,
-        status,
-        level: level ?? null,
-        category: category ?? null,
-        location,
-        instructorId: instructorId || null,
-        coverImageUrl: coverImageUrl || null,
-        videoUrl: videoUrl || null,
-        datesJson: datesJson ?? '[]',
-        aboutCourse: aboutCourse ?? null,
-        schedule: schedule ?? null,
-        whatToBring: whatToBring ?? null,
-        whatToWear: whatToWear ?? null,
-        cancellationPolicy: cancellationPolicy ?? null,
-        ceInfo: ceInfo ?? null,
-        galleryImagesJson: galleryImagesJson ?? '[]',
-        priceFrom,
-        priceTo,
-        ticketOptions: {
-          create: (ticketOptions ?? []).map(
-            (t: { name: string; description?: string; price: number; seatsAvailable?: number }, i: number) => ({
-              name: t.name,
-              description: t.description ?? null,
-              price: Number(t.price),
-              seatsAvailable: t.seatsAvailable ? Number(t.seatsAvailable) : null,
-              sortOrder: i,
-            })
-          ),
+    // Ticket options are updated in place (matched by id), never recreated:
+    // registrations and coupon restrictions point at their ids.
+    const seminar = await prisma.$transaction(async (tx) => {
+      const updated = await tx.seminar.update({
+        where: { id },
+        data: {
+          title,
+          status,
+          level: level ?? null,
+          category: category ?? null,
+          location,
+          instructorId: instructorId || null,
+          coverImageUrl: coverImageUrl || null,
+          videoUrl: videoUrl || null,
+          datesJson: datesJson ?? '[]',
+          aboutCourse: aboutCourse ?? null,
+          schedule: schedule ?? null,
+          whatToBring: whatToBring ?? null,
+          whatToWear: whatToWear ?? null,
+          cancellationPolicy: cancellationPolicy ?? null,
+          ceInfo: ceInfo ?? null,
+          organizer: organizer || null,
+          classCategories: classCategories || null,
+          customSectionsJson: sanitizeCustomSectionsJson(customSectionsJson),
+          galleryImagesJson: galleryImagesJson ?? '[]',
+          priceFrom,
+          priceTo,
         },
-      },
+      })
+      await syncTicketOptions(tx, id, ticketOptions ?? [])
+      return updated
     })
 
     return NextResponse.json({ ok: true, seminar })
-  } catch {
+  } catch (err) {
+    if (err instanceof TicketRemovalError) {
+      return NextResponse.json({ error: err.message }, { status: 409 })
+    }
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
 }

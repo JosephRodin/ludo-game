@@ -362,6 +362,36 @@ async function main() {
   }
   console.log('✓ Seminar 3: Somatic Foundations')
 
+  // Coupons for Somatic Foundations. Ticket options are matched by sort order
+  // (0 = 4-day, 1 = 2-day) so this keeps working if the ticket names change.
+  const s3Tickets = await prisma.ticketOption.findMany({
+    where: { seminarId: seminar3.id },
+    orderBy: { sortOrder: 'asc' },
+  })
+  const fourDay = s3Tickets[0]
+  const twoDay = s3Tickets[1]
+  const couponSeeds = [
+    { code: 'UB40', value: 40, ticket: twoDay, note: 'Prior Mentastics students (before 12/2022): 2-day' },
+    { code: 'UB80', value: 80, ticket: twoDay, note: 'Prior Mentastics students (after 1/2023): 2-day' },
+    { code: 'UB100', value: 100, ticket: fourDay, note: 'Prior Mentastics students (before 12/2022): 4-day' },
+    { code: 'UB200', value: 200, ticket: fourDay, note: 'Prior Mentastics students (after 1/2023): 4-day' },
+  ]
+  for (const c of couponSeeds) {
+    await prisma.coupon.upsert({
+      where: { code: c.code },
+      update: {},
+      create: {
+        code: c.code,
+        discountType: 'fixed',
+        value: c.value,
+        seminarIds: [seminar3.id],
+        ticketOptionIds: [c.ticket.id],
+        note: c.note,
+      },
+    })
+  }
+  console.log('✓ Coupons: UB40, UB80, UB100, UB200')
+
   // Registrations — mock/demo payment data (no live processor yet, see lib/payment.ts).
   // Guarded on one of the seed emails so re-running the seed doesn't create
   // duplicates; doesn't touch any pre-existing (e.g. real test) registrations.

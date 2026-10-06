@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
+import { parseDates, formatMoney, formatDateRange } from '@/lib/utils'
 import { parseVideoEmbed } from '@/lib/video'
+import { RichInline, RichText, stripRichText } from '@/lib/richText'
+import { parseCustomSections } from '@/lib/customSections'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import SeminarTicketPicker from '@/components/ui/SeminarTicketPicker'
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const seminar = await getSeminar(slug)
   if (!seminar) return { title: 'Workshop Not Found' }
-  const description = seminar.aboutCourse?.slice(0, 160) ?? undefined
+  const description = seminar.aboutCourse ? stripRichText(seminar.aboutCourse).slice(0, 160) : undefined
   return {
     title: seminar.title,
     description,
@@ -61,6 +63,37 @@ export default async function SeminarDetailPage({ params }: Props) {
   if (galleryImages.length === 0 && seminar.coverImageUrl) {
     galleryImages = [seminar.coverImageUrl]
   }
+  const customSections = parseCustomSections(seminar.customSectionsJson)
+
+  // Details / Venue / Organizer block (bottom of the page)
+  const eventDates = parseDates(seminar.datesJson)
+  const eventStart = eventDates[0]?.start ?? ''
+  const eventEnd = eventDates[eventDates.length - 1]?.end ?? ''
+  const money2 = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const detailRows: Array<[string, string]> = []
+  if (eventEnd.includes('@')) {
+    detailRows.push(['Start:', eventStart], ['End:', eventEnd])
+  } else if (eventStart) {
+    const [day, time] = eventStart.split(' @ ')
+    detailRows.push(['Date:', day])
+    if (time) detailRows.push(['Time:', eventEnd ? `${time} - ${eventEnd}` : time])
+  }
+  if (seminar.priceFrom != null) {
+    detailRows.push([
+      'Cost:',
+      seminar.priceTo != null && seminar.priceTo !== seminar.priceFrom
+        ? `${money2(seminar.priceFrom)} – ${money2(seminar.priceTo)}`
+        : money2(seminar.priceFrom),
+    ])
+  }
+  if (seminar.classCategories) detailRows.push(['Class Categories:', seminar.classCategories])
+  // "Name, Street, City, ST ZIP" -> name / street / "City, ST ZIP"
+  const locationParts = seminar.location.split(', ')
+  const venueLines =
+    locationParts.length >= 4
+      ? [locationParts[0], locationParts[1], locationParts.slice(2).join(', ')]
+      : [seminar.location]
+  const organizer = seminar.organizer ?? seminar.instructor?.name ?? ''
   const galleryCountClass = galleryImages.length === 1 ? ' count-1' : galleryImages.length === 2 ? ' count-2' : ''
 
   return (
@@ -83,7 +116,7 @@ export default async function SeminarDetailPage({ params }: Props) {
             {dates.length > 0 && (
               <div>
                 <span>Dates</span>
-                <strong>{dates.map((d) => `${d.label}: ${formatDate(d.start)}–${formatDate(d.end)}`).join(' · ')}</strong>
+                <strong>{dates.map((d) => `${d.label ? `${d.label}: ` : ''}${formatDateRange(d.start, d.end)}`).join(' · ')}</strong>
               </div>
             )}
             <div>
@@ -98,7 +131,7 @@ export default async function SeminarDetailPage({ params }: Props) {
               <div>
                 <span>Pricing From</span>
                 <strong>
-                  {formatCurrency(seminar.priceFrom)} – {formatCurrency(seminar.priceTo ?? 0)}
+                  {formatMoney(seminar.priceFrom)} – {formatMoney(seminar.priceTo ?? 0)}
                 </strong>
               </div>
             )}
@@ -150,9 +183,7 @@ export default async function SeminarDetailPage({ params }: Props) {
               {seminar.aboutCourse && (
                 <>
                   <h2>About This Course</h2>
-                  {seminar.aboutCourse.split('\n\n').map((para, i) => (
-                    <p key={i}>{para}</p>
-                  ))}
+                  <RichText text={seminar.aboutCourse} />
                   <div className="divider" />
                 </>
               )}
@@ -165,7 +196,7 @@ export default async function SeminarDetailPage({ params }: Props) {
                       .split('\n')
                       .filter(Boolean)
                       .map((item, i) => (
-                        <li key={i}>{item}</li>
+                        <li key={i}><span><RichInline text={item} /></span></li>
                       ))}
                   </ul>
                   <div className="divider" />
@@ -218,6 +249,38 @@ export default async function SeminarDetailPage({ params }: Props) {
                 </div>
               )}
 
+              {customSections.map((section) =>
+                section.style === 'box' ? (
+                  <div className="policy-box custom-box" key={section.id}>
+                    {section.title && <h4>{section.title}</h4>}
+                    <div className="custom-section-body">
+                      <RichText text={section.body} />
+                    </div>
+                  </div>
+                ) : (
+                  <div key={section.id}>
+                    {section.title && <h2>{section.title}</h2>}
+                    {section.style === 'list' ? (
+                      <ul className="detail-list">
+                        {section.body
+                          .split('\n')
+                          .filter(Boolean)
+                          .map((item, i) => (
+                            <li key={i}>
+                              <span>
+                                <RichInline text={item} />
+                              </span>
+                            </li>
+                          ))}
+                      </ul>
+                    ) : (
+                      <RichText text={section.body} />
+                    )}
+                    <div className="divider" />
+                  </div>
+                )
+              )}
+
               {seminar.instructor && (
                 <>
                   <div className="divider" />
@@ -244,6 +307,31 @@ export default async function SeminarDetailPage({ params }: Props) {
                   </div>
                 </>
               )}
+
+              <div className="divider" />
+              <div className="event-details">
+                <div>
+                  <h4>Details</h4>
+                  {detailRows.map(([label, value]) => (
+                    <p key={label}>
+                      <strong>{label}</strong>
+                      {value}
+                    </p>
+                  ))}
+                </div>
+                <div>
+                  <h4>Venue</h4>
+                  {venueLines.map((line, i) => (
+                    <p key={i}>{i === 0 ? <strong>{line}</strong> : line}</p>
+                  ))}
+                </div>
+                {organizer && (
+                  <div>
+                    <h4>Organizer</h4>
+                    <p>{organizer}</p>
+                  </div>
+                )}
+              </div>
               </div>
             </div>
 

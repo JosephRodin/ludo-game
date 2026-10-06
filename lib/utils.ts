@@ -7,6 +7,18 @@ export function slugify(str: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+// Like formatCurrency but keeps cents when there are any ($72.50), so coupon
+// discounts and totals are never silently rounded.
+export function formatMoney(amount: number): string {
+  const hasCents = Math.round(amount * 100) % 100 !== 0
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: hasCents ? 2 : 0,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -22,6 +34,13 @@ export function formatDate(dateStr: string): string {
   const [, year, month, day] = isoMatch
   const date = new Date(Number(year), Number(month) - 1, Number(day))
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+}
+
+// "November 12 @ 9:30 am - November 15 @ 5:00 pm" when times are included,
+// otherwise "March 1–March 3". Returns just the start when start === end.
+export function formatDateRange(start: string, end: string): string {
+  if (!end || end === start) return formatDate(start)
+  return `${formatDate(start)}${start.includes('@') ? ' - ' : '–'}${formatDate(end)}`
 }
 
 export function parseDates(datesJson: string): Array<{ label: string; start: string; end: string }> {
@@ -47,6 +66,32 @@ export function generateConfirmationNumber(): string {
   return `JR-${year}-${month}-${rand}`
 }
 
+const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+
+// Reads the date part of free-text dates such as "November 12 @ 9:30 am",
+// "April 17, 2026" or "2026-04-17" (anything after "@" is ignored). Without a
+// year, the next upcoming occurrence is used. Returns null for text with no
+// date in it (e.g. "5:00 pm"). Date.parse is avoided because browsers read
+// "November 15 @ 5:00 pm" as the year 2001.
+export function parseLooseDate(text: string | undefined, now: Date = new Date()): Date | null {
+  if (!text) return null
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(text)
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))
+  const m = /^([A-Za-z]+)\.?\s+(\d{1,2})(?:,?\s*(\d{4}))?/.exec(text)
+  const month = m ? MONTH_NAMES.findIndex((name) => name.startsWith(m[1].toLowerCase().slice(0, 3))) : -1
+  if (!m || month < 0) {
+    return text.includes('@') ? null : (() => { const d = new Date(text); return isNaN(d.getTime()) ? null : d })()
+  }
+  const day = Number(m[2])
+  let year = m[3] ? Number(m[3]) : now.getFullYear()
+  let date = new Date(year, month, day)
+  if (!m[3] && date.getTime() < now.getTime() - 24 * 60 * 60 * 1000) {
+    year += 1
+    date = new Date(year, month, day)
+  }
+  return date
+}
+
 // Parses the latest "end" date across a seminar's dates JSON. Returns null if
 // no date could be parsed (admin-entered dates are free text and may not
 // always be parseable — callers should treat null as "assume upcoming").
@@ -54,8 +99,8 @@ export function getSeminarLastEndDate(datesJson: string): Date | null {
   const dates = parseDates(datesJson)
   let latest: Date | null = null
   for (const d of dates) {
-    const parsed = new Date(d.end || d.start)
-    if (!isNaN(parsed.getTime())) {
+    const parsed = parseLooseDate(d.end) ?? parseLooseDate(d.start)
+    if (parsed) {
       if (!latest || parsed > latest) latest = parsed
     }
   }

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
+import DateTile from '@/components/ui/DateTile'
+import { cardDateText, cardExcerpt, dateBadge, priceRangeText, venueParts } from '@/lib/workshopCard'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
 import QuoteCarousel from '@/components/ui/QuoteCarousel'
@@ -57,8 +58,11 @@ export const metadata: Metadata = {
 
 async function getUpcomingSeminars() {
   return prisma.seminar.findMany({
-    where: { status: 'published' },
-    take: 3,
+    where: {
+      status: 'published',
+      slug: { in: ['somatic-foundations-seattle-nov-2026', 'power-of-the-pelvis'] },
+    },
+    take: 2,
     orderBy: { createdAt: 'asc' },
     include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
   })
@@ -177,7 +181,7 @@ export default async function HomePage() {
             <div className="section-head reveal">
               <div className="head-copy">
                 <p className="eyebrow">Upcoming Workshops</p>
-                <h2>Bodywork in Motion.</h2>
+                <h2 style={{ fontStyle: 'italic' }}>Bodywork in Motion.</h2>
               </div>
               <p>
                 Professional development for hands-on and movement practitioners. CE credits
@@ -187,10 +191,10 @@ export default async function HomePage() {
 
             <div className="course-list">
               {seminars.map((seminar) => {
-                const dates = parseDates(seminar.datesJson)
-                const dateDisplay = dates[0]
-                  ? `${formatDate(dates[0].start)}${dates.length > 1 ? ` & ${formatDate(dates[dates.length - 1].end)}` : ''}`
-                  : ''
+                const dateDisplay = cardDateText(seminar.datesJson)
+                const badge = dateBadge(seminar.datesJson)
+                const venue = venueParts(seminar.location)
+                const excerpt = cardExcerpt(seminar.aboutCourse)
                 return (
                   <article key={seminar.id} className="course-card reveal">
                     <div className="course-media">
@@ -200,36 +204,28 @@ export default async function HomePage() {
                       />
                     </div>
                     <div className="course-body">
-                      <div className="meta-row">
-                        {dateDisplay && (
-                          <span className="meta">
-                            <span className="meta-icon" aria-hidden="true">
-                              <svg viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                                <rect x="3" y="4" width="18" height="18" rx="2" />
-                                <path d="M16 2v4M8 2v4M3 10h18" />
-                              </svg>
-                            </span>
-                            {dateDisplay}
-                          </span>
-                        )}
-                        <span className="meta">
-                          <span className="meta-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                              <circle cx="12" cy="10" r="3" />
-                            </svg>
-                          </span>
-                          {seminar.location}
-                        </span>
+                      <div className="card-date-row">
+                        {badge && <DateTile weekday={badge.weekday} day={badge.day} />}
+                        {dateDisplay && <span className="card-date">{dateDisplay}</span>}
                       </div>
                       <h3>{seminar.title}</h3>
-                      <p className="price">
-                        From <strong>{formatCurrency(seminar.priceFrom ?? 0)}</strong> · Up to{' '}
-                        <strong>{formatCurrency(seminar.priceTo ?? 0)}</strong>
+                      <p className="card-venue">
+                        <strong>{venue.name}</strong> {venue.address}
                       </p>
-                      <Link href={`/workshops/${seminar.slug}`} className="text-link">
-                        View Details <span>→</span>
-                      </Link>
+                      {excerpt && (
+                        <p className="card-excerpt">
+                          {excerpt}{' '}
+                          <Link href={`/workshops/${seminar.slug}`} className="card-more">
+                            Read more
+                          </Link>
+                        </p>
+                      )}
+                      <div className="card-foot">
+                        <Link href={`/workshops/${seminar.slug}`} className="card-tickets">
+                          Get Tickets
+                        </Link>
+                        <span className="card-price">{priceRangeText(seminar.priceFrom, seminar.priceTo)}</span>
+                      </div>
                     </div>
                   </article>
                 )

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency, formatDate, isSeminarUpcoming } from '@/lib/utils'
+import { parseDates, formatMoney, formatDateRange, isSeminarUpcoming } from '@/lib/utils'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import HeroVideoWithSound from '@/components/ui/HeroVideoWithSound'
 import EmailSignupForm from '@/components/ui/EmailSignupForm'
 import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
+import DateTile from '@/components/ui/DateTile'
+import { cardDateText, cardExcerpt, dateBadge, priceRangeText, venueParts } from '@/lib/workshopCard'
 
 export const metadata: Metadata = {
   title: 'Workshops & Courses',
@@ -207,6 +209,24 @@ export default async function SeminarsPage({
         </div>
       )}
 
+      {/* Video testimonials */}
+      <section className="section workshops-testimonials-band">
+        <div className="section-inner">
+          <div className="section-head reveal">
+            <div className="head-copy">
+              <p className="eyebrow">What Students Are Saying</p>
+              <h2>Here&apos;s what students have to say about attending our workshops.</h2>
+            </div>
+            <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
+          </div>
+          <div className="video-grid">
+            {STUDENT_VIDEOS.map((v) => (
+              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Instructors — darker beige band, matching Home's section-b slot */}
       <section className="section workshops-instructors-band">
         <div className="section-inner">
@@ -230,9 +250,9 @@ export default async function SeminarsPage({
       </section>
 
       {/* CTA */}
-      <section className="section" style={{ paddingTop: 0 }}>
+      <section className="section workshops-cta-section">
         <div className="section-inner">
-          <div className="cta-band reveal">
+          <div className="cta-band cta-band-flat reveal">
             <div>
               <h2>Ready to choose a course?</h2>
               <p>
@@ -243,24 +263,6 @@ export default async function SeminarsPage({
             <Link href="/contact" className="btn secondary">
               Ask About Workshops
             </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Video testimonials */}
-      <section className="section seminar-testimonials-band">
-        <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">What Students Are Saying</p>
-              <h2>Here&apos;s what students have to say about attending our workshops.</h2>
-            </div>
-            <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
-          </div>
-          <div className="video-grid">
-            {STUDENT_VIDEOS.map((v) => (
-              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
-            ))}
           </div>
         </div>
       </section>
@@ -286,8 +288,10 @@ export default async function SeminarsPage({
 }
 
 function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
-  const dates = parseDates(seminar.datesJson)
-  const dateDisplay = dates.map((d) => `${formatDate(d.start)}${d.end !== d.start ? `–${formatDate(d.end)}` : ''}`).join(' & ')
+  const dateDisplay = cardDateText(seminar.datesJson)
+  const badge = dateBadge(seminar.datesJson)
+  const venue = venueParts(seminar.location)
+  const excerpt = cardExcerpt(seminar.aboutCourse)
   return (
     <Link href={`/workshops/${seminar.slug}`} className="w-row reveal">
       <div className="w-thumb">
@@ -295,19 +299,22 @@ function WorkshopCard({ seminar }: { seminar: SeminarWithRelations }) {
         <span className="w-badge">{seminar.level || 'Open'}</span>
       </div>
       <div className="w-body">
-        {dateDisplay && <div className="w-date">{dateDisplay}</div>}
-        <h3 className="w-title">{seminar.title}</h3>
-        <div className="w-meta">
-          <span>📍 {seminar.location}</span>
-          <span>👤 {seminar.instructor?.name ?? 'TBD'}</span>
+        <div className="w-head">
+          {badge && <DateTile weekday={badge.weekday} day={badge.day} />}
+          {dateDisplay && <div className="w-date">{dateDisplay}</div>}
         </div>
-        {seminar.aboutCourse && <p className="w-excerpt">{seminar.aboutCourse}</p>}
+        <h3 className="w-title">{seminar.title}</h3>
+        <p className="w-venue">
+          <strong>{venue.name}</strong> {venue.address}
+        </p>
+        {excerpt && (
+          <p className="w-excerpt">
+            {excerpt} <span className="w-more">Read more</span>
+          </p>
+        )}
         <div className="w-side">
-          <div className="w-price">
-            From {formatCurrency(seminar.priceFrom ?? 0)}
-            <span>Up to {formatCurrency(seminar.priceTo ?? 0)}</span>
-          </div>
-          <span className="w-cta">View Details</span>
+          <span className="w-cta">Get Tickets</span>
+          <span className="w-price">{priceRangeText(seminar.priceFrom, seminar.priceTo)}</span>
         </div>
       </div>
     </Link>
