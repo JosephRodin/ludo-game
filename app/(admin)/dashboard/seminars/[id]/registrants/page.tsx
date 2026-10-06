@@ -3,7 +3,7 @@ import { Fragment } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
-import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
+import { parseDates, formatCurrency, formatMoney, formatDate } from '@/lib/utils'
 import PaymentStatusSelect from '@/components/dashboard/PaymentStatusSelect'
 import ExportRegistrationsButton from '@/components/dashboard/ExportRegistrationsButton'
 import GuestRow from '@/components/dashboard/GuestRow'
@@ -78,6 +78,8 @@ export default async function RegistrantsPage({ params }: Props) {
     'Ticket',
     'Qty',
     'Amount',
+    'Coupon',
+    'Discount',
     'Payment Status',
     'Payment Date',
     'Amount Paid',
@@ -106,7 +108,9 @@ export default async function RegistrantsPage({ params }: Props) {
     [reg.licenseType, reg.stateLicense].filter(Boolean).join(' '),
     reg.ticketOption.name,
     reg.quantity,
-    formatCurrency(reg.totalAmount),
+    formatMoney(reg.totalAmount),
+    reg.couponCode ?? '',
+    reg.couponCode ? formatMoney(reg.discountAmount) : '',
     PAYMENT_STATUS_LABELS[reg.paymentStatus] ?? reg.paymentStatus,
     reg.paymentDate ? formatShortDate(reg.paymentDate) : '',
     reg.paymentAmount != null ? formatCurrency(reg.paymentAmount) : '',
@@ -188,6 +192,7 @@ export default async function RegistrantsPage({ params }: Props) {
                     'Ticket',
                     'Qty',
                     'Amount',
+                    'Coupon',
                     'Payment Status',
                     'Payment Date',
                     'Amount Paid',
@@ -252,7 +257,17 @@ export default async function RegistrantsPage({ params }: Props) {
                         <td data-label="Qty" style={{ textAlign: 'center' }}>{reg.quantity}</td>
                         {/* Amount */}
                         <td data-label="Amount" style={{ fontWeight: 600, color: '#1E1E1E', whiteSpace: 'nowrap' }}>
-                          {formatCurrency(reg.totalAmount)}
+                          {formatMoney(reg.totalAmount)}
+                        </td>
+                        <td data-label="Coupon" style={{ whiteSpace: 'nowrap' }}>
+                          {reg.couponCode ? (
+                            <>
+                              <strong>{reg.couponCode}</strong>
+                              <span style={{ color: '#53616B' }}> (−{formatMoney(reg.discountAmount)})</span>
+                            </>
+                          ) : (
+                            <span style={{ color: '#B7BFC4' }}>—</span>
+                          )}
                         </td>
                         {/* Payment Status — interactive client component */}
                         <td data-label="Payment Status">

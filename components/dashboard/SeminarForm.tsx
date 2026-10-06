@@ -6,8 +6,12 @@ import { slugify } from '@/lib/utils'
 import { parseVideoEmbed } from '@/lib/video'
 import DeleteConfirmModal from './DeleteConfirmModal'
 import ImageUpload from './ImageUpload'
+import RichTextarea from './RichTextarea'
+import CouponPanel, { type CouponSummary } from './CouponPanel'
+import { CUSTOM_SECTION_STYLES, newSectionId, parseCustomSections, type CustomSection } from '@/lib/customSections'
 
 interface TicketOption {
+  id?: string
   name: string
   description: string
   price: string
@@ -34,6 +38,8 @@ interface TemplateOption {
   whatToWear: string | null
   cancellationPolicy: string | null
   ceInfo: string | null
+  organizer?: string | null
+  classCategories?: string | null
   galleryImagesJson: string
   ticketOptionsJson: string
 }
@@ -43,6 +49,7 @@ interface SeminarFormProps {
   instructors: Array<{ id: string; name: string }>
   templates?: TemplateOption[]
   initialTemplateId?: string
+  coupons?: CouponSummary[]
   initial?: {
     title?: string
     slug?: string
@@ -61,11 +68,14 @@ interface SeminarFormProps {
     whatToWear?: string
     cancellationPolicy?: string
     ceInfo?: string
-    ticketOptions?: Array<{ name: string; description?: string | null; price: number; seatsAvailable?: number | null }>
+    organizer?: string | null
+    classCategories?: string | null
+    customSectionsJson?: string
+    ticketOptions?: Array<{ id?: string; name: string; description?: string | null; price: number; seatsAvailable?: number | null }>
   }
 }
 
-export default function SeminarForm({ seminarId, instructors, templates = [], initialTemplateId, initial }: SeminarFormProps) {
+export default function SeminarForm({ seminarId, instructors, templates = [], initialTemplateId, coupons = [], initial }: SeminarFormProps) {
   const router = useRouter()
   const isEdit = !!seminarId
 
@@ -127,6 +137,8 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
     whatToWear: initial?.whatToWear ?? templateToApply?.whatToWear ?? '',
     cancellationPolicy: initial?.cancellationPolicy ?? templateToApply?.cancellationPolicy ?? '',
     ceInfo: initial?.ceInfo ?? templateToApply?.ceInfo ?? '',
+    organizer: initial?.organizer ?? '',
+    classCategories: initial?.classCategories ?? '',
   })
 
   const videoDetected = form.videoUrl ? parseVideoEmbed(form.videoUrl) : null
@@ -154,9 +166,27 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
       : [{ label: 'Weekend 1', start: '', end: '' }]
   )
 
+  const [customSections, setCustomSections] = useState<CustomSection[]>(parseCustomSections(initial?.customSectionsJson))
+
+  const addSection = () =>
+    setCustomSections((prev) => [...prev, { id: newSectionId(), title: '', style: 'text', body: '' }])
+  const updateSection = (id: string, patch: Partial<CustomSection>) =>
+    setCustomSections((prev) => prev.map((sec) => (sec.id === id ? { ...sec, ...patch } : sec)))
+  const removeSection = (id: string) => setCustomSections((prev) => prev.filter((sec) => sec.id !== id))
+  const moveSection = (id: string, dir: -1 | 1) =>
+    setCustomSections((prev) => {
+      const i = prev.findIndex((sec) => sec.id === id)
+      const j = i + dir
+      if (i < 0 || j < 0 || j >= prev.length) return prev
+      const next = [...prev]
+      ;[next[i], next[j]] = [next[j], next[i]]
+      return next
+    })
+
   const [tickets, setTickets] = useState<TicketOption[]>(
     initial?.ticketOptions && initial.ticketOptions.length > 0
       ? initial.ticketOptions.map((t) => ({
+          id: t.id,
           name: t.name,
           description: t.description ?? '',
           price: String(t.price),
@@ -227,7 +257,9 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
       ...form,
       galleryImagesJson: JSON.stringify(galleryImages.filter(Boolean)),
       datesJson: JSON.stringify(dates),
+      customSectionsJson: JSON.stringify(customSections.filter((sec) => sec.title.trim() || sec.body.trim())),
       ticketOptions: tickets.map((t) => ({
+        id: t.id,
         name: t.name,
         description: t.description,
         price: parseFloat(t.price) || 0,
@@ -432,11 +464,11 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
             </div>
             <div className="form-field">
               <label>Start</label>
-              <input type="date" value={d.start} onChange={(e) => updateDate(i, 'start', e.target.value)} />
+              <input type="text" placeholder="e.g. November 12 @ 9:30 am" value={d.start} onChange={(e) => updateDate(i, 'start', e.target.value)} />
             </div>
             <div className="form-field">
               <label>End</label>
-              <input type="date" value={d.end} onChange={(e) => updateDate(i, 'end', e.target.value)} />
+              <input type="text" placeholder="e.g. November 15 @ 5:00 pm" value={d.end} onChange={(e) => updateDate(i, 'end', e.target.value)} />
             </div>
             {dates.length > 1 && (
               <button type="button" onClick={() => removeDate(i)} className="dash-btn dash-btn-danger dash-btn-sm" aria-label="Remove date">✕</button>
@@ -494,26 +526,126 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
       {/* Content sections */}
       <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
         <h3 className="dash-form-section-title">Course Content</h3>
+        <div style={{ fontSize: '12px', color: '#53616B', marginTop: '-8px', marginBottom: '16px' }}>
+          Use the <strong>B</strong>, <em>I</em> and Link buttons to format selected text. A blank line starts a
+          new paragraph.
+        </div>
         {[
-          { name: 'aboutCourse', label: 'About This Course' },
-          { name: 'schedule', label: 'Schedule (one item per line)' },
-          { name: 'whatToBring', label: 'What to Bring (one item per line)' },
-          { name: 'whatToWear', label: 'What to Wear (one item per line)' },
-          { name: 'cancellationPolicy', label: 'Cancellation Policy' },
-          { name: 'ceInfo', label: 'CE / Continuing Education Info' },
+          { name: 'aboutCourse', label: 'About This Course', rich: true, height: '200px' },
+          { name: 'schedule', label: 'Course Schedule (one item per line)', rich: true, height: '120px' },
+          { name: 'whatToBring', label: 'What to Bring (one item per line)', rich: false, height: '100px' },
+          { name: 'whatToWear', label: 'What to Wear (one item per line)', rich: false, height: '100px' },
+          { name: 'cancellationPolicy', label: 'Cancellation Policy', rich: true, height: '100px' },
+          { name: 'ceInfo', label: 'Continuing Education Credits', rich: true, height: '80px' },
         ].map((field) => (
           <div key={field.name} className="form-field" style={{ marginBottom: '20px' }}>
             <label>{field.label}</label>
-            <textarea
-              name={field.name}
-              placeholder={field.label}
-              value={form[field.name as keyof typeof form]}
-              onChange={handleChange}
-              style={{ minHeight: field.name === 'aboutCourse' ? '160px' : '100px' }}
-            />
+            {field.rich ? (
+              <RichTextarea
+                name={field.name}
+                placeholder={field.label}
+                value={form[field.name as keyof typeof form] as string}
+                onChange={(v) => setForm((prev) => ({ ...prev, [field.name]: v }))}
+                minHeight={field.height}
+              />
+            ) : (
+              <textarea
+                name={field.name}
+                placeholder={field.label}
+                value={form[field.name as keyof typeof form] as string}
+                onChange={handleChange}
+                style={{ minHeight: field.height }}
+              />
+            )}
+          </div>
+        ))}
+        <div className="dash-form-grid">
+          <div className="form-field">
+            <label>Organizer</label>
+            <input name="organizer" type="text" placeholder="e.g. Roger Tolle" value={form.organizer} onChange={handleChange} />
+            <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>
+              Shown in the Details block at the bottom of the page. Blank = the lead instructor.
+            </p>
+          </div>
+          <div className="form-field">
+            <label>Class Categories</label>
+            <input name="classCategories" type="text" placeholder="e.g. Mentastics, Trager" value={form.classCategories} onChange={handleChange} />
+            <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>Comma-separated. Shown in the Details block.</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Custom sections */}
+      <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+          <h3 className="dash-form-section-title" style={{ margin: 0 }}>Custom Sections</h3>
+          <button type="button" onClick={addSection} className="dash-btn dash-btn-outline dash-btn-sm">+ Add Section</button>
+        </div>
+        <p style={{ fontSize: '12px', color: '#53616B', margin: '0 0 16px' }}>
+          Add your own dedicated sections (for example &ldquo;Discounts&rdquo;, &ldquo;Accommodation&rdquo; or &ldquo;FAQ&rdquo;).
+          They appear on the workshop page after the sections above, in the order shown here.
+        </p>
+        {customSections.length === 0 && (
+          <p style={{ fontSize: '13px', color: '#53616B' }}>No custom sections yet.</p>
+        )}
+        {customSections.map((sec, i) => (
+          <div
+            key={sec.id}
+            style={{
+              border: '1px solid rgba(30, 95, 95, 0.14)',
+              borderRadius: '16px',
+              padding: '20px',
+              marginBottom: '12px',
+              background: 'rgba(122, 158, 126, 0.06)',
+            }}
+          >
+            <div className="dash-form-grid" style={{ marginBottom: '14px' }}>
+              <div className="form-field">
+                <label>Section heading</label>
+                <input type="text" placeholder="e.g. Accommodation" value={sec.title} onChange={(e) => updateSection(sec.id, { title: e.target.value })} />
+              </div>
+              <div className="form-field">
+                <label>Style</label>
+                <select value={sec.style} onChange={(e) => updateSection(sec.id, { style: e.target.value as CustomSection['style'] })}>
+                  {CUSTOM_SECTION_STYLES.map((st) => (
+                    <option key={st.value} value={st.value}>{st.label}: {st.hint}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="form-field" style={{ marginBottom: '14px' }}>
+              <label>{sec.style === 'list' ? 'Items (one per line)' : 'Content'}</label>
+              <RichTextarea
+                value={sec.body}
+                onChange={(v) => updateSection(sec.id, { body: v })}
+                placeholder={sec.style === 'list' ? 'One item per line' : 'Write the section text'}
+                minHeight="110px"
+              />
+            </div>
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button type="button" className="dash-btn dash-btn-outline dash-btn-sm" onClick={() => moveSection(sec.id, -1)} disabled={i === 0}>↑ Move up</button>
+              <button type="button" className="dash-btn dash-btn-outline dash-btn-sm" onClick={() => moveSection(sec.id, 1)} disabled={i === customSections.length - 1}>↓ Move down</button>
+              <button type="button" className="dash-btn dash-btn-danger dash-btn-sm" style={{ marginLeft: 'auto' }} onClick={() => removeSection(sec.id)}>✕ Remove section</button>
+            </div>
           </div>
         ))}
       </div>
+
+      {/* Coupons for this workshop */}
+      {isEdit ? (
+        <CouponPanel
+          seminarId={seminarId!}
+          coupons={coupons}
+          ticketOptions={(initial?.ticketOptions ?? []).filter((t) => !!t.id).map((t) => ({ id: t.id as string, name: t.name, price: t.price }))}
+        />
+      ) : (
+        <div className="dash-card dash-card-pad" style={{ marginBottom: '24px' }}>
+          <h3 className="dash-form-section-title">Coupons</h3>
+          <p style={{ fontSize: '13px', color: '#53616B', margin: 0 }}>
+            Save the workshop first, then come back to add coupon codes for it.
+          </p>
+        </div>
+      )}
 
       {error && (
         <p
