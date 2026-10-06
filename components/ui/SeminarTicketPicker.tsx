@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { formatMoney } from '@/lib/utils'
+import { formatCurrency } from '@/lib/utils'
 
 interface Ticket {
   id: string
@@ -27,7 +27,7 @@ export default function SeminarTicketPicker({
   return (
     <div className="register-card reveal">
       <p className="register-eyebrow">Register · From</p>
-      <p className="register-price">{formatMoney(selected?.price ?? fallbackPrice)}</p>
+      <p className="register-price">{formatCurrency(selected?.price ?? fallbackPrice)}</p>
 
       {ticketOptions.length > 0 ? (
         <div role="radiogroup" aria-label="Ticket options">
@@ -43,7 +43,7 @@ export default function SeminarTicketPicker({
               />
               <strong>{ticket.name}</strong>
               {ticket.description && <span>{ticket.description}</span>}
-              <b>{formatMoney(ticket.price)}</b>
+              <b>{formatCurrency(ticket.price)}</b>
               {ticket.seatsAvailable != null && ticket.seatsAvailable <= 5 && (
                 <span style={{ color: '#B08050' }}>⚠ {ticket.seatsAvailable} seats remaining</span>
               )}

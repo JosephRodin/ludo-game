@@ -3,7 +3,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { formatCurrency, formatMoney, parseDates, formatDate } from '@/lib/utils'
+import { formatCurrency, parseDates, formatDate } from '@/lib/utils'
 import { getQuickDateRange, isWithinDateRange, type QuickDatePreset } from '@/lib/dateFilter'
 import PaymentStatusSelect from './PaymentStatusSelect'
 import DeleteConfirmModal from './DeleteConfirmModal'
@@ -32,8 +32,6 @@ interface Registration {
   zip: string
   quantity: number
   totalAmount: number
-  couponCode: string | null
-  discountAmount: number
   licenseType: string | null
   stateLicense: string | null
   paymentStatus: string
@@ -165,8 +163,6 @@ export default function RegistrationList({ registrations }: { registrations: Reg
     'Ticket',
     'Qty',
     'Total',
-    'Coupon',
-    'Discount',
     'Payment Status',
     'Payment Date',
     'Amount Paid',
@@ -195,9 +191,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
     r.seminar.instructor?.name ?? '',
     r.ticketOption.name,
     r.quantity,
-    formatMoney(r.totalAmount),
-    r.couponCode ?? '',
-    r.couponCode ? formatMoney(r.discountAmount) : '',
+    formatCurrency(r.totalAmount),
     PAYMENT_STATUS_LABELS[r.paymentStatus] ?? r.paymentStatus,
     r.paymentDate ? formatShortDate(r.paymentDate) : '',
     r.paymentAmount != null ? formatCurrency(r.paymentAmount) : '',
@@ -332,7 +326,6 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                     'Ticket',
                     'Qty',
                     'Total',
-                    'Coupon',
                     'Payment Status',
                     'Payment Date',
                     'Amount Paid',
@@ -382,17 +375,7 @@ export default function RegistrationList({ registrations }: { registrations: Reg
                         </td>
                         <td data-label="Ticket" style={{ whiteSpace: 'nowrap' }}>{r.ticketOption.name}</td>
                         <td data-label="Qty" style={{ textAlign: 'center' }}>{r.quantity}</td>
-                        <td data-label="Total" style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatMoney(r.totalAmount)}</td>
-                        <td data-label="Coupon" style={{ whiteSpace: 'nowrap' }}>
-                          {r.couponCode ? (
-                            <>
-                              <strong>{r.couponCode}</strong>
-                              <span style={{ color: '#53616B' }}> (−{formatMoney(r.discountAmount)})</span>
-                            </>
-                          ) : (
-                            <span style={{ color: '#B7BFC4' }}>—</span>
-                          )}
-                        </td>
+                        <td data-label="Total" style={{ color: '#1E1E1E', fontWeight: 600 }}>{formatCurrency(r.totalAmount)}</td>
                         <td data-label="Payment Status">
                           <PaymentStatusSelect registrationId={r.id} current={r.paymentStatus} />
                         </td>

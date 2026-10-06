@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
-import { parseDates, formatCurrency, formatMoney, formatDate } from '@/lib/utils'
+import { parseDates, formatCurrency, formatDate } from '@/lib/utils'
 
 interface TicketOption {
   id: string
@@ -110,81 +110,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   // One ticket per attendee: the purchaser plus every guest they've added.
   const quantity = guests.length + 1
 
-  const subtotalAmount = selectedTicket ? selectedTicket.price * quantity : 0
-
-  // Coupon. These amounts are for display only: the server recomputes the
-  // price (and re-validates the code) when the registration is submitted.
-  const [couponInput, setCouponInput] = useState('')
-  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number; total: number } | null>(null)
-  const [couponMessage, setCouponMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
-  const [applyingCoupon, setApplyingCoupon] = useState(false)
-  const [confirmed, setConfirmed] = useState<{ total: number; discount: number; couponCode: string | null } | null>(null)
-
-  const discountAmount = appliedCoupon?.discount ?? 0
-  const totalAmount = appliedCoupon?.total ?? subtotalAmount
-
-  const checkCoupon = async (code: string) => {
-    const res = await fetch('/api/coupons/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, seminarId: seminar.id, ticketOptionId: selectedTicketId, quantity }),
-    })
-    return res.json()
-  }
-
-  const handleApplyCoupon = async () => {
-    const code = couponInput.trim()
-    if (!code) {
-      setCouponMessage({ kind: 'error', text: 'Enter a coupon code.' })
-      return
-    }
-    setApplyingCoupon(true)
-    setCouponMessage(null)
-    try {
-      const data = await checkCoupon(code)
-      if (data.valid) {
-        setAppliedCoupon({ code: data.code, discount: data.discount, total: data.total })
-        setCouponMessage({ kind: 'ok', text: `Coupon ${data.code} applied: you save ${formatMoney(data.discount)}.` })
-      } else {
-        setAppliedCoupon(null)
-        setCouponMessage({ kind: 'error', text: data.error ?? 'Could not apply that coupon.' })
-      }
-    } catch {
-      setCouponMessage({ kind: 'error', text: 'Could not check the coupon. Please try again.' })
-    } finally {
-      setApplyingCoupon(false)
-    }
-  }
-
-  const handleRemoveCoupon = () => {
-    setAppliedCoupon(null)
-    setCouponMessage(null)
-    setCouponInput('')
-  }
-
-  // If the ticket option or attendee count changes after a coupon was applied,
-  // check the coupon again against the new selection.
-  const appliedCode = appliedCoupon?.code
-  useEffect(() => {
-    if (!appliedCode) return
-    let cancelled = false
-    checkCoupon(appliedCode)
-      .then((data) => {
-        if (cancelled) return
-        if (data.valid) {
-          setAppliedCoupon({ code: data.code, discount: data.discount, total: data.total })
-          setCouponMessage({ kind: 'ok', text: `Coupon ${data.code} applied: you save ${formatMoney(data.discount)}.` })
-        } else {
-          setAppliedCoupon(null)
-          setCouponMessage({ kind: 'error', text: data.error ?? 'That coupon no longer applies.' })
-        }
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedTicketId, quantity])
+  const totalAmount = selectedTicket ? selectedTicket.price * quantity : 0
 
   const canAddGuest = guests.length < MAX_QUANTITY - 1
 
@@ -279,23 +205,17 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           seminarId: seminar.id,
           ticketOptionId: selectedTicketId,
           quantity,
-          couponCode: appliedCoupon?.code ?? null,
+          totalAmount,
           ...info,
           guests,
         }),
       })
       if (!res.ok) {
         const data = await res.json()
-        if (data.code && data.code !== 'payment_failed') {
-          // The coupon stopped being valid between Apply and submit.
-          setAppliedCoupon(null)
-          setCouponMessage({ kind: 'error', text: data.error })
-        }
         throw new Error(data.error ?? 'Registration failed')
       }
       const data = await res.json()
       setConfirmationNumber(data.confirmationNumber)
-      setConfirmed({ total: data.total, discount: data.discount, couponCode: data.couponCode })
       setStep(4)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong. Please try again.')
@@ -336,13 +256,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               ['Location', seminar.location],
               ['Ticket', selectedTicket?.name ?? ''],
               ['Quantity', String(quantity)],
-              ...(confirmed?.couponCode
-                ? [
-                    ['Coupon', confirmed.couponCode],
-                    ['Discount', `−${formatMoney(confirmed.discount)}`],
-                  ]
-                : []),
-              ['Amount', formatMoney(confirmed?.total ?? totalAmount)],
+              ['Amount', formatCurrency(totalAmount)],
               ['Confirmation #', confirmationNumber],
             ].map(([label, value]) => (
               <div key={label} className="reg-confirm-row">
@@ -755,46 +669,6 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                 </div>
               </div>
 
-              <div className="form-field" style={{ marginBottom: '24px' }}>
-                <label htmlFor="reg-coupon">Coupon code (optional)</label>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <input
-                    id="reg-coupon"
-                    name="coupon"
-                    type="text"
-                    autoComplete="off"
-                    placeholder="Enter code"
-                    value={appliedCoupon ? appliedCoupon.code : couponInput}
-                    disabled={!!appliedCoupon}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault()
-                        if (!appliedCoupon) handleApplyCoupon()
-                      }
-                    }}
-                    style={{ textTransform: 'uppercase' }}
-                  />
-                  {appliedCoupon ? (
-                    <button type="button" className="btn-outline-teal" onClick={handleRemoveCoupon} style={{ padding: '10px 20px', fontSize: '11px' }}>
-                      Remove
-                    </button>
-                  ) : (
-                    <button type="button" className="btn-outline-teal" onClick={handleApplyCoupon} disabled={applyingCoupon} style={{ padding: '10px 20px', fontSize: '11px' }}>
-                      {applyingCoupon ? 'Checking…' : 'Apply'}
-                    </button>
-                  )}
-                </div>
-                {couponMessage && (
-                  <p
-                    role="status"
-                    style={{ fontSize: '12px', marginTop: '8px', color: couponMessage.kind === 'ok' ? '#1E5F5F' : '#c0392b' }}
-                  >
-                    {couponMessage.text}
-                  </p>
-                )}
-              </div>
-
               {error && (
                 <p style={{ color: '#c0392b', fontSize: '13px', marginBottom: '12px' }}>{error}</p>
               )}
@@ -807,7 +681,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               >
                 {submitting
                   ? 'Processing…'
-                  : `Complete Registration & Pay ${formatMoney(totalAmount)} →`}
+                  : `Complete Registration & Pay ${formatCurrency(totalAmount)} →`}
               </button>
               <div
                 style={{
@@ -861,21 +735,15 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           <div style={{ height: '1px', background: 'rgba(30,95,95,.14)', margin: '16px 0' }} />
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '12px' }}>
             <span>Subtotal</span>
-            <span style={{ fontWeight: 700, color: '#3D4852' }}>{formatMoney(subtotalAmount)}</span>
+            <span style={{ fontWeight: 700, color: '#3D4852' }}>{formatCurrency(totalAmount)}</span>
           </div>
-          {appliedCoupon && (
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '12px', color: '#1E5F5F' }}>
-              <span>Coupon {appliedCoupon.code}</span>
-              <span style={{ fontWeight: 700 }}>{'−'}{formatMoney(discountAmount)}</span>
-            </div>
-          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '16px' }}>
             <span>Processing Fee</span>
             <span style={{ fontWeight: 700, color: '#3D4852' }}>$0</span>
           </div>
           <div className="reg-summary-total">
             <span style={{ fontSize: '13px', color: '#3D4852', fontWeight: 700 }}>Total Due Today</span>
-            <strong>{formatMoney(totalAmount)}</strong>
+            <strong>{formatCurrency(totalAmount)}</strong>
           </div>
         </div>
       </div>

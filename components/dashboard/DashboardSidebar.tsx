@@ -11,8 +11,6 @@ const links = [
   { href: '/dashboard/conditions', label: 'Condition Pages' },
   { href: '/dashboard/instructors', label: 'Instructors' },
   { href: '/dashboard/registrations', label: 'Registrations' },
-  { href: '/dashboard/coupons', label: 'Coupons' },
-  { href: '/dashboard/coupon-usage', label: 'Coupon Usage' },
   { href: '/dashboard/appointments', label: 'Appointments' },
   { href: '/dashboard/contacts', label: 'Contacts' },
   { href: '/dashboard/testimonials', label: 'Testimonials' },

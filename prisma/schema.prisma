@@ -35,13 +35,6 @@ model Seminar {
   cancellationPolicy String?
   ceInfo             String?
 
-  // Shown in the Details / Venue / Organizer block at the bottom of the page
-  organizer       String?
-  classCategories String? // comma-separated, e.g. "Mentastics, Trager"
-
-  // Editor-defined extra sections: [{ id, title, style: text|list|box, body }]
-  customSectionsJson String @default("[]")
-
   // Pricing range for quick display (derived from ticket options)
   priceFrom Float?
   priceTo   Float?
@@ -188,70 +181,9 @@ model Registration {
   paymentAmount Float?
   paymentMethod String?
 
-  // Coupon applied at registration (server-computed). totalAmount above is the
-  // final price after discount; subtotalAmount is the price before it.
-  couponCode     String?
-  subtotalAmount Float?
-  discountAmount Float   @default(0)
-
   createdAt DateTime @default(now())
 
-  guests            Guest[]
-  couponRedemption  CouponRedemption?
-}
-
-// Discount code. `code` is stored upper-case so lookups are case-insensitive.
-// seminarIds / ticketOptionIds are optional restrictions (empty = any).
-model Coupon {
-  id           String  @id @default(cuid())
-  code         String  @unique
-  discountType String // fixed | percent
-  value        Float // dollars off per ticket (fixed) or percent off the total (percent)
-
-  seminarIds      String[]
-  ticketOptionIds String[]
-
-  startsAt  DateTime?
-  expiresAt DateTime?
-  maxUses   Int?
-  usesCount Int       @default(0)
-  active    Boolean   @default(true)
-  note      String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  redemptions CouponRedemption[]
-}
-
-// One row per registration that used a coupon. Names/titles are snapshotted so
-// the usage report stays readable if a workshop or ticket is later renamed.
-model CouponRedemption {
-  id             String       @id @default(cuid())
-  couponId       String
-  coupon         Coupon       @relation(fields: [couponId], references: [id], onDelete: Restrict)
-  registrationId String       @unique
-  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
-
-  name             String
-  email            String
-  seminarId        String
-  seminarTitle     String
-  ticketOptionId   String
-  ticketOptionName String
-  quantity         Int
-  originalPrice    Float
-  discountAmount   Float
-  finalPrice       Float
-
-  // Set when the registration's payment is marked failed/refunded; the use is
-  // given back to the coupon's limit (see lib/coupons.ts).
-  releasedAt DateTime?
-
-  createdAt DateTime @default(now())
-
-  @@index([couponId])
-  @@index([seminarId])
+  guests Guest[]
 }
 
 // Individual attendee details for a registration with quantity > 1 (e.g. a

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { generateConfirmationNumber } from '@/lib/utils'
-import { createRegistration, RegistrationError } from '@/lib/registrations'
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,7 +9,7 @@ export async function POST(req: NextRequest) {
       seminarId,
       ticketOptionId,
       quantity,
-      couponCode,
+      totalAmount,
       firstName,
       lastName,
       email,
@@ -65,41 +64,50 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // totalAmount and any discount are deliberately NOT read from the request:
-    // the server recomputes the price from the ticket and the coupon.
-    const { registration, pricing, couponCode: appliedCoupon } = await createRegistration(prisma, {
-      seminarId,
-      ticketOptionId,
-      quantity: qty,
-      couponCode,
-      firstName,
-      lastName,
-      email,
-      phone,
-      address,
-      city,
-      state,
-      zip,
-      licenseType,
-      stateLicense,
-      guests: guestList,
+    const seminar = await prisma.seminar.findUnique({ where: { id: seminarId } })
+    if (!seminar) {
+      return NextResponse.json({ error: 'Workshop not found' }, { status: 404 })
+    }
+
+    const ticketOption = await prisma.ticketOption.findUnique({ where: { id: ticketOptionId } })
+    if (!ticketOption) {
+      return NextResponse.json({ error: 'Ticket option not found' }, { status: 404 })
+    }
+
+    const registration = await prisma.registration.create({
+      data: {
+        seminarId,
+        ticketOptionId,
+        quantity: qty,
+        totalAmount: totalAmount ?? ticketOption.price * qty,
+        firstName,
+        lastName,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        zip,
+        licenseType: licenseType ?? null,
+        stateLicense: stateLicense ?? null,
+        paymentStatus: 'unpaid',
+        guests: {
+          create: guestList.map((g) => ({
+            firstName: g.firstName,
+            lastName: g.lastName,
+            email: g.email,
+            phone: g.phone,
+            licenseType: g.licenseType ?? null,
+            stateLicense: g.stateLicense ?? null,
+          })),
+        },
+      },
     })
 
     const confirmationNumber = generateConfirmationNumber()
 
-    return NextResponse.json({
-      ok: true,
-      registrationId: registration.id,
-      confirmationNumber,
-      subtotal: pricing.subtotal,
-      discount: pricing.discount,
-      total: pricing.total,
-      couponCode: appliedCoupon,
-    })
-  } catch (err) {
-    if (err instanceof RegistrationError) {
-      return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })
-    }
+    return NextResponse.json({ ok: true, registrationId: registration.id, confirmationNumber })
+  } catch {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
 }

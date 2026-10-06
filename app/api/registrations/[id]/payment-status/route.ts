@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/session'
 import { randomPaymentMethod } from '@/lib/payment'
-import { syncRedemptionWithPaymentStatus } from '@/lib/coupons'
 
 const VALID_STATUSES = ['unpaid', 'paid', 'refunded', 'failed']
 
@@ -65,18 +64,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
     }
 
-    // Failed/refunded payments give the coupon use back; reverting takes it again.
-    const registration = await prisma.$transaction(async (tx) => {
-      const sync = await syncRedemptionWithPaymentStatus(tx, id, paymentStatus)
-      if (!sync.ok) throw new Error(sync.message)
-      return tx.registration.update({ where: { id }, data })
+    const registration = await prisma.registration.update({
+      where: { id },
+      data,
     })
 
     return NextResponse.json({ ok: true, registration })
-  } catch (err) {
-    if (err instanceof Error && err.message.includes('usage limit')) {
-      return NextResponse.json({ error: err.message }, { status: 409 })
-    }
+  } catch {
     return NextResponse.json({ error: 'Server error' }, { status: 500 })
   }
 }

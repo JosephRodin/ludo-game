@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/session'
-import { sanitizeCustomSectionsJson } from '@/lib/customSections'
 import { slugify } from '@/lib/utils'
 
 export async function GET() {
@@ -36,9 +35,6 @@ export async function POST(req: NextRequest) {
       whatToWear,
       cancellationPolicy,
       ceInfo,
-      organizer,
-      classCategories,
-      customSectionsJson,
       galleryImagesJson,
       ticketOptions,
     } = body
@@ -81,9 +77,6 @@ export async function POST(req: NextRequest) {
         whatToWear: whatToWear ?? null,
         cancellationPolicy: cancellationPolicy ?? null,
         ceInfo: ceInfo ?? null,
-        organizer: organizer || null,
-        classCategories: classCategories || null,
-        customSectionsJson: sanitizeCustomSectionsJson(customSectionsJson),
         galleryImagesJson: galleryImagesJson ?? '[]',
         priceFrom,
         priceTo,

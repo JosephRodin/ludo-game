@@ -646,10 +646,6 @@
 .quote-carousel-dot.is-active { width: 24px; background: #1E5F5F; }
 
 .course-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-/* Home shows two upcoming workshops: two equal columns spanning the full section
-   width, so the outer edges line up with the heading and intro text above. */
-.seminars-preview .course-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (max-width: 640px) { .seminars-preview .course-list { grid-template-columns: minmax(0, 1fr); } }
 .course-card {
   display: flex;
   flex-direction: column;
@@ -874,10 +870,6 @@
 @media (max-width: 640px) {
   .cta-band { grid-template-columns: minmax(0, 1fr); text-align: center; }
 }
-
-/* Workshops CTA — full-width continuous band in the site's dark charcoal, no inner card. */
-.workshops-cta-section { background: #2F383F; }
-.cta-band-flat { padding: 0; border-radius: 0; background: none; box-shadow: none; }
 
 /* Ready to begin? (home) — card is narrower and centered within the section;
    everything inside (alignment, spacing, gradient, size) is unchanged. */
@@ -1358,43 +1350,45 @@
   color: #53616B;
   line-height: 1.6;
   margin: 0 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.w-side { display: flex; align-items: baseline; justify-content: flex-start; margin-top: auto; gap: 14px; flex-wrap: wrap; }
-.w-price { font-size: 12.5px; font-weight: 500; color: #2F383F; line-height: 1.3; }
+.w-side { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 12px; }
+.w-price { font-size: 13.5px; font-weight: 700; color: #2F383F; line-height: 1.3; }
+.w-price span { display: block; font-size: 11px; font-weight: 500; color: #53616B; }
 .w-cta {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #2F383F;
-  border-bottom: 2px solid #5A755C;
-  padding-bottom: 1px;
-  transition: color 0.2s ease, border-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  background: #5A755C;
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: background 0.2s ease;
 }
-.w-row:hover .w-cta { color: #194C46; border-color: #194C46; }
+.w-row:hover .w-cta { background: #194C46; }
 @media (max-width: 900px) {
   .w-row { flex-direction: column; }
   .w-thumb { flex: none; min-height: 0; aspect-ratio: 16 / 10; }
 }
 
 /* Video testimonials */
-.seminar-testimonials-band,
-.home-video-testimonials-band { background: #2F383F; }
-.seminar-testimonials-band .eyebrow,
-.home-video-testimonials-band .eyebrow { color: #D4C4A8; }
-.seminar-testimonials-band .eyebrow::before,
-.home-video-testimonials-band .eyebrow::before { background: #D4C4A8; }
-.seminar-testimonials-band .section-head h2,
-.home-video-testimonials-band .section-head h2 { color: #FFFCF6; }
-.seminar-testimonials-band .section-head p,
-.home-video-testimonials-band .section-head p { color: rgba(255, 252, 246, 0.65); }
+.seminar-testimonials-band { background: #2F383F; }
+.seminar-testimonials-band .eyebrow { color: #D4C4A8; }
+.seminar-testimonials-band .eyebrow::before { background: #D4C4A8; }
+.seminar-testimonials-band .section-head h2 { color: #FFFCF6; }
+.seminar-testimonials-band .section-head p { color: rgba(255, 252, 246, 0.65); }
 
-/* Workshops testimonials band — lighter beige ("section a" token), sits above the darker-beige Collaborators band. */
-.workshops-testimonials-band { background: #F5EDE0; }
-.workshops-testimonials-band .video-card {
-  border: 1px solid rgba(30, 95, 95, 0.2);
-  box-shadow: 0 6px 18px rgba(47, 56, 63, 0.14);
-}
-.workshops-testimonials-band .video-card:hover { box-shadow: 0 16px 30px rgba(47, 56, 63, 0.22); }
+/* Home's second video-testimonial band — same lighter beige as the Three
+   Pathways band ("section a" token). */
+.home-video-testimonials-band { background: #F5EDE0; }
 
 .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 @media (max-width: 1024px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -1409,6 +1403,11 @@
 }
 /* Stronger border/shadow than the default — the card is near-white and needs more
    definition sitting on this band's beige background instead of the black one. */
+.home-video-testimonials-band .video-card {
+  border: 1px solid rgba(30, 95, 95, 0.2);
+  box-shadow: 0 6px 18px rgba(47, 56, 63, 0.14);
+}
+.home-video-testimonials-band .video-card:hover { box-shadow: 0 16px 30px rgba(47, 56, 63, 0.22); }
 .video-card:hover { box-shadow: 0 16px 30px rgba(0, 0, 0, 0.12); transform: translateY(-3px); }
 .video-thumb { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: #000; }
 .video-thumb img,
@@ -2865,93 +2864,3 @@
   /* Status/active selects are the primary touch control in stacked rows */
   select.dash-badge { min-height: 40px; padding-top: 9px; padding-bottom: 9px; font-size: 12px; }
 }
-
-/* Links inside a workshop's About text (see lib/richText.tsx) */
-.article-card p a { color: #1E5F5F; text-decoration: underline; }
-
-/* Details / Venue / Organizer block at the bottom of a workshop page */
-.event-details { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 12px 56px; }
-.event-details h4 { margin: 0 0 12px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #3D4852; }
-.event-details p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #53616B; }
-.event-details p strong { display: block; color: #3D4852; }
-@media (max-width: 640px) { .event-details { grid-template-columns: minmax(0, 1fr); } }
-
-/* Upcoming-workshop cards: date tile, venue, excerpt, tickets row */
-.date-tile {
-  flex: none;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-  width: 54px;
-  overflow: hidden;
-  border-radius: 10px;
-  background: #FFFCF6;
-  border: 1px solid rgba(30, 95, 95, 0.2);
-  box-shadow: 0 5px 14px rgba(30, 95, 95, 0.16);
-  text-align: center;
-  transform-origin: top center;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-}
-.date-tile-dow {
-  background: #1E5F5F;
-  color: #FFFCF6;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  padding: 3px 0 3px 0.14em;
-}
-.date-tile-day {
-  color: #2F383F;
-  font-family: var(--font-display), serif;
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 5px 0 7px;
-}
-.reveal.is-visible .date-tile { animation: dateTileFlip 0.85s cubic-bezier(0.34, 1.4, 0.64, 1) 0.2s both; }
-.reveal.is-visible .date-tile-day { animation: dateTileDay 0.6s ease 0.55s both; }
-.course-card:hover .date-tile,
-.w-row:hover .date-tile { transform: rotate(-5deg) translateY(-2px); box-shadow: 0 9px 20px rgba(30, 95, 95, 0.24); }
-@keyframes dateTileFlip {
-  0% { opacity: 0; transform: perspective(320px) rotateX(-95deg); }
-  55% { opacity: 1; transform: perspective(320px) rotateX(14deg); }
-  100% { opacity: 1; transform: perspective(320px) rotateX(0); }
-}
-@keyframes dateTileDay {
-  0% { transform: translateY(8px) scale(0.85); opacity: 0; }
-  100% { transform: none; opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .reveal.is-visible .date-tile,
-  .reveal.is-visible .date-tile-day { animation: none; }
-  .date-tile { transition: none; }
-}
-
-.card-date-row,
-.w-head { display: flex; align-items: center; gap: 14px; }
-.w-head { margin-bottom: 10px; }
-.w-head .w-date { margin: 0; font-size: 13px; color: #2F383F; font-weight: 500; }
-.w-venue { font-size: 13px; color: #2F383F; line-height: 1.5; margin: 0 0 10px; }
-.w-venue strong { font-weight: 700; }
-.w-more { text-decoration: underline; color: #2F383F; }
-
-.card-date { color: #FFFCF6; font-size: 14px; font-weight: 600; line-height: 1.4; }
-.card-venue { color: rgba(255, 252, 246, 0.9); font-size: 13px; line-height: 1.5; margin: 0; }
-.card-venue strong { color: #FFFCF6; font-weight: 700; }
-.card-excerpt { color: rgba(255, 252, 246, 0.8); font-size: 13px; line-height: 1.65; margin: 0; }
-.card-more { color: #FFFCF6; text-decoration: underline; }
-.card-foot { margin-top: auto; padding-top: 6px; display: flex; align-items: baseline; flex-wrap: wrap; gap: 14px; }
-.card-tickets {
-  color: #FFFCF6;
-  font-weight: 800;
-  font-size: 13px;
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  border-bottom: 2px solid rgba(255, 252, 246, 0.7);
-  padding-bottom: 1px;
-}
-.card-tickets:hover { border-color: #FFFCF6; }
-.card-price { color: rgba(255, 252, 246, 0.85); font-size: 13px; font-weight: 500; }
-
-.custom-section-body > p:last-child { margin-bottom: 0; }
-.policy-box.custom-box { margin-bottom: 32px; }
