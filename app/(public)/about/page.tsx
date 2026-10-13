@@ -64,7 +64,7 @@ export default function AboutPage() {
       <section className="about-hero-ocean" aria-label="About Joseph Rodin introduction">
         <div className="about-hero-panel reveal">
           <div className="about-hero-portrait">
-            <PhotoSlot label="Joseph Rodin portrait" src="/images/site/joseph-headshot.jpeg" />
+            <PhotoSlot label="Joseph Rodin portrait" src="/images/site/joseph-headshot-new.jpg" />
           </div>
           <div className="about-hero-copy">
             <div className="about-hero-kicker">Living in Mindfulness</div>
