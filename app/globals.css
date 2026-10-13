@@ -2121,6 +2121,11 @@
   .about-hero-kicker { justify-content: center; }
   .about-hero-nav { margin-inline: auto; }
 }
+@media (max-width: 480px) {
+  .about-hero-ocean { padding-top: 110px; }
+  .about-hero-nav { flex-wrap: nowrap; justify-content: center; gap: 6px; padding: 8px 14px; letter-spacing: 0.1em; font-size: 11px; }
+  .about-hero-nav a { padding: 12px 6px; }
+}
 
 .about-origin-card {
   display: grid;
