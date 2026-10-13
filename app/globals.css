@@ -380,13 +380,13 @@
   transition: transform 0.22s ease, opacity 0.22s ease;
 }
 .menu-toggle.is-open span:nth-child(1) {
-  transform: translateY(6px) rotate(45deg);
+  transform: translateY(10px) rotate(45deg);
 }
 .menu-toggle.is-open span:nth-child(2) {
   opacity: 0;
 }
 .menu-toggle.is-open span:nth-child(3) {
-  transform: translateY(-6px) rotate(-45deg);
+  transform: translateY(-10px) rotate(-45deg);
 }
 .mobile-nav {
   position: absolute;
@@ -3046,3 +3046,29 @@
   .nav-cta:hover { transform: none; }
   .hero-sound-toggle:hover { transform: none; }
 }
+
+/* ============================================================
+   Touch-size pass — verified with an emulated iPhone audit.
+   pointer: coarse = finger input (phones/tablets), so desktops are unchanged.
+   ============================================================ */
+@media (pointer: coarse) {
+  .brand { min-height: 44px; }
+  .footer-links { gap: 0; }
+  .footer-links a { display: block; padding: 11px 0; }
+  .footer-links > :not(a) { padding: 11px 0; margin: 0; }
+  .card-tickets { display: inline-block; padding: 12px 0 11px; }
+  .quote-carousel-dots { gap: 4px; }
+  /* Keep the 8px dot look but give each dot a 24px+ tappable area. */
+  .quote-carousel-dot { position: relative; margin: 0 4px; }
+  .quote-carousel-dot::after { content: ''; position: absolute; inset: -14px -6px; }
+}
+@media (max-width: 740px) {
+  .w-badge, .date-tile-dow, .reg-step-dot, .signup-fine, .register-eyebrow, .mini-meta,
+  .detail-meta span, .contact-card strong, .form-field label, .event-details h4 { font-size: 12px; }
+}
+
+/* The generic `.mobile-nav a` colour (specificity 0,1,1) beat `.nav-cta`
+   (0,1,0), leaving the menu's CTA as dark text on teal. */
+.mobile-nav .nav-cta,
+.mobile-nav .nav-cta:hover,
+.mobile-nav .nav-cta.active { color: #fff; background: linear-gradient(135deg, #1E5F5F, #297A78); }

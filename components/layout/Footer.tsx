@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div>
           <div className="footer-brand">Joseph Rodin</div>
-          <p style={{ fontSize: '11px', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '20px' }}>
+          <p style={{ fontSize: '12px', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '20px' }}>
             LMHC · LMT
           </p>
           <p style={{ fontSize: '13px', lineHeight: 1.7, margin: 0 }}>
