@@ -28,6 +28,10 @@ const cormorant = Cormorant_Garamond({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  // Lets the layout extend under the iPhone notch / Dynamic Island / home bar;
+  // globals.css pads fixed edges with env(safe-area-inset-*) to compensate.
+  viewportFit: 'cover',
+  themeColor: '#F8F3EA',
 }
 
 export const metadata: Metadata = {

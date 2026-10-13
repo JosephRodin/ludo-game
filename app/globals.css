@@ -6,6 +6,10 @@
   html {
     overflow-x: clip;
     overflow-y: visible;
+    /* iOS Safari otherwise inflates text after rotating to landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -999,6 +1003,7 @@
   position: relative;
   width: 100%;
   min-height: clamp(600px, 92vh, 880px);
+  min-height: clamp(600px, 92svh, 880px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1566,7 +1571,8 @@
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 999px;
   padding: 14px 20px;
-  font-size: 13.5px;
+  /* 16px so iOS Safari doesn't zoom the page when the field is focused. */
+  font-size: 16px;
   color: #fff;
   min-width: 220px;
   font-family: var(--font-body), sans-serif;
@@ -2697,7 +2703,7 @@
 .dash-toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
 .dash-input, .dash-select {
   padding: 10px 16px;
-  font-size: 13px;
+  font-size: 16px;
   font-family: var(--font-body), sans-serif;
   border: 1px solid rgba(30, 95, 95, 0.18);
   background: #FDFAF6;
@@ -2964,3 +2970,79 @@
 
 .custom-section-body > p:last-child { margin-bottom: 0; }
 .policy-box.custom-box { margin-bottom: 32px; }
+
+/* ============================================================
+   iPhone / touch refinements
+   viewport-fit=cover (layout.tsx) lets pages run edge to edge, so
+   fixed/edge-hugging UI is padded with the safe-area insets (notch,
+   Dynamic Island, home indicator, landscape side cut-outs).
+   ============================================================ */
+.site-header {
+  padding-left: max(18px, env(safe-area-inset-left));
+  padding-right: max(18px, env(safe-area-inset-right));
+}
+.mobile-nav {
+  left: max(18px, env(safe-area-inset-left));
+  right: max(18px, env(safe-area-inset-right));
+  /* Landscape iPhones are short: let the menu scroll instead of running off-screen. */
+  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.section {
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+.hero-sound-toggle {
+  right: max(26px, env(safe-area-inset-right));
+  bottom: max(26px, env(safe-area-inset-bottom));
+}
+.site-footer {
+  padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  padding-left: max(24px, env(safe-area-inset-left));
+  padding-right: max(24px, env(safe-area-inset-right));
+}
+
+/* Short-viewport-safe heroes (iOS toolbar collapse no longer resizes them). */
+.seminars-ocean-hero.hero-ocean { min-height: clamp(680px, 88svh, 820px); }
+.psychotherapy-ocean-hero.hero-ocean { min-height: clamp(680px, 86svh, 800px); }
+.dash-main, .dash-auth-shell { min-height: 100dvh; }
+
+@media (max-width: 740px) {
+  .section {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  .site-header {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .site-footer {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  .hero-sound-toggle {
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+  }
+  .seminars-ocean-hero.hero-ocean,
+  .psychotherapy-ocean-hero.hero-ocean { min-height: 580px; }
+
+  /* Apple HIG: tap targets of at least 44x44pt. */
+  .menu-toggle { width: 44px; height: 44px; }
+  .mobile-nav a { padding: 14px 16px; min-height: 44px; }
+  .btn-teal, .btn-outline-teal, .nav-cta, .signup-form button { min-height: 44px; }
+  .form-field input, .form-field select { min-height: 44px; }
+  .ocean-service-nav a { min-height: 44px; display: inline-flex; align-items: center; }
+  .back-link { min-height: 44px; }
+}
+
+/* Hover-only effects stick after a tap on touch screens; keep them to real pointers. */
+@media (hover: none) {
+  .ocean-title span:hover { transform: none; }
+  .ocean-service-nav a:hover { transform: none; }
+  .nav-cta:hover { transform: none; }
+  .hero-sound-toggle:hover { transform: none; }
+}
