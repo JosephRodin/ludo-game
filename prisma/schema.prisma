@@ -120,7 +120,29 @@ model SiteSettings {
   id           String   @id @default("singleton")
   heroVideoUrl String?
   heroImageUrl String?
+
+  // How the video testimonial section is laid out: "grid" (one column per
+  // video, wrapping after four) or "carousel" (scrolling track with arrows).
+  homeVideoLayout      String @default("grid")
+  workshopsVideoLayout String @default("grid")
+
   updatedAt    DateTime @updatedAt
+}
+
+// A video testimonial shown on the Home and/or Workshops page. videoUrl is a
+// direct video file (.mp4 etc.), YouTube, or Vimeo link; posterUrl is optional
+// (YouTube thumbnails are derived automatically).
+model VideoTestimonial {
+  id              String   @id @default(cuid())
+  title           String
+  videoUrl        String
+  posterUrl       String?
+  active          Boolean  @default(true)
+  showOnHome      Boolean  @default(true)
+  showOnWorkshops Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 // A "Conditions Treated" card on the Manual Therapy page plus its own detail

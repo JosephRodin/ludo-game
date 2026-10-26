@@ -16,6 +16,7 @@ const links = [
   { href: '/dashboard/appointments', label: 'Appointments' },
   { href: '/dashboard/contacts', label: 'Contacts' },
   { href: '/dashboard/testimonials', label: 'Testimonials' },
+  { href: '/dashboard/video-testimonials', label: 'Video Testimonials' },
   { href: '/dashboard/settings', label: 'Settings' },
 ]
 

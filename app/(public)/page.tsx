@@ -5,35 +5,11 @@ import DateTile from '@/components/ui/DateTile'
 import { cardDateText, cardExcerpt, dateBadge, priceRangeText, venueParts } from '@/lib/workshopCard'
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import HeroPortrait from '@/components/ui/HeroPortrait'
-import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
+import VideoTestimonials from '@/components/ui/VideoTestimonials'
+import { normalizeLayout, videoPoster } from '@/lib/videoTestimonials'
 import QuoteCarousel from '@/components/ui/QuoteCarousel'
 
 export const dynamic = 'force-dynamic'
-
-type StudentVideo = {
-  src: string
-  label: string
-}
-
-// Poster JPGs are small enough to live in git (public/videos/testimonials/posters/,
-// one per video, named the same — see scripts/generate-video-posters.mjs) even
-// though the source videos themselves are hosted elsewhere (see below).
-function posterFor(src: string): string {
-  const filename = src.split('/').pop() ?? ''
-  return `/videos/testimonials/posters/${filename.replace(/\.mp4$/i, '.jpg')}`
-}
-
-// The source videos are too large for git (32MB-160MB each) so they're hosted
-// on Vercel Blob instead — see public/videos/testimonials/README.md.
-const BLOB_BASE = 'https://dpebvqfyr2z1tfoz.public.blob.vercel-storage.com/testimonials'
-
-// Second set of student testimonials — split out from the Workshops page's video
-// row so neither page has to carry all 7 videos in one section.
-const HOME_STUDENT_VIDEOS: StudentVideo[] = [
-  { src: `${BLOB_BASE}/testimonial-04.mp4`, label: 'Value of the Format?' },
-  { src: `${BLOB_BASE}/testimonial-05.mp4`, label: 'Beyond Career Longevity' },
-  { src: `${BLOB_BASE}/testimonial-06.mp4`, label: 'Is the Training Supportive?' },
-]
 
 export const metadata: Metadata = {
   title: 'Joseph Rodin, LMHC, LMT | Living in Mindfulness',
@@ -70,11 +46,21 @@ async function getUpcomingSeminars() {
 }
 
 export default async function HomePage() {
-  const [seminars, testimonials, siteSettings] = await Promise.all([
+  const [seminars, testimonials, siteSettings, videoRows] = await Promise.all([
     getUpcomingSeminars(),
     prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
     prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
+    prisma.videoTestimonial.findMany({
+      where: { active: true, showOnHome: true },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    }),
   ])
+  const homeVideos = videoRows.map((v) => ({
+    id: v.id,
+    title: v.title,
+    videoUrl: v.videoUrl,
+    poster: videoPoster(v.videoUrl, v.posterUrl),
+  }))
   const heroImage = siteSettings.heroImageUrl || '/images/site/hero-home-portrait.jpg'
 
   return (
@@ -246,22 +232,20 @@ export default async function HomePage() {
       </div>
 
       {/* Video testimonials — same lighter beige as the Three Pathways band above */}
-      <section className="section home-video-testimonials-band">
-        <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">More Student Stories</p>
-              <h2>Hear from more practitioners who&apos;ve trained with Joseph.</h2>
+      {homeVideos.length > 0 && (
+        <section className="section home-video-testimonials-band">
+          <div className="section-inner">
+            <div className="section-head reveal">
+              <div className="head-copy">
+                <p className="eyebrow">More Student Stories</p>
+                <h2>Hear from more practitioners who&apos;ve trained with Joseph.</h2>
+              </div>
+              <p>Real stories from licensed practitioners who&apos;ve completed his workshops.</p>
             </div>
-            <p>Real stories from licensed practitioners who&apos;ve completed his workshops.</p>
+            <VideoTestimonials videos={homeVideos} layout={normalizeLayout(siteSettings.homeVideoLayout)} />
           </div>
-          <div className="video-grid">
-            {HOME_STUDENT_VIDEOS.map((v) => (
-              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* About band */}
       <section className="section about-teal-band">

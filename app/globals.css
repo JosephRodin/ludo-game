@@ -1550,9 +1550,32 @@
 }
 .workshops-testimonials-band .video-card:hover { box-shadow: 0 16px 30px rgba(47, 56, 63, 0.22); }
 
-.video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
-@media (max-width: 1024px) { .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* One column per video (up to 4); extra videos wrap onto a new row. */
+.video-grid { display: grid; grid-template-columns: repeat(var(--video-cols, 3), minmax(0, 1fr)); gap: 22px; }
+@media (max-width: 1024px) { .video-grid { grid-template-columns: repeat(min(var(--video-cols, 3), 2), minmax(0, 1fr)); } }
 @media (max-width: 800px) { .video-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Carousel layout for the video testimonial sections. */
+.video-carousel-track {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding: 4px 2px 10px;
+}
+.video-carousel-track::-webkit-scrollbar { display: none; }
+.video-carousel-item { flex: 0 0 calc((100% - 44px) / 3); min-width: 0; scroll-snap-align: start; }
+@media (max-width: 1024px) { .video-carousel-item { flex-basis: calc((100% - 22px) / 2); } }
+@media (max-width: 800px) { .video-carousel-item { flex-basis: 100%; } }
+.video-carousel-item .video-card { height: 100%; }
+.video-carousel-controls { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 18px; }
+.video-carousel-controls .carousel-dots { margin-top: 0; }
+.workshops-testimonials-band .video-carousel .dot::before { background: rgba(30, 95, 95, 0.35); }
+.workshops-testimonials-band .video-carousel .dot.active::before { background: #1E5F5F; }
+
+.video-poster-empty { width: 100%; height: 100%; background: linear-gradient(135deg, #1E5F5F, #2F383F); }
+.testimonial-embed { width: 100%; height: 100%; border: 0; display: block; }
 .video-card {
   background: #FFFCF6;
   border-radius: 14px;

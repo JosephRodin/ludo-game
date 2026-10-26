@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { parseVideoEmbed } from '@/lib/video'
 
 interface VideoTestimonialCardProps {
   src: string
-  poster: string
+  poster: string | null
   label: string
 }
 
@@ -22,6 +23,8 @@ function pauseOtherVideos(current: HTMLVideoElement) {
 
 export default function VideoTestimonialCard({ src, poster, label }: VideoTestimonialCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const embed = parseVideoEmbed(src)
+  const isEmbed = embed.type === 'youtube' || embed.type === 'vimeo'
   const [isPlaying, setIsPlaying] = useState(false)
   // The <video> element itself isn't mounted until the user presses play.
   // Safari renders an opaque "media failed to load" glyph inside the video's
@@ -51,12 +54,20 @@ export default function VideoTestimonialCard({ src, poster, label }: VideoTestim
   return (
     <div className="video-card">
       <div className="video-thumb">
-        {activated ? (
+        {activated && isEmbed ? (
+          <iframe
+            className="testimonial-embed"
+            src={`${embed.embedUrl}?autoplay=1`}
+            title={label}
+            allow="autoplay; fullscreen; picture-in-picture"
+            allowFullScreen
+          />
+        ) : activated ? (
           <video
             ref={videoRef}
             className="testimonial-video"
             src={src}
-            poster={poster}
+            poster={poster ?? undefined}
             controls
             autoPlay
             playsInline
@@ -68,10 +79,12 @@ export default function VideoTestimonialCard({ src, poster, label }: VideoTestim
             }}
             onPause={() => setIsPlaying(false)}
           />
-        ) : (
+        ) : poster ? (
           <img className="video-poster-fallback" src={poster} alt="" aria-hidden="true" />
+        ) : (
+          <div className="video-poster-empty" aria-hidden="true" />
         )}
-        {!isPlaying && (
+        {!isPlaying && !(activated && isEmbed) && (
           <button
             type="button"
             className="play-btn"

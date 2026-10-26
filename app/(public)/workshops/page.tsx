@@ -5,7 +5,8 @@ import { parseDates, formatMoney, formatDateRange, isSeminarUpcoming } from '@/l
 import PhotoSlot from '@/components/ui/PhotoSlot'
 import HeroVideoWithSound from '@/components/ui/HeroVideoWithSound'
 import EmailSignupForm from '@/components/ui/EmailSignupForm'
-import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
+import VideoTestimonials from '@/components/ui/VideoTestimonials'
+import { normalizeLayout, videoPoster } from '@/lib/videoTestimonials'
 import DateTile from '@/components/ui/DateTile'
 import { cardDateText, cardExcerpt, dateBadge, priceRangeText, venueParts } from '@/lib/workshopCard'
 
@@ -45,32 +46,6 @@ type SeminarWithRelations = {
   datesJson: string
 }
 
-type StudentVideo = {
-  src: string
-  label: string
-}
-
-// Poster JPGs are small enough to live in git (public/videos/testimonials/posters/,
-// one per video, named the same — see scripts/generate-video-posters.mjs) even
-// though the source videos themselves are hosted elsewhere (see below).
-function posterFor(src: string): string {
-  const filename = src.split('/').pop() ?? ''
-  return `/videos/testimonials/posters/${filename.replace(/\.mp4$/i, '.jpg')}`
-}
-
-// The source videos are too large for git (32MB-160MB each) so they're hosted
-// on Vercel Blob instead — see public/videos/testimonials/README.md.
-const BLOB_BASE = 'https://dpebvqfyr2z1tfoz.public.blob.vercel-storage.com/testimonials'
-
-const STUDENT_VIDEOS: StudentVideo[] = [
-  { src: `${BLOB_BASE}/benefits-of-trager-certification.mp4`, label: 'Benefits of Trager® Certification' },
-  { src: `${BLOB_BASE}/how-trager-transformed-my-massage.mp4`, label: 'How Trager® Transformed My Massage' },
-  {
-    src: `${BLOB_BASE}/what-inspired-me-to-take-trager-certification-training.mp4`,
-    label: 'What Inspired Me to Take Trager® Certification Training',
-  },
-]
-
 async function getSeminars(category?: string) {
   const where: Record<string, unknown> = { status: 'published' }
   if (category && category !== 'all') {
@@ -100,11 +75,21 @@ export default async function SeminarsPage({
 }) {
   const params = await searchParams
   const category = params.category ?? 'all'
-  const [seminars, instructors, siteSettings] = await Promise.all([
+  const [seminars, instructors, siteSettings, videoRows] = await Promise.all([
     getSeminars(category),
     prisma.instructor.findMany({ orderBy: { sortOrder: 'asc' } }),
     prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
+    prisma.videoTestimonial.findMany({
+      where: { active: true, showOnWorkshops: true },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
+    }),
   ])
+  const workshopVideos = videoRows.map((v) => ({
+    id: v.id,
+    title: v.title,
+    videoUrl: v.videoUrl,
+    poster: videoPoster(v.videoUrl, v.posterUrl),
+  }))
 
   const upcomingSeminars = seminars.filter((s) => isSeminarUpcoming(s.datesJson))
   const pastSeminars = seminars.filter((s) => !isSeminarUpcoming(s.datesJson))
@@ -210,22 +195,20 @@ export default async function SeminarsPage({
       )}
 
       {/* Video testimonials */}
-      <section className="section workshops-testimonials-band">
-        <div className="section-inner">
-          <div className="section-head reveal">
-            <div className="head-copy">
-              <p className="eyebrow">What Students Are Saying</p>
-              <h2>Here&apos;s what students have to say about attending our workshops.</h2>
+      {workshopVideos.length > 0 && (
+        <section className="section workshops-testimonials-band">
+          <div className="section-inner">
+            <div className="section-head reveal">
+              <div className="head-copy">
+                <p className="eyebrow">What Students Are Saying</p>
+                <h2>Here&apos;s what students have to say about attending our workshops.</h2>
+              </div>
+              <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
             </div>
-            <p>Real stories from licensed practitioners who&apos;ve trained with Joseph.</p>
+            <VideoTestimonials videos={workshopVideos} layout={normalizeLayout(siteSettings.workshopsVideoLayout)} />
           </div>
-          <div className="video-grid">
-            {STUDENT_VIDEOS.map((v) => (
-              <VideoTestimonialCard key={v.src} src={v.src} poster={posterFor(v.src)} label={v.label} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Instructors — darker beige band, matching Home's section-b slot */}
       <section className="section workshops-instructors-band">
