@@ -998,6 +998,156 @@
   .site-footer { padding: 56px 20px 28px; }
 }
 
+/* Home hero — centered copy on deep green with an animated circular portrait */
+.home-ocean-hero.hero-ocean {
+  min-height: clamp(700px, 92svh, 860px);
+  padding: 150px 24px 100px;
+  background:
+    radial-gradient(ellipse 55% 60% at 78% 50%, rgba(157, 190, 158, 0.38), transparent 70%),
+    radial-gradient(ellipse 60% 55% at 10% 105%, rgba(95, 143, 120, 0.22), transparent 70%),
+    linear-gradient(100deg, #0E382E 0%, #164536 40%, #2C5A45 70%, #4F7F63 100%);
+}
+.home-ocean-hero.hero-ocean::before { display: none; }
+.home-hero-grid {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 56px);
+  color: #FFFCF6;
+}
+.home-hero-copy { min-width: 0; text-align: center; }
+.home-hero-copy .ocean-kicker {
+  margin-bottom: 22px;
+  font-size: clamp(11px, 0.95vw, 13px);
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+}
+.home-hero-copy .ocean-title {
+  flex-wrap: nowrap;
+  justify-content: center;
+  font-size: clamp(40px, 5vw, 76px);
+  letter-spacing: 0.02em;
+}
+.home-hero-copy .seminar-ocean-lead { margin: 24px auto 0; text-align: center; max-width: 600px; }
+.home-hero-copy .hero-actions { margin-top: 32px; justify-content: center; gap: 14px; }
+.hero-cta { display: inline-flex; align-items: center; gap: 10px; }
+.hero-cta-arrow { font-size: 1.35em; line-height: 1; transition: transform 0.2s ease; }
+.hero-cta:hover .hero-cta-arrow { transform: translateX(5px); }
+.hero-cta:hover { transform: translateY(-2px); }
+.home-hero-copy .ocean-service-nav {
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 2px;
+  margin: 38px auto 0;
+  padding: 14px 0;
+  max-width: 640px;
+  border-top: 1px solid rgba(255, 252, 246, 0.18);
+  border-bottom: 1px solid rgba(255, 252, 246, 0.18);
+  letter-spacing: 0.18em;
+}
+.home-hero-copy .ocean-service-nav a { padding: 8px 16px; border-radius: 999px; }
+.home-hero-copy .ocean-service-nav a:hover { background: rgba(255, 252, 246, 0.12); transform: translateY(-2px); }
+.home-hero-copy .ocean-service-nav a::after { display: none; }
+
+/* Animated circular portrait */
+.hero-portrait {
+  position: relative;
+  justify-self: center;
+  width: clamp(280px, 36vw, 500px);
+  aspect-ratio: 1;
+  perspective: 1000px;
+}
+.hero-portrait-glow {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(236, 244, 226, 0.45), rgba(169, 196, 168, 0.16) 55%, transparent 72%);
+  filter: blur(26px);
+  animation: portraitGlow 6s ease-in-out infinite alternate;
+}
+.hero-portrait-tilt {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s ease-out;
+  animation: heroFloat 7s ease-in-out infinite;
+}
+.hero-portrait-photo {
+  position: absolute;
+  inset: 8.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #E9F0E2;
+  box-shadow: 0 28px 60px rgba(8, 36, 30, 0.45), 0 0 0 5px rgba(255, 252, 246, 0.1);
+}
+.hero-portrait-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-portrait:hover .hero-portrait-photo img { transform: scale(1.06); }
+.hero-portrait-rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hero-portrait-rings .ring { fill: none; stroke-linecap: round; transform-origin: 100px 100px; }
+.ring-draw {
+  stroke: url(#heroRingGrad);
+  stroke-width: 1.6;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transform: rotate(-90deg);
+  animation: ringDraw 2.4s cubic-bezier(0.6, 0.1, 0.2, 1) 0.4s forwards;
+}
+.ring-arc {
+  stroke: #D4C4A8;
+  stroke-width: 2.4;
+  stroke-dasharray: 22 78;
+  opacity: 0;
+  animation: ringFade 1s ease 1.6s forwards;
+}
+.ring-dots {
+  stroke: rgba(255, 252, 246, 0.75);
+  stroke-width: 1.4;
+  stroke-dasharray: 0.01 2.2;
+  opacity: 0;
+  animation: ringFade 1s ease 2s forwards;
+}
+.ring-orbit { transform-origin: 100px 100px; animation: ringSpin 26s linear infinite; }
+.ring-orbit.reverse { animation-duration: 40s; animation-direction: reverse; }
+.hero-portrait:hover .ring-orbit { animation-duration: 9s; }
+.hero-portrait:hover .ring-orbit.reverse { animation-duration: 16s; }
+@keyframes ringDraw { to { stroke-dashoffset: 0; } }
+@keyframes ringFade { to { opacity: 1; } }
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@keyframes portraitGlow { from { opacity: 0.55; transform: scale(0.96); } to { opacity: 1; transform: scale(1.04); } }
+@keyframes heroFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-portrait-tilt, .hero-portrait-glow, .ring-orbit { animation: none; }
+  .ring-draw { animation: none; stroke-dashoffset: 0; }
+  .ring-arc, .ring-dots { animation: none; opacity: 1; }
+}
+@media (max-width: 1100px) {
+  .home-hero-copy .ocean-kicker { white-space: normal; letter-spacing: 0.2em; }
+}
+@media (max-width: 900px) {
+  .home-ocean-hero.hero-ocean { padding: 110px 18px 90px; min-height: 0; }
+  .home-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-portrait { order: -1; width: min(78vw, 360px); }
+  .home-hero-copy .ocean-service-nav { flex-wrap: wrap; white-space: normal; }
+}
+@media (max-width: 740px) {
+  .home-hero-copy .ocean-title { flex-wrap: wrap; font-size: clamp(38px, 13vw, 60px); }
+}
+
 /* Ocean hero */
 .hero-ocean {
   position: relative;
@@ -1199,7 +1349,6 @@
 }
 @media (max-width: 740px) {
   .hero-ocean { min-height: 600px; padding: 120px 18px 80px; }
-  .home-ocean-hero { background-position: 74% 12%; }
   .ocean-title { font-size: clamp(38px, 14vw, 64px); letter-spacing: 0.02em; row-gap: 4px; }
   .ocean-kicker { letter-spacing: 0.2em; }
   .ocean-kicker::before, .ocean-kicker::after { width: 26px; }

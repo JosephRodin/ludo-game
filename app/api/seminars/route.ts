@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/session'
 import { sanitizeCustomSectionsJson } from '@/lib/customSections'
-import { slugify } from '@/lib/utils'
+import { slugify, normalizeExternalUrl } from '@/lib/utils'
 
 export async function GET() {
   const seminars = await prisma.seminar.findMany({
@@ -37,11 +37,19 @@ export async function POST(req: NextRequest) {
       cancellationPolicy,
       ceInfo,
       organizer,
+      externalRegistrationUrl,
       classCategories,
       customSectionsJson,
       galleryImagesJson,
       ticketOptions,
     } = body
+
+    let externalUrl: string | null
+    try {
+      externalUrl = normalizeExternalUrl(externalRegistrationUrl)
+    } catch (err) {
+      return NextResponse.json({ error: (err as Error).message }, { status: 400 })
+    }
 
     if (!title || !location || !instructorId) {
       return NextResponse.json({ error: 'Title, location, and instructor are required' }, { status: 400 })
@@ -82,6 +90,7 @@ export async function POST(req: NextRequest) {
         cancellationPolicy: cancellationPolicy ?? null,
         ceInfo: ceInfo ?? null,
         organizer: organizer || null,
+        externalRegistrationUrl: externalUrl,
         classCategories: classCategories || null,
         customSectionsJson: sanitizeCustomSectionsJson(customSectionsJson),
         galleryImagesJson: galleryImagesJson ?? '[]',

@@ -69,6 +69,7 @@ interface SeminarFormProps {
     cancellationPolicy?: string
     ceInfo?: string
     organizer?: string | null
+    externalRegistrationUrl?: string | null
     classCategories?: string | null
     customSectionsJson?: string
     ticketOptions?: Array<{ id?: string; name: string; description?: string | null; price: number; seatsAvailable?: number | null }>
@@ -138,6 +139,7 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
     cancellationPolicy: initial?.cancellationPolicy ?? templateToApply?.cancellationPolicy ?? '',
     ceInfo: initial?.ceInfo ?? templateToApply?.ceInfo ?? '',
     organizer: initial?.organizer ?? '',
+    externalRegistrationUrl: initial?.externalRegistrationUrl ?? '',
     classCategories: initial?.classCategories ?? '',
   })
 
@@ -564,7 +566,21 @@ export default function SeminarForm({ seminarId, instructors, templates = [], in
             <label>Organizer</label>
             <input name="organizer" type="text" placeholder="e.g. Roger Tolle" value={form.organizer} onChange={handleChange} />
             <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>
-              Shown in the Details block at the bottom of the page. Blank = the lead instructor.
+              Who produces this workshop. Shown in the Details block at the bottom of the page. Leave blank when you are the organizer.
+            </p>
+          </div>
+          <div className="form-field">
+            <label>External registration link</label>
+            <input
+              name="externalRegistrationUrl"
+              type="url"
+              placeholder="https://organizer-site.com/register"
+              value={form.externalRegistrationUrl}
+              onChange={handleChange}
+            />
+            <p style={{ fontSize: '12px', color: '#53616B', marginTop: '6px' }}>
+              Optional. If another organizer takes registration and payment on their own site, paste that link. The Register
+              button will send people there instead of this site's checkout. Leave blank to use this site's checkout.
             </p>
           </div>
           <div className="form-field">

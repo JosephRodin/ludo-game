@@ -47,6 +47,7 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
         cancellationPolicy: source.cancellationPolicy,
         ceInfo: source.ceInfo,
         organizer: source.organizer,
+        externalRegistrationUrl: source.externalRegistrationUrl,
         classCategories: source.classCategories,
         customSectionsJson: source.customSectionsJson,
         galleryImagesJson: source.galleryImagesJson,

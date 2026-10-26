@@ -13,6 +13,8 @@ interface Seminar {
   level: string | null
   location: string
   instructor: { name: string } | null
+  organizer: string | null
+  externalRegistrationUrl: string | null
   datesJson: string
   createdAt: Date
   _count: { registrations: number }
@@ -75,7 +77,8 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
       const matchesSearch =
         !q ||
         s.title.toLowerCase().includes(q) ||
-        (s.instructor?.name.toLowerCase().includes(q) ?? false)
+        (s.instructor?.name.toLowerCase().includes(q) ?? false) ||
+        (s.organizer?.toLowerCase().includes(q) ?? false)
       const matchesStatus =
         statusFilter === 'all' || s.status === statusFilter
       const eventDate = getSeminarLastEndDate(s.datesJson)
@@ -110,7 +113,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
       <div className="dash-toolbar">
         <input
           type="search"
-          placeholder="Search by title or instructor…"
+          placeholder="Search by title, instructor or organizer…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="dash-input"
@@ -156,7 +159,7 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
             <table className="dash-table">
               <thead>
                 <tr>
-                  {['Title', 'Dates', 'Location', 'Instructor', 'Status', 'Timing', 'Registrations', 'Actions'].map((h) => (
+                  {['Title', 'Dates', 'Location', 'Instructor', 'Organizer', 'Status', 'Timing', 'Registrations', 'Actions'].map((h) => (
                     <th key={h}>{h}</th>
                   ))}
                 </tr>
@@ -175,6 +178,12 @@ export default function SeminarList({ seminars }: { seminars: Seminar[] }) {
                       <td data-label="Dates" style={{ whiteSpace: 'nowrap' }}>{dateDisplay}</td>
                       <td data-label="Location" style={{ maxWidth: '160px' }}>{seminar.location}</td>
                       <td data-label="Instructor" style={{ whiteSpace: 'nowrap' }}>{seminar.instructor?.name ?? '-'}</td>
+                      <td data-label="Organizer" style={{ whiteSpace: 'nowrap' }}>
+                        {seminar.organizer || 'Joseph Rodin'}
+                        {seminar.externalRegistrationUrl && (
+                          <div style={{ fontSize: '11px', color: '#53616B' }}>External checkout</div>
+                        )}
+                      </td>
                       <td data-label="Status">
                         <span className={`dash-badge ${STATUS_BADGE[seminar.status] ?? 'dash-badge-neutral'}`}>
                           {STATUS_LABELS[seminar.status] ?? seminar.status}

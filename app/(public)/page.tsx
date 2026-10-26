@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import DateTile from '@/components/ui/DateTile'
 import { cardDateText, cardExcerpt, dateBadge, priceRangeText, venueParts } from '@/lib/workshopCard'
 import PhotoSlot from '@/components/ui/PhotoSlot'
+import HeroPortrait from '@/components/ui/HeroPortrait'
 import VideoTestimonialCard from '@/components/ui/VideoTestimonialCard'
 import QuoteCarousel from '@/components/ui/QuoteCarousel'
 
@@ -69,44 +70,45 @@ async function getUpcomingSeminars() {
 }
 
 export default async function HomePage() {
-  const [seminars, testimonials] = await Promise.all([
+  const [seminars, testimonials, siteSettings] = await Promise.all([
     getUpcomingSeminars(),
     prisma.testimonial.findMany({ where: { active: true }, orderBy: { sortOrder: 'asc' } }),
+    prisma.siteSettings.upsert({ where: { id: 'singleton' }, update: {}, create: { id: 'singleton' } }),
   ])
+  const heroImage = siteSettings.heroImageUrl || '/images/site/hero-home-portrait.jpg'
 
   return (
     <>
       {/* Hero */}
-      <section
-        className="hero-ocean home-ocean-hero"
-        style={{ backgroundImage: "url('/images/site/joseph-headshot-new.jpg')" }}
-        aria-label="Joseph Rodin introduction"
-      >
-        <div className="hero-ocean-content reveal">
-          <div className="ocean-kicker">Heal the mind. Move the body. Teach the art.</div>
-          <h1 className="ocean-title" aria-label="Joseph Rodin">
-            <AnimatedTitle text="JOSEPH RODIN" />
-          </h1>
-          <p className="seminar-ocean-lead">
-            Joseph Rodin offers integrative psychotherapy, somatic manual therapy, and
-            professional training workshops for practitioners across the Pacific Northwest and
-            beyond.
-          </p>
-          <div className="hero-actions" style={{ justifyContent: 'center', marginTop: 30 }}>
-            <Link href="/workshops" className="btn">
-              Explore Workshops
-            </Link>
-            <Link href="/contact" className="btn secondary">
-              Work with Joseph
-            </Link>
+      <section className="hero-ocean home-ocean-hero" aria-label="Joseph Rodin introduction">
+        <div className="home-hero-grid">
+          <div className="home-hero-copy reveal">
+            <div className="ocean-kicker">Heal the mind. Move the body. Teach the art.</div>
+            <h1 className="ocean-title" aria-label="Joseph Rodin">
+              <AnimatedTitle text="JOSEPH RODIN" />
+            </h1>
+            <p className="seminar-ocean-lead">
+              Joseph Rodin offers integrative psychotherapy, somatic manual therapy, and
+              professional training workshops for practitioners across the Pacific Northwest and
+              beyond.
+            </p>
+            <div className="hero-actions">
+              <Link href="/workshops" className="btn hero-cta">
+                Explore Workshops <span className="hero-cta-arrow" aria-hidden="true">›</span>
+              </Link>
+              <Link href="/contact" className="btn secondary hero-cta">
+                Work with Joseph <span className="hero-cta-arrow" aria-hidden="true">›</span>
+              </Link>
+            </div>
+            <nav className="ocean-service-nav" aria-label="Primary services">
+              <Link href="/workshops">Workshops</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/psychotherapy">Psychotherapy</Link>
+              <span aria-hidden="true">·</span>
+              <Link href="/manual-therapy">Manual Therapy</Link>
+            </nav>
           </div>
-          <nav className="ocean-service-nav" aria-label="Primary services">
-            <Link href="/workshops">Workshops</Link>
-            <span aria-hidden="true">·</span>
-            <Link href="/psychotherapy">Psychotherapy</Link>
-            <span aria-hidden="true">·</span>
-            <Link href="/manual-therapy">Manual Therapy</Link>
-          </nav>
+          <HeroPortrait src={heroImage} alt="Joseph Rodin, LMHC LMT" />
         </div>
         <div className="ocean-wave-line one" aria-hidden="true" />
         <div className="ocean-wave-line two" aria-hidden="true" />

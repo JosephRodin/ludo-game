@@ -39,6 +39,10 @@ model Seminar {
   organizer       String?
   classCategories String? // comma-separated, e.g. "Mentastics, Trager"
 
+  // When another organizer takes registration/payment on their own site, the
+  // public Register button links here instead of the built-in checkout.
+  externalRegistrationUrl String?
+
   // Editor-defined extra sections: [{ id, title, style: text|list|box, body }]
   customSectionsJson String @default("[]")
 
@@ -115,6 +119,7 @@ model Testimonial {
 model SiteSettings {
   id           String   @id @default("singleton")
   heroVideoUrl String?
+  heroImageUrl String?
   updatedAt    DateTime @updatedAt
 }
 

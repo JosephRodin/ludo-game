@@ -114,3 +114,20 @@ export function isSeminarUpcoming(datesJson: string): boolean {
   today.setHours(0, 0, 0, 0)
   return lastEnd >= today
 }
+
+// Validates an organizer-supplied registration link. Empty -> null; anything that
+// isn't a plain http(s) URL throws, so a bad value can't become a clickable link.
+export function normalizeExternalUrl(raw: unknown): string | null {
+  const value = typeof raw === 'string' ? raw.trim() : ''
+  if (!value) return null
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    throw new Error('External registration link must be a full URL starting with https://')
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') {
+    throw new Error('External registration link must start with http:// or https://')
+  }
+  return url.toString()
+}

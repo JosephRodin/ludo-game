@@ -93,7 +93,7 @@ export default async function SeminarDetailPage({ params }: Props) {
     locationParts.length >= 4
       ? [locationParts[0], locationParts[1], locationParts.slice(2).join(', ')]
       : [seminar.location]
-  const organizer = seminar.organizer ?? seminar.instructor?.name ?? ''
+  const organizer = seminar.organizer || 'Joseph Rodin'
   const galleryCountClass = galleryImages.length === 1 ? ' count-1' : galleryImages.length === 2 ? ' count-2' : ''
 
   return (
@@ -341,6 +341,8 @@ export default async function SeminarDetailPage({ params }: Props) {
               slug={seminar.slug}
               ticketOptions={seminar.ticketOptions}
               fallbackPrice={seminar.priceFrom ?? 0}
+              externalUrl={seminar.externalRegistrationUrl}
+              organizer={seminar.organizer}
             />
           </div>
         </div>

@@ -3,6 +3,7 @@ import prisma from '@/lib/prisma'
 import { getSession } from '@/lib/session'
 import { sanitizeCustomSectionsJson } from '@/lib/customSections'
 import { syncTicketOptions, TicketRemovalError } from '@/lib/ticketOptions'
+import { normalizeExternalUrl } from '@/lib/utils'
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -40,11 +41,19 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       cancellationPolicy,
       ceInfo,
       organizer,
+      externalRegistrationUrl,
       classCategories,
       customSectionsJson,
       galleryImagesJson,
       ticketOptions,
     } = body
+
+    let externalUrl: string | null
+    try {
+      externalUrl = normalizeExternalUrl(externalRegistrationUrl)
+    } catch (err) {
+      return NextResponse.json({ error: (err as Error).message }, { status: 400 })
+    }
 
     if (!['draft', 'approved', 'published'].includes(status)) {
       return NextResponse.json({ error: 'Invalid status' }, { status: 400 })
@@ -76,6 +85,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           cancellationPolicy: cancellationPolicy ?? null,
           ceInfo: ceInfo ?? null,
           organizer: organizer || null,
+          externalRegistrationUrl: externalUrl,
           classCategories: classCategories || null,
           customSectionsJson: sanitizeCustomSectionsJson(customSectionsJson),
           galleryImagesJson: galleryImagesJson ?? '[]',

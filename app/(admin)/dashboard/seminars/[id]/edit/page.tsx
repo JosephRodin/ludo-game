@@ -64,6 +64,7 @@ export default async function EditSeminarPage({ params }: Props) {
           cancellationPolicy: seminar.cancellationPolicy ?? '',
           ceInfo: seminar.ceInfo ?? '',
           organizer: seminar.organizer ?? '',
+          externalRegistrationUrl: seminar.externalRegistrationUrl ?? '',
           classCategories: seminar.classCategories ?? '',
           customSectionsJson: seminar.customSectionsJson,
           ticketOptions: seminar.ticketOptions,

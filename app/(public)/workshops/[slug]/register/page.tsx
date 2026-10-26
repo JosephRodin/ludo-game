@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { parseDates, formatDate } from '@/lib/utils'
 import RegistrationFlow from '@/components/forms/RegistrationFlow'
@@ -48,6 +48,9 @@ export default async function RegisterPage({ params }: Props) {
   const { slug } = await params
   const seminar = await getSeminar(slug)
   if (!seminar) notFound()
+
+  // Organized by someone else: registration and payment happen on their site.
+  if (seminar.externalRegistrationUrl) redirect(seminar.externalRegistrationUrl)
 
   // Serialize for client component
   const seminarData = {
