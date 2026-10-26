@@ -23,7 +23,7 @@ export default async function LoginPage() {
           />
           <div
             style={{
-              fontSize: '10px',
+              fontSize: '12px',
               color: '#53616B',
               letterSpacing: '0.12em',
               textTransform: 'uppercase',

@@ -3244,3 +3244,65 @@
 .mobile-nav .nav-cta,
 .mobile-nav .nav-cta:hover,
 .mobile-nav .nav-cta.active { color: #fff; background: linear-gradient(135deg, #1E5F5F, #297A78); }
+
+/* ============================================================
+   Mobile pass (Android + iOS)
+   ============================================================ */
+/* Remove the double-tap-to-zoom delay on tappable elements. */
+a, button, [role='button'], label, summary, select { touch-action: manipulation; }
+/* Anchor jumps (e.g. the hero scroll cue) land below the fixed header. */
+html { scroll-padding-top: 96px; }
+
+@media (max-width: 900px) {
+  /* Home hero: readable tagline, equal-width buttons, links on one row. */
+  .home-hero-copy .ocean-kicker { font-size: 12px; letter-spacing: 0.18em; }
+  .home-hero-copy .ocean-kicker::before,
+  .home-hero-copy .ocean-kicker::after { display: none; }
+  .home-hero-copy .hero-actions { flex-direction: column; align-items: center; }
+  .home-hero-copy .hero-actions .btn { width: min(100%, 280px); justify-content: center; }
+  .home-hero-copy .ocean-service-nav {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 0;
+    justify-content: space-between;
+    max-width: 100%;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .home-hero-copy .ocean-service-nav a { padding: 12px 4px; }
+  .home-hero-copy .ocean-service-nav span { display: none; }
+}
+
+/* Video testimonials in columns: swipeable row on phones instead of tall stacked cards. */
+@media (max-width: 800px) {
+  .video-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: -20px;
+    padding: 4px 20px 12px;
+    scroll-padding-inline: 20px;
+  }
+  .video-grid::-webkit-scrollbar { display: none; }
+  .video-grid > .video-card { flex: 0 0 82%; min-width: 0; scroll-snap-align: start; }
+  .video-grid > .video-card:only-child { flex-basis: 100%; }
+}
+
+@media (max-width: 480px) {
+  .about-hero-nav { font-size: 12px; letter-spacing: 0.04em; gap: 2px; padding: 8px 10px; }
+}
+
+/* Narrow phones (<= 420px): let the hero links wrap and centre instead of touching the screen edge. */
+@media (max-width: 420px) {
+  .home-hero-copy .ocean-service-nav {
+    flex-wrap: wrap;
+    white-space: normal;
+    justify-content: center;
+    gap: 0 14px;
+    letter-spacing: 0.06em;
+  }
+  .home-hero-copy .ocean-service-nav a { padding: 10px 8px; }
+}

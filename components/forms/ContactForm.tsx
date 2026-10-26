@@ -111,7 +111,7 @@ export default function ContactForm() {
       >
         {status === 'submitting' ? 'Sending…' : 'Send Message →'}
       </button>
-      <p style={{ fontSize: '11px', color: '#53616B', textAlign: 'center', marginTop: '10px' }}>
+      <p style={{ fontSize: '12px', color: '#53616B', textAlign: 'center', marginTop: '10px' }}>
         * Required fields
       </p>
     </form>

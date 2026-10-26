@@ -69,7 +69,7 @@ export default function SeminarTicketPicker({
           >
             Register with Organizer →
           </a>
-          <p style={{ fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
+          <p style={{ fontSize: '12px', textAlign: 'center', marginTop: '12px' }}>
             Registration and payment are handled by {organizer || 'the organizer'} on their site.
           </p>
         </>
@@ -78,7 +78,7 @@ export default function SeminarTicketPicker({
           <Link href={`/workshops/${slug}/register`} className="btn" style={{ width: '100%', marginTop: '18px' }}>
             Register Now →
           </Link>
-          <p style={{ fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
+          <p style={{ fontSize: '12px', textAlign: 'center', marginTop: '12px' }}>
             Secure checkout · Refunds available per cancellation policy
           </p>
         </>

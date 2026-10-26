@@ -484,7 +484,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                         type="button"
                         onClick={() => removeGuest(index)}
                         className="btn-outline-teal"
-                        style={{ padding: '4px 12px', fontSize: '11px' }}
+                        style={{ padding: '4px 12px', fontSize: '12px' }}
                       >
                         Remove
                       </button>
@@ -584,7 +584,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                 >
                   + Add Another Guest
                 </button>
-                <p style={{ fontSize: '11px', color: '#53616B', marginTop: '8px' }}>
+                <p style={{ fontSize: '12px', color: '#53616B', marginTop: '8px' }}>
                   {canAddGuest
                     ? `Up to ${MAX_QUANTITY} attendees per registration.`
                     : `You've reached the maximum of ${MAX_QUANTITY} attendees per registration.`}
@@ -658,7 +658,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                         <div style={{ fontSize: '12px', paddingLeft: '20px' }}>{ticket.description}</div>
                       )}
                       {notEnoughSeats && (
-                        <div style={{ fontSize: '11px', paddingLeft: '20px', color: '#c0392b' }}>
+                        <div style={{ fontSize: '12px', paddingLeft: '20px', color: '#c0392b' }}>
                           Only {ticket.seatsAvailable} seat{ticket.seatsAvailable === 1 ? '' : 's'} available — not enough for your group of {quantity}.
                         </div>
                       )}
@@ -671,7 +671,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   </div>
                 )
               })}
-              <p style={{ fontSize: '11px', color: '#53616B', marginTop: '8px' }}>
+              <p style={{ fontSize: '12px', color: '#53616B', marginTop: '8px' }}>
                 {quantity} ticket{quantity > 1 ? 's' : ''} will be reserved — one for you and one for each guest
                 added on the previous step.
               </p>
@@ -776,11 +776,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                     style={{ textTransform: 'uppercase' }}
                   />
                   {appliedCoupon ? (
-                    <button type="button" className="btn-outline-teal" onClick={handleRemoveCoupon} style={{ padding: '10px 20px', fontSize: '11px' }}>
+                    <button type="button" className="btn-outline-teal" onClick={handleRemoveCoupon} style={{ padding: '10px 20px', fontSize: '12px' }}>
                       Remove
                     </button>
                   ) : (
-                    <button type="button" className="btn-outline-teal" onClick={handleApplyCoupon} disabled={applyingCoupon} style={{ padding: '10px 20px', fontSize: '11px' }}>
+                    <button type="button" className="btn-outline-teal" onClick={handleApplyCoupon} disabled={applyingCoupon} style={{ padding: '10px 20px', fontSize: '12px' }}>
                       {applyingCoupon ? 'Checking…' : 'Apply'}
                     </button>
                   )}
@@ -815,7 +815,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                   alignItems: 'center',
                   gap: '8px',
                   marginTop: '12px',
-                  fontSize: '11px',
+                  fontSize: '12px',
                   color: '#53616B',
                   justifyContent: 'center',
                 }}
@@ -832,7 +832,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               <button
                 className="btn-outline-teal"
                 onClick={() => setStep(2)}
-                style={{ marginTop: '16px', padding: '10px 20px', fontSize: '11px' }}
+                style={{ marginTop: '16px', padding: '10px 20px', fontSize: '12px' }}
               >
                 ← Back
               </button>
