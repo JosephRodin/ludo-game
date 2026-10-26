@@ -79,7 +79,7 @@ export default async function HomePage() {
       {/* Hero */}
       <section
         className="hero-ocean home-ocean-hero"
-        style={{ backgroundImage: "url('/images/site/hero-home-portrait.png')" }}
+        style={{ backgroundImage: "url('/images/site/joseph-headshot-new.jpg')" }}
         aria-label="Joseph Rodin introduction"
       >
         <div className="hero-ocean-content reveal">
