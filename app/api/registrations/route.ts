@@ -123,6 +123,7 @@ export async function POST(req: NextRequest) {
             ticketName: ticket.name,
             quantity: qty,
             slug: seminar.slug,
+            origin: req.nextUrl.origin,
           })
           await prisma.registration.update({
             where: { id: registration.id },
