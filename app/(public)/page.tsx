@@ -37,9 +37,9 @@ async function getUpcomingSeminars() {
   return prisma.seminar.findMany({
     where: {
       status: 'published',
-      slug: { in: ['somatic-foundations-seattle-nov-2026', 'power-of-the-pelvis'] },
+      slug: { in: ['somatic-foundations-seattle-nov-2026', 'power-of-the-pelvis', 'demo-workshop-january-2027'] },
     },
-    take: 2,
+    take: 3,
     orderBy: { createdAt: 'asc' },
     include: { ticketOptions: { orderBy: { sortOrder: 'asc' } } },
   })
