@@ -15,10 +15,6 @@ export function getStripe(): Stripe {
   return client
 }
 
-export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || 'https://josephrodin.com').replace(/\/$/, '')
-}
-
 export async function createCheckoutSession(opts: {
   registrationId: string
   amount: number // dollars, final price after discount
@@ -27,6 +23,7 @@ export async function createCheckoutSession(opts: {
   ticketName: string
   quantity: number
   slug: string
+  origin: string // the site the customer is registering on
 }) {
   const cents = Math.round(opts.amount * 100)
   // Stripe's minimum charge is $0.50. A fully discounted (free) registration
@@ -50,8 +47,8 @@ export async function createCheckoutSession(opts: {
         },
       },
     ],
-    success_url: `${siteUrl()}/workshops/${opts.slug}/register/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${siteUrl()}/workshops/${opts.slug}/register`,
+    success_url: `${opts.origin}/workshops/${opts.slug}/register/success?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${opts.origin}/workshops/${opts.slug}/register`,
     expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
   })
 }
