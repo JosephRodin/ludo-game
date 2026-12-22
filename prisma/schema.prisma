@@ -1,0 +1,336 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Seminar {
+  id       String @id @default(cuid())
+  title    String
+  slug     String @unique
+  status   String @default("draft") // draft | approved | published
+  level    String? // e.g. "Level 1", "Level 3", "Open"
+  category String? // trager | somatic | other
+
+  location String
+
+  instructorId String?
+  instructor   Instructor? @relation(fields: [instructorId], references: [id], onDelete: Restrict)
+
+  coverImageUrl String?
+  videoUrl      String?
+
+  // JSON: [{"label":"Weekend 1","start":"April 17, 2026","end":"April 19, 2026"}, ...]
+  datesJson String @default("[]")
+
+  // Content sections
+  aboutCourse        String?
+  schedule           String?
+  whatToBring        String?
+  whatToWear         String?
+  cancellationPolicy String?
+  ceInfo             String?
+
+  // Shown in the Details / Venue / Organizer block at the bottom of the page
+  organizer       String?
+  classCategories String? // comma-separated, e.g. "Mentastics, Trager"
+
+  // When another organizer takes registration/payment on their own site, the
+  // public Register button links here instead of the built-in checkout.
+  externalRegistrationUrl String?
+
+  // Editor-defined extra sections: [{ id, title, style: text|list|box, body }]
+  customSectionsJson String @default("[]")
+
+  // Pricing range for quick display (derived from ticket options)
+  priceFrom Float?
+  priceTo   Float?
+
+  // JSON array of image URL strings
+  galleryImagesJson String @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ticketOptions TicketOption[]
+  registrations Registration[]
+}
+
+// Reusable content blueprint (e.g. "Trager Level 1", "Somatic Foundations") an
+// admin can start a new Seminar from instead of re-entering the same course
+// content each time. Deliberately omits dates/status/instructor — those are
+// what actually differ between offerings of the same class.
+model SeminarTemplate {
+  id       String  @id @default(cuid())
+  name     String  @unique
+  level    String?
+  category String? // trager | somatic | other
+  location String?
+
+  coverImageUrl String?
+  videoUrl      String?
+
+  aboutCourse        String?
+  schedule           String?
+  whatToBring        String?
+  whatToWear         String?
+  cancellationPolicy String?
+  ceInfo             String?
+
+  // JSON array of image URL strings
+  galleryImagesJson String @default("[]")
+
+  // JSON: [{"name":"Full Certification Package","description":"...","price":995,"seatsAvailable":null}, ...]
+  ticketOptionsJson String @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Instructor {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  photoUrl    String?
+  bio         String?
+  email       String?
+  credentials String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  seminars Seminar[]
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  name      String   @unique
+  title     String?
+  active    Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id           String   @id @default("singleton")
+  heroVideoUrl String?
+  heroImageUrl String?
+
+  // How the video testimonial section is laid out: "grid" (one column per
+  // video, wrapping after four) or "carousel" (scrolling track with arrows).
+  homeVideoLayout      String @default("grid")
+  workshopsVideoLayout String @default("grid")
+
+  updatedAt    DateTime @updatedAt
+}
+
+// A video testimonial shown on the Home and/or Workshops page. videoUrl is a
+// direct video file (.mp4 etc.), YouTube, or Vimeo link; posterUrl is optional
+// (YouTube thumbnails are derived automatically).
+model VideoTestimonial {
+  id              String   @id @default(cuid())
+  title           String
+  videoUrl        String
+  posterUrl       String?
+  active          Boolean  @default(true)
+  showOnHome      Boolean  @default(true)
+  showOnWorkshops Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// A "Conditions Treated" card on the Manual Therapy page plus its own detail
+// page at /manual-therapy/conditions/[slug]. The detail page is unlisted
+// (noindex, not in the sitemap) until an admin fills it in — see the four
+// section fields below, each an optional title/body pair.
+model ConditionPage {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique
+  description String // short summary — shown on the grid card and used as the page's meta description
+  imageUrl    String?
+  sortOrder   Int     @default(0)
+
+  section1Title String?
+  section1Body  String?
+  section2Title String?
+  section2Body  String?
+  section3Title String?
+  section3Body  String?
+  section4Title String?
+  section4Body  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TicketOption {
+  id        String  @id @default(cuid())
+  seminarId String
+  seminar   Seminar @relation(fields: [seminarId], references: [id], onDelete: Cascade)
+
+  name           String
+  description    String?
+  price          Float
+  seatsAvailable Int?
+  sortOrder      Int     @default(0)
+
+  registrations Registration[]
+}
+
+model Registration {
+  id             String       @id @default(cuid())
+  seminarId      String
+  seminar        Seminar      @relation(fields: [seminarId], references: [id], onDelete: Cascade)
+  ticketOptionId String
+  ticketOption   TicketOption @relation(fields: [ticketOptionId], references: [id])
+
+  quantity    Int   @default(1)
+  totalAmount Float
+
+  firstName    String
+  lastName     String
+  email        String
+  phone        String
+  address      String
+  city         String
+  state        String
+  zip          String
+  licenseType  String?
+  stateLicense String?
+
+  paymentStatus String @default("unpaid") // unpaid | paid | refunded | failed
+
+  // Payment detail fields. Populated with mock/demo data until a real payment
+  // processor (Stripe, Square, etc.) is wired in — see lib/payment.ts. A real
+  // integration should write into these same fields from its webhook /
+  // confirmation payload; no schema changes should be needed.
+  paymentDate   DateTime?
+  paymentAmount Float?
+  paymentMethod String?
+
+  // Stripe references, set when the customer is sent to Stripe Checkout.
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String?
+
+  // Coupon applied at registration (server-computed). totalAmount above is the
+  // final price after discount; subtotalAmount is the price before it.
+  couponCode     String?
+  subtotalAmount Float?
+  discountAmount Float   @default(0)
+
+  createdAt DateTime @default(now())
+
+  guests            Guest[]
+  couponRedemption  CouponRedemption?
+}
+
+// Discount code. `code` is stored upper-case so lookups are case-insensitive.
+// seminarIds / ticketOptionIds are optional restrictions (empty = any).
+model Coupon {
+  id           String  @id @default(cuid())
+  code         String  @unique
+  discountType String // fixed | percent
+  value        Float // dollars off per ticket (fixed) or percent off the total (percent)
+
+  seminarIds      String[]
+  ticketOptionIds String[]
+
+  startsAt  DateTime?
+  expiresAt DateTime?
+  maxUses   Int?
+  usesCount Int       @default(0)
+  active    Boolean   @default(true)
+  note      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  redemptions CouponRedemption[]
+}
+
+// One row per registration that used a coupon. Names/titles are snapshotted so
+// the usage report stays readable if a workshop or ticket is later renamed.
+model CouponRedemption {
+  id             String       @id @default(cuid())
+  couponId       String
+  coupon         Coupon       @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  registrationId String       @unique
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  name             String
+  email            String
+  seminarId        String
+  seminarTitle     String
+  ticketOptionId   String
+  ticketOptionName String
+  quantity         Int
+  originalPrice    Float
+  discountAmount   Float
+  finalPrice       Float
+
+  // Set when the registration's payment is marked failed/refunded; the use is
+  // given back to the coupon's limit (see lib/coupons.ts).
+  releasedAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([couponId])
+  @@index([seminarId])
+}
+
+// Individual attendee details for a registration with quantity > 1 (e.g. a
+// registrant bringing colleagues). Each guest gets their own contact info so
+// the CRM can identify and reach every attendee individually, rather than
+// everyone sharing the purchaser's email/phone.
+model Guest {
+  id             String       @id @default(cuid())
+  registrationId String
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  firstName    String
+  lastName     String
+  email        String
+  phone        String
+  licenseType  String?
+  stateLicense String?
+
+  createdAt DateTime @default(now())
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  reason    String?
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model AppointmentRequest {
+  id               String   @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String
+  phone            String
+  serviceRequested String
+  preferredDate    String?
+  preferredTime    String?
+  status           String   @default("new") // new | contacted | confirmed | cancelled
+  notes            String?
+  createdAt        DateTime @default(now())
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
