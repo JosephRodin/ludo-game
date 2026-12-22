@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { parseDates, formatCurrency, formatMoney, formatDate } from '@/lib/utils'
+import { parseDates, formatCurrency, formatMoney, formatDate, isValidEmail } from '@/lib/utils'
 
 interface TicketOption {
   id: string
@@ -81,16 +81,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   )
   const [guests, setGuests] = useState<GuestInfo[]>([])
   const [guestErrors, setGuestErrors] = useState<Record<number, Record<string, boolean>>>({})
-  const [payment, setPayment] = useState({
-    nameOnCard: '',
-    cardNumber: '',
-    expiry: '',
-    cvc: '',
-  })
   const [confirmationNumber, setConfirmationNumber] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [step1Errors, setStep1Errors] = useState<Record<string, boolean>>({})
+  const [emailFormatError, setEmailFormatError] = useState(false)
 
   const REQUIRED_STEP1_FIELDS: { key: keyof typeof info; label: string }[] = [
     { key: 'firstName', label: 'First Name' },
@@ -228,6 +223,9 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           errors[index] = { ...(errors[index] ?? {}), [f.key]: true }
         }
       })
+      if (guest.email && !isValidEmail(guest.email)) {
+        errors[index] = { ...(errors[index] ?? {}), email: true }
+      }
     })
     setGuestErrors(errors)
     return Object.keys(errors).length === 0
@@ -238,7 +236,6 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
   // pasted/autofilled string mixing letters and digits (e.g. "abc2065550142")
   // could otherwise lose trailing digits before the letters are stripped.
   const NUMERIC_ONLY_INFO_FIELDS: Record<string, number> = { phone: 15, zip: 10 }
-  const NUMERIC_ONLY_PAYMENT_FIELDS: Record<string, number> = { cardNumber: 16, cvc: 4 }
 
   const handleInfoChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -247,6 +244,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
     const maxLen = NUMERIC_ONLY_INFO_FIELDS[name]
     const nextValue = maxLen ? value.replace(/\D/g, '').slice(0, maxLen) : value
     setInfo((prev) => ({ ...prev, [name]: nextValue }))
+    if (name === 'email') setEmailFormatError(false)
     if (step1Errors[name] && nextValue) {
       setStep1Errors((prev) => {
         const next = { ...prev }
@@ -254,18 +252,6 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
         return next
       })
     }
-  }
-
-  const handlePaymentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    let nextValue = value
-    const maxLen = NUMERIC_ONLY_PAYMENT_FIELDS[name]
-    if (maxLen) {
-      nextValue = value.replace(/\D/g, '').slice(0, maxLen)
-    } else if (name === 'expiry') {
-      nextValue = value.replace(/[^\d\s/]/g, '').slice(0, 7)
-    }
-    setPayment((prev) => ({ ...prev, [name]: nextValue }))
   }
 
   const handleCompleteRegistration = async () => {
@@ -294,6 +280,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
         throw new Error(data.error ?? 'Registration failed')
       }
       const data = await res.json()
+      if (data.checkoutUrl) {
+        // Hand off to Stripe's hosted checkout; it returns to the success page.
+        window.location.assign(data.checkoutUrl)
+        return
+      }
       setConfirmationNumber(data.confirmationNumber)
       setConfirmed({ total: data.total, discount: data.discount, couponCode: data.couponCode })
       setStep(4)
@@ -593,7 +584,8 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
 
               {(Object.keys(step1Errors).length > 0 || Object.keys(guestErrors).length > 0) && (
                 <p style={{ color: '#c0392b', fontSize: '13px', margin: '16px 0 12px' }}>
-                  {Object.keys(step1Errors).length > 0 && (
+                  {emailFormatError && 'Please enter a valid email address (for example, name@example.com). '}
+                  {Object.keys(step1Errors).length > 0 && !emailFormatError && (
                     <>
                       Please fill in the following required field
                       {Object.keys(step1Errors).length > 1 ? 's' : ''}:{' '}
@@ -603,7 +595,7 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                       .{' '}
                     </>
                   )}
-                  {Object.keys(guestErrors).length > 0 && 'Please fill in all required guest fields before continuing.'}
+                  {Object.keys(guestErrors).length > 0 && 'Please fill in all required guest fields (with valid email addresses) before continuing.'}
                 </p>
               )}
               <button
@@ -611,12 +603,16 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
                 onClick={() => {
                   const missing = REQUIRED_STEP1_FIELDS.filter((f) => !info[f.key])
                   const guestsValid = validateGuests()
-                  if (missing.length > 0) {
-                    setStep1Errors(Object.fromEntries(missing.map((f) => [f.key, true])))
+                  const badEmail = !!info.email && !isValidEmail(info.email)
+                  setEmailFormatError(badEmail)
+                  if (missing.length > 0 || badEmail) {
+                    const errs = Object.fromEntries(missing.map((f) => [f.key, true]))
+                    if (badEmail) errs.email = true
+                    setStep1Errors(errs)
                   } else {
                     setStep1Errors({})
                   }
-                  if (missing.length > 0 || !guestsValid) return
+                  if (missing.length > 0 || badEmail || !guestsValid) return
                   setStep(2)
                 }}
                 style={{ marginTop: '8px' }}
@@ -694,65 +690,11 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
           {/* Step 3: Payment */}
           {step === 3 && (
             <div className="therapy-form-card reg-panel">
-              <h3>Payment Details</h3>
+              <h3>Payment</h3>
               <div className="reg-notice">
-                <strong>Demo mode:</strong> No actual payment will be processed. Enter any
-                values to complete your registration.
-              </div>
-              <div style={{ marginBottom: '16px' }}>
-                <div className="form-field">
-                  <label htmlFor="reg-nameOnCard">Name on Card <span style={{ color: '#c0392b' }}>*</span></label>
-                  <input
-                    id="reg-nameOnCard"
-                    name="nameOnCard"
-                    type="text"
-                    placeholder="Sarah Mitchell"
-                    value={payment.nameOnCard}
-                    onChange={handlePaymentChange}
-                  />
-                </div>
-              </div>
-              <div style={{ marginBottom: '16px' }}>
-                <div className="form-field">
-                  <label htmlFor="reg-cardNumber">Card Number <span style={{ color: '#c0392b' }}>*</span></label>
-                  <input
-                    id="reg-cardNumber"
-                    name="cardNumber"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="•••• •••• •••• ••••"
-                    value={payment.cardNumber}
-                    onChange={handlePaymentChange}
-                  />
-                </div>
-              </div>
-              <div className="form-grid-2" style={{ marginBottom: '24px' }}>
-                <div className="form-field">
-                  <label htmlFor="reg-expiry">Expiry <span style={{ color: '#c0392b' }}>*</span></label>
-                  <input
-                    id="reg-expiry"
-                    name="expiry"
-                    type="text"
-                    inputMode="numeric"
-                    placeholder="MM / YY"
-                    value={payment.expiry}
-                    onChange={handlePaymentChange}
-                  />
-                </div>
-                <div className="form-field">
-                  <label htmlFor="reg-cvc">CVC <span style={{ color: '#c0392b' }}>*</span></label>
-                  <input
-                    id="reg-cvc"
-                    name="cvc"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    placeholder="•••"
-                    value={payment.cvc}
-                    onChange={handlePaymentChange}
-                  />
-                </div>
+                {totalAmount > 0
+                  ? "You'll be taken to Stripe's secure checkout to enter your card details. We never see or store your card number."
+                  : 'Your coupon covers the full price, so no payment is needed.'}
               </div>
 
               <div className="form-field" style={{ marginBottom: '24px' }}>
@@ -807,7 +749,9 @@ export default function RegistrationFlow({ seminar }: RegistrationFlowProps) {
               >
                 {submitting
                   ? 'Processing…'
-                  : `Complete Registration & Pay ${formatMoney(totalAmount)} →`}
+                  : totalAmount > 0
+                    ? `Continue to Secure Payment · ${formatMoney(totalAmount)} →`
+                    : 'Complete Free Registration →'}
               </button>
               <div
                 style={{

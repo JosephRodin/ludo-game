@@ -215,6 +215,10 @@ model Registration {
   paymentAmount Float?
   paymentMethod String?
 
+  // Stripe references, set when the customer is sent to Stripe Checkout.
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String?
+
   // Coupon applied at registration (server-computed). totalAmount above is the
   // final price after discount; subtotalAmount is the price before it.
   couponCode     String?

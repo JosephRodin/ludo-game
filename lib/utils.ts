@@ -7,6 +7,11 @@ export function slugify(str: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+// Basic shape check (something@domain.tld, no spaces). Not a deliverability check.
+export function isValidEmail(value: unknown): boolean {
+  return typeof value === 'string' && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(value.trim())
+}
+
 // Like formatCurrency but keeps cents when there are any ($72.50), so coupon
 // discounts and totals are never silently rounded.
 export function formatMoney(amount: number): string {
@@ -66,7 +71,13 @@ export function generateConfirmationNumber(): string {
   return `JR-${year}-${month}-${rand}`
 }
 
-const MONTH_NAMES = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+// A stable reference derived from the registration id, so the checkout page,
+// the Stripe success page and the admin all show the same number.
+export function confirmationFromRegistrationId(id: string): string {
+  return `JR-${id.slice(-8).toUpperCase()}`
+}
+
+const MONTH_NAMES =['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 // Reads the date part of free-text dates such as "November 12 @ 9:30 am",
 // "April 17, 2026" or "2026-04-17" (anything after "@" is ignored). Without a
